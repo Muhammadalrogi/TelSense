@@ -19,7 +19,13 @@ fix/<area>-<short-name>     e.g. fix/frontend-map-tooltip
 docs/<short-name>
 ```
 
-Never push directly to `main`. `main` is protected against force pushes and deletion.
+Never push directly to `main`, never force-push shared branches, and never delete `main`/`develop`. (GitHub's branch protection for private repos needs a paid plan, so this is a team rule rather than an enforced setting.)
+
+## Deployments (Vercel)
+
+- Push/merge to `main` → production deploy at https://telsense-prototype.vercel.app.
+- Push to any other branch or open a PR → Vercel **preview** deployment; the link appears on the PR.
+- Vercel builds from `frontend/` (project Root Directory), using `frontend/vercel.json`.
 
 ## Day-to-day
 
