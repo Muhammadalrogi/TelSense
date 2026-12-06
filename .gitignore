@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output / caches
+dist/
+build/
+out/
+coverage/
+*.tsbuildinfo
+.vite/
+.cache/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Environment & secrets — never commit real values (use .env.example)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*.json
+service-account*.json
+
+# Deployment / tooling state
+.vercel/
+.claude/settings.local.json
+
+# Local working folders (pitch-deck sources and renders stay local;
+# the final deck lives in docs/pitch/)
+/pitch-deck/
+
+# Models / large data (keep out of git; document where to fetch them)
+ai/**/data/raw/
+*.ckpt
+*.safetensors
+*.onnx
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.log
+npm-debug.log*

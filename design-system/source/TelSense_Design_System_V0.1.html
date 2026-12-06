@@ -1,0 +1,1148 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>TelSense — Design System V0.1</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="ds.css">
+<style>
+  .cover { padding: 0; background: var(--ts-bg-surface); }
+  .cover-band { height: 74mm; background: var(--ts-bg-brand-graphic) url(assets/brand-graphic.webp) no-repeat; background-size: auto 100%; background-position: left center; position: relative; }
+  .cover-band .kick { position: absolute; top: 12mm; right: 15mm; color: var(--ts-color-purple-200); font: 500 11px/1 var(--ts-font-family-sans); letter-spacing: .18em; direction: ltr; }
+  .cover-main { padding: 10mm 15mm 0; display: grid; grid-template-columns: 1.15fr 1fr; gap: 14mm; }
+  .lockup-lg { width: 330px; height: 81.8px; background-size: 594.6px 198.3px; background-position: -132.9px -58px; }
+  .cover h1 { font-size: 34px; line-height: 46px; margin: 14px 0 0; font-weight: 600; }
+  .cover h1 .en { display: block; font-size: 22px; line-height: 30px; color: var(--ts-text-brand); direction: ltr; text-align: right; }
+  .toc { display: grid; grid-template-columns: 1fr; gap: 0; align-content: start; margin-top: 4px; }
+  .toc div { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--ts-border-default); font-size: 13px; font-weight: 500; }
+  .toc div:first-child { border-top: 2px solid var(--ts-border-brand); }
+  .toc div b { font-size: 12px; color: var(--ts-text-brand); }
+  .toc div span.en { font-size: 11px; color: var(--ts-text-secondary); margin-inline-start: auto; direction: ltr; }
+  .typespec { display: grid; grid-template-columns: 92px 1fr 1fr; gap: 3px 16px; align-items: baseline; }
+  .typespec .k { font-size: 11px; color: var(--ts-text-secondary); line-height: 15px; }
+  .typespec .k b { display: block; color: var(--ts-text-primary); font-weight: 500; font-family: var(--ts-font-family-mono); font-size: 11px; direction: ltr; text-align: right; }
+  .typespec .ar { font-family: var(--ts-font-family-arabic); }
+  .typespec .en { font-family: var(--ts-font-family-sans); direction: ltr; text-align: left; }
+  .typespec > div { border-bottom: 1px solid var(--ts-border-subtle); padding-bottom: 3px; white-space: nowrap; overflow: hidden; }
+  .bar-sp { height: 14px; background: var(--ts-color-purple-200); }
+  .shell-demo { display: grid; grid-template-columns: 54px 1fr; grid-template-rows: 26px 1fr; height: 170px; border: 1px solid var(--ts-border-strong); border-radius: var(--ts-radius-md); overflow: hidden; background: var(--ts-bg-canvas); }
+  .shell-demo .sd-side { grid-row: 1 / 3; background: var(--ts-bg-surface); border-inline-end: 1px solid var(--ts-border-default); font-size: 10px; color: var(--ts-text-secondary); display: grid; place-items: center; writing-mode: vertical-rl; }
+  .shell-demo .sd-head { background: var(--ts-bg-surface); border-bottom: 1px solid var(--ts-border-default); font-size: 10px; color: var(--ts-text-secondary); display: flex; align-items: center; padding: 0 8px; }
+  .shell-demo .sd-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; padding: 10px 12px; }
+  .shell-demo .sd-grid i { background: var(--ts-status-brand-bg); border: 1px dashed var(--ts-status-brand-border); display: block; height: 100%; min-height: 100px; }
+  .ease-curve svg { width: 100%; height: 70px; }
+  .map-tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; direction: rtl; }
+  .map-tiles div { aspect-ratio: 1.6; border-radius: 2px; font-size: 9.5px; display: grid; place-items: center; text-align: center; line-height: 12px; padding: 2px; border: 1px solid var(--ts-border-strong); }
+  .map-tiles .empty { visibility: hidden; }
+</style>
+</head>
+<body>
+
+<!-- ======================= P1 COVER ======================= -->
+<section class="page cover">
+  <div class="cover-band"><span class="kick">INTERNAL · TEAM REVIEW</span></div>
+  <div class="cover-main">
+    <div>
+      <span class="lockup lockup-lg" role="img" aria-label="TelSense"></span>
+      <h1>نظام التصميم<span class="en">TelSense — Design System</span></h1>
+      <div class="row" style="margin-top:10px">
+        <span class="tag" style="background:var(--ts-bg-inverse);color:var(--ts-text-inverse);border-color:transparent">V0.1 — Team Review</span>
+        <span class="prov">مسودة للمراجعة والاعتماد</span>
+      </div>
+      <p class="lead" style="margin-top:12px">الأساس اللي بنبني عليه النماذج عالية الدقة (High-fidelity Prototypes) وتطوير الواجهات (React). يشمل: الألوان، الخطوط، المسافات، المكونات، وحالات TelSense الخاصة. كل القيم هنا جاية من ملف واحد: <code>tokens.json</code>.</p>
+    </div>
+    <div>
+      <div class="toc">
+        <div><b>01</b>المبادئ والاتجاه البصري<span class="en">Principles</span></div>
+        <div><b>02</b>الألوان والتباين<span class="en">Color</span></div>
+        <div><b>03</b>الخطوط<span class="en">Typography</span></div>
+        <div><b>04</b>المسافات والزوايا والظلال<span class="en">Space · Radius</span></div>
+        <div><b>05</b>الشبكة ونقاط التحوّل<span class="en">Grid · Breakpoints</span></div>
+        <div><b>06</b>الأيقونات والحركة<span class="en">Icons · Motion</span></div>
+        <div><b>07</b>العربي والإنجليزي والوصول<span class="en">RTL · A11y</span></div>
+        <div><b>08</b>المكونات الأساسية<span class="en">UI Components</span></div>
+        <div><b>09</b>مكونات TelSense<span class="en">Product Components</span></div>
+        <div><b>10</b>الثيمات وقرارات الاعتماد<span class="en">Themes · Decisions</span></div>
+      </div>
+      <div class="alert tone-warning" style="margin-top:14px">
+        <span class="i i-sm" data-i="alert-triangle"></span>
+        <div><b>أي شي عليه علامة <span class="prov">مقترح</span></b><span>يعني لسا يحتاج موافقة الفريق، مو قرار نهائي.</span></div>
+      </div>
+    </div>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span>ديسمبر 2026 · فريق الهاكاثون</span></footer>
+</section>
+
+<!-- ======================= P2 PRINCIPLES ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>01</b> · المبادئ والاتجاه البصري</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">01</span><h1>المبادئ والاتجاه البصري</h1><span class="en">Principles &amp; Visual Direction</span></div>
+    <p class="lead">منصة مؤسسية (Enterprise SaaS) تتعامل مع بيانات كثيرة وقرارات مهمة. عشان كذا نبي واجهة هادية، مرتبة، وسهلة القراءة — البراند يبان بهدوء، والبيانات هي البطل.</p>
+    <div class="grid g4">
+      <div class="panel"><h3><span class="i" data-i="layers" style="color:var(--ts-text-brand)"></span>الوضوح أول</h3><p class="note">ترتيب بصري واضح: عنوان، رقم، إجراء. كل شاشة لها هدف واحد رئيسي.</p></div>
+      <div class="panel"><h3><span class="i" data-i="square" style="color:var(--ts-text-brand)"></span>البراند بهدوء</h3><p class="note">البنفسجي للإجراء الرئيسي والتحديد فقط. النعناعي (Signal mint) نقطة تركيز وحدة، مو لون خلفيات.</p></div>
+      <div class="panel"><h3><span class="i" data-i="bar-chart" style="color:var(--ts-text-brand)"></span>البيانات قبل الزينة</h3><p class="note">لا تدرجات ولا زجاج (Glassmorphism) ولا ظلال ثقيلة. الحدود الخفيفة تكفي.</p></div>
+      <div class="panel"><h3><span class="i" data-i="languages" style="color:var(--ts-text-brand)"></span>عربي أولاً</h3><p class="note">التصميم يبدأ RTL، والإنجليزي (LTR) نسخة معكوسة بنفس المكونات بدون استثناءات.</p></div>
+    </div>
+    <div class="grid g2 stretch">
+      <div class="panel">
+        <h3>اللغة الهندسية من الشعار <span class="en">Graphic language</span></h3>
+        <div class="row" style="gap:22px;align-items:center">
+          <div style="width:120px;height:110px;color:var(--ts-text-brand)" data-symbol></div>
+          <div class="col" style="flex:1">
+            <p class="note"><b>زوايا مفتوحة + نقطة تركيز + مساحة حول الإشارة.</b> نستخدمها بخفة:</p>
+            <p class="note">• مربع صغير 8px جنب عنوان بطاقة الـ KPI.</p>
+            <p class="note">• زوايا مفتوحة في الحالات الفارغة (Empty states) والغلاف.</p>
+            <p class="note">• زوايا حادة نسبياً (Radius 2–8px) عشان تتماشى مع المربعات.</p>
+            <p class="note">• المربع الشكل المميز لحالات الـ AI (Square chip).</p>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>نسوي / ما نسوي <span class="en">Do / Don't</span></h3>
+        <div class="grid g2" style="gap:8px">
+          <div class="do"><span class="i" data-i="check"></span>خلفيات محايدة، والبنفسجي للزر الرئيسي والعنصر المحدد.</div>
+          <div class="dont"><span class="i" data-i="x"></span>تدرجات بنفسجية على البطاقات أو الهيدر.</div>
+          <div class="do"><span class="i" data-i="check"></span>الحالة = لون + أيقونة + نص، دايماً مع بعض.</div>
+          <div class="dont"><span class="i" data-i="x"></span>الاعتماد على اللون بس لتوضيح الحالة.</div>
+          <div class="do"><span class="i" data-i="check"></span>ظل واحد خفيف للعناصر الطافية (Dropdown / Modal).</div>
+          <div class="dont"><span class="i" data-i="x"></span>ظلال على كل البطاقات أو تأثير زجاجي.</div>
+          <div class="do"><span class="i" data-i="check"></span>أرقام بخط جدولي (Tabular numbers) ومحاذاة للنهاية.</div>
+          <div class="dont"><span class="i" data-i="x"></span>إيموجي بدل الأيقونات أو رسوم "AI" لامعة.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<!-- ======================= P3 COLOR: BRAND ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>02</b> · الألوان</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">02</span><h1>الألوان</h1><span class="en">Color System</span></div>
+    <p class="lead">ألوان البراند المعتمدة ما تتغير. أضفنا درجات قليلة بس لما احتجناها وظيفياً (Hover، تحديد، رسوم بيانية). المعتمد عليه <b style="color:var(--ts-text-primary)">●</b> والمضاف عليه <span class="tag" style="height:18px;font-size:10px">مضاف</span>.</p>
+    <div class="grid g4">
+      <div class="swatch"><div class="chip-c" style="background:var(--ts-color-purple-700);color:var(--ts-color-white)">Focus purple<span class="mono" style="font-size:12px">#4C1571</span></div><div class="meta"><b>● أساسي (Primary)</b> · الإجراء الرئيسي بالفاتح<br><code>--ts-color-purple-700</code></div></div>
+      <div class="swatch"><div class="chip-c" style="background:var(--ts-color-midnight-950);color:var(--ts-color-white)">Midnight<span class="mono" style="font-size:12px">#060C36</span></div><div class="meta"><b>● ثانوي (Secondary)</b> · لون النص بالفاتح<br><code>--ts-color-midnight-950</code></div></div>
+      <div class="swatch"><div class="chip-c" style="background:var(--ts-color-purple-200);color:var(--ts-color-midnight-950)">Soft lilac<span class="mono" style="font-size:12px">#DAB9F1</span></div><div class="meta"><b>● لمسة الداكن (Dark accent)</b> · الأساسي بالداكن<br><code>--ts-color-purple-200</code></div></div>
+      <div class="swatch"><div class="chip-c" style="background:var(--ts-color-mint-200);color:var(--ts-color-midnight-950)">Signal mint<span class="mono" style="font-size:12px">#A4E5CF</span></div><div class="meta"><b>● إبراز (Highlight)</b> · نقطة تركيز وحدة، مو نص<br><code>--ts-color-mint-200</code></div></div>
+    </div>
+    <div class="panel">
+      <h3>درجات البنفسجي <span class="en">Purple scale — only functional steps</span></h3>
+      <div class="grid" style="grid-template-columns:repeat(11,1fr);gap:6px" id="purple-scale" data-compact></div>
+    </div>
+      </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<!-- ======================= P3b NEUTRALS + SEMANTIC ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>02</b> · الألوان · المحايدة والحالات</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">02</span><h1>الألوان المحايدة والحالات</h1><span class="en">Neutrals &amp; Semantic states</span></div>
+    <p class="lead">المحايدة والحالات معتمدة من دليل البراند (●). أضفنا درجات للـ Hover والضغط والفواصل وحدود الحقول، وخلفيات خفيفة للحالات.</p>
+    <div class="grid" style="grid-template-columns:1.15fr 1fr;align-items:start">
+      <div class="panel">
+        <h3>المحايدة <span class="en">Neutrals · Light / Dark</span></h3>
+        <table class="kv" id="neutral-table"></table>
+      </div>
+      <div class="panel">
+        <h3>الحالات <span class="en">Semantic states</span></h3>
+        <table class="kv" id="semantic-table"></table>
+        <p class="note" style="margin-top:8px">الخلفيات الخفيفة (Subtle) مضافة عشان الشارات والتنبيهات، وكلها مختبرة مع لون النص.</p>
+      </div>
+    </div>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<!-- ======================= P4 THEME TOKENS ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>02</b> · الألوان · توكنز الثيم</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">02</span><h1>توكنز الثيم الفاتح والداكن</h1><span class="en">Semantic Theme Tokens</span></div>
+    <p class="lead">المكونات ما تستخدم الألوان الخام أبداً. تستخدم أسماء بالدور (Role) مثل <code>--ts-bg-surface</code>، والثيم يبدّل القيمة تلقائياً.</p>
+    <div class="grid g3 stretch fill" id="theme-tables"></div>
+    <div class="panel">
+      <h3>ألوان الرسوم البيانية <span class="en">Data-viz palette · validated for color-blindness (CVD)</span></h3>
+      <div class="grid g2">
+        <div><div class="theme-tag">فاتح · Light</div><div class="row" id="chart-light" style="gap:6px"></div></div>
+        <div data-theme="dark" class="theme-frame" style="padding:8px 10px"><div class="theme-tag">داكن · Dark</div><div class="row" id="chart-dark" style="gap:6px"></div></div>
+      </div>
+      <p class="note" style="margin-top:8px">ترتيب ثابت (Series 1→6) ما يتغير مع الفلترة. أول 3 ألوان آمنة لكل الأزواج (خرائط، نقاط). ألوان الحالة محجوزة للحالات وما تُستخدم كسلسلة بيانات.</p>
+    </div>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<!-- ======================= P5 CONTRAST ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>02</b> · الألوان · التباين</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">02</span><h1>التحقق من التباين</h1><span class="en">WCAG 2.1 AA — computed, not assumed</span></div>
+    <p class="lead">حسبنا التباين بالسكربت (<code>build-tokens.mjs</code>) لكل زوج مهم في الثيمين. النص يحتاج 4.5:1، وحدود الحقول والأيقونات والرسوم تحتاج 3:1. <b style="color:var(--ts-status-success-fg)" id="contrast-summary"></b></p>
+    <div class="grid g2 stretch fill">
+      <div class="panel" style="padding:8px 12px"><table class="kv" id="contrast-light"></table></div>
+      <div class="panel" data-theme="dark" style="padding:8px 12px;background:var(--ts-bg-surface)"><table class="kv" id="contrast-dark"></table></div>
+    </div>
+    <p class="note">ملاحظة: نص العناصر المعطّلة (Disabled) مستثنى من شرط التباين حسب WCAG، بس خليناه فوق 2.8:1 عشان يبقى مقروء. القائمة الكاملة (110 زوج) في <code>DESIGN_SYSTEM.md</code>.</p>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<!-- ======================= P6 TYPOGRAPHY ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>03</b> · الخطوط</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">03</span><h1>الخطوط</h1><span class="en">Typography — IBM Plex Sans + IBM Plex Sans Arabic</span></div>
+    <div class="grid" style="grid-template-columns:1.9fr 1fr;gap:14px;flex:1;min-height:0">
+      <div class="panel">
+        <div class="typespec">
+          <div class="k">النمط</div><div class="k">عربي · IBM Plex Sans Arabic</div><div class="k" style="text-align:left">English · IBM Plex Sans</div>
+          <div class="k"><b>display</b>40/48 · 600</div><div class="ar" style="font-size:40px;line-height:60px;font-weight:600">رؤى العملاء</div><div class="en" style="font-size:40px;line-height:48px;font-weight:600;letter-spacing:-.01em">Insights</div>
+          <div class="k"><b>heading-1</b>32/40 · 600</div><div class="ar" style="font-size:32px;line-height:52px;font-weight:600">خطط المعالجة</div><div class="en" style="font-size:32px;line-height:40px;font-weight:600">Action Plans</div>
+          <div class="k"><b>heading-2</b>24/32 · 600</div><div class="ar" style="font-size:24px;line-height:40px;font-weight:600">التحليل الجغرافي</div><div class="en" style="font-size:24px;line-height:32px;font-weight:600">Regional Insights</div>
+          <div class="k"><b>heading-3</b>20/28 · 600</div><div class="ar" style="font-size:20px;line-height:34px;font-weight:600">تفاصيل التذكرة</div><div class="en" style="font-size:20px;line-height:28px;font-weight:600">Ticket Details</div>
+          <div class="k"><b>heading-4</b>16/24 · 600</div><div class="ar" style="font-size:16px;line-height:28px;font-weight:600">الأسباب المحتملة</div><div class="en" style="font-size:16px;line-height:24px;font-weight:600">Root Causes</div>
+          <div class="k"><b>body-lg</b>16/24 · 400</div><div class="ar" style="font-size:16px;line-height:28px">تكشف الشكاوى المتكررة عن نمط مشترك.</div><div class="en" style="font-size:16px;line-height:24px">Complaints reveal a pattern.</div>
+          <div class="k"><b>body-md</b>14/20 · 400</div><div class="ar" style="font-size:14px;line-height:24px">النص الافتراضي للواجهة والجداول.</div><div class="en" style="font-size:14px;line-height:20px">Default UI and table text.</div>
+          <div class="k"><b>label-md</b>14/20 · 500</div><div class="ar" style="font-size:14px;line-height:22px;font-weight:500">مصدر الملاحظات</div><div class="en" style="font-size:14px;line-height:20px;font-weight:500">Feedback source</div>
+          <div class="k"><b>caption</b>12/16 · 400</div><div class="ar" style="font-size:12px;line-height:20px;color:var(--ts-text-secondary)">آخر مزامنة قبل ٥ دقائق</div><div class="en" style="font-size:12px;line-height:16px;color:var(--ts-text-secondary)">Last synced 5 min ago</div>
+          <div class="k"><b>data-xl</b>32/40 · 500</div><div class="ar" style="font-size:32px;line-height:44px;font-weight:500;font-variant-numeric:tabular-nums">1,248 <span style="font-size:20px;color:var(--ts-text-secondary)">/ ١٬٢٤٨</span></div><div class="en" style="font-size:32px;line-height:40px;font-weight:500;font-variant-numeric:tabular-nums">72.6%</div>
+        </div>
+      </div>
+      <div class="col" style="gap:12px">
+        <div class="panel">
+          <h3>القواعد <span class="en">Rules</span></h3>
+          <p class="note">• الأوزان: <b>400</b> نص، <b>500</b> تسميات وأرقام، <b>600</b> عناوين. ما نستخدم 700.</p>
+          <p class="note">• العربي ياخذ ارتفاع سطر أكبر (<code>line-height-ar</code>) تلقائياً عبر <code>:lang(ar)</code>.</p>
+          <p class="note">• لا مسافات بين الحروف ولا أحرف كبيرة (Uppercase) بالعربي.</p>
+          <p class="note">• أصغر حجم 12px. النص الأساسي للواجهة 14px والقراءة الطويلة 16px.</p>
+          <p class="note">• الأرقام بخط جدولي <code>tabular-nums</code> في الجداول والـ KPI.</p>
+        </div>
+        <div class="panel">
+          <h3>الأرقام <span class="prov">مقترح</span></h3>
+          <p class="note">نقترح الأرقام اللاتينية (0–9) في البيانات الكثيفة (الجداول، الـ KPI، رقم التذكرة، التكلفة) بالواجهتين عشان سهولة المقارنة. الأرقام الهندية (١٢٣) زي ما في دليل البراند تبقى خيار للنصوص العربية — <b>يحتاج قرار من الفريق.</b></p>
+        </div>
+        <div class="panel">
+          <h3>خط الكود <span class="prov">مقترح</span></h3>
+          <p class="note"><span class="mono">IBM Plex Mono</span> لأرقام التذاكر واسم النموذج بسجل الـ AI:</p><div class="mono" dir="ltr" style="text-align:left;margin-top:4px">TS-10482 · tokens_in 1,204</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<!-- ======================= P7 SPACE / RADIUS / ELEVATION ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>04</b> · المسافات والزوايا والظلال</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">04</span><h1>المسافات والزوايا والظلال</h1><span class="en">Spacing · Radius · Borders · Elevation</span></div>
+    <div class="grid" style="grid-template-columns:1.1fr 1fr;gap:14px;flex:1;min-height:0">
+      <div class="panel">
+        <h3>سلّم المسافات <span class="en">Spacing scale — base 4px</span></h3>
+        <table class="kv" id="space-table"></table>
+        <p class="note" style="margin-top:6px">القاعدة: داخل المكون 4–12، بين المكونات 16–24، بين الأقسام 32–48.</p>
+      </div>
+      <div class="col" style="gap:12px">
+        <div class="panel">
+          <h3>الزوايا <span class="en">Radius — sharp, like the symbol</span></h3>
+          <div class="grid g4" style="gap:8px" id="radius-row"></div>
+        </div>
+        <div class="panel">
+          <h3>الحدود <span class="en">Borders</span></h3>
+          <div class="grid g4" style="gap:8px">
+            <div class="col" style="gap:4px"><div style="height:34px;border-bottom:1px solid var(--ts-border-subtle)"></div><span class="tiny">subtle · فواصل الجداول</span></div>
+            <div class="col" style="gap:4px"><div style="height:34px;border:1px solid var(--ts-border-default);border-radius:4px"></div><span class="tiny">default · البطاقات</span></div>
+            <div class="col" style="gap:4px"><div style="height:34px;border:1px solid var(--ts-border-strong);border-radius:4px"></div><span class="tiny">strong · الحقول ≥3:1</span></div>
+            <div class="col" style="gap:4px"><div style="height:34px;border-radius:4px;box-shadow:var(--ts-focus-ring);margin:2px"></div><span class="tiny">focus · 2px + offset 2px</span></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>الارتفاع والظلال <span class="en">Elevation</span></h3>
+          <div class="grid g4" style="gap:12px">
+            <div class="col"><div style="height:52px;background:var(--ts-bg-surface);border-radius:8px;box-shadow:var(--ts-shadow-xs);border:1px solid var(--ts-border-subtle)"></div><span class="tiny"><b>xs</b> · مفاتيح التبديل</span></div>
+            <div class="col"><div style="height:52px;background:var(--ts-bg-surface);border-radius:8px;box-shadow:var(--ts-shadow-sm);border:1px solid var(--ts-border-subtle)"></div><span class="tiny"><b>sm</b> · بطاقة عند الـ Hover</span></div>
+            <div class="col"><div style="height:52px;background:var(--ts-bg-surface);border-radius:8px;box-shadow:var(--ts-shadow-md);border:1px solid var(--ts-border-subtle)"></div><span class="tiny"><b>md</b> · Dropdown</span></div>
+            <div class="col"><div style="height:52px;background:var(--ts-bg-surface);border-radius:8px;box-shadow:var(--ts-shadow-lg);border:1px solid var(--ts-border-subtle)"></div><span class="tiny"><b>lg</b> · Modal / Toast</span></div>
+          </div>
+          <p class="note" style="margin-top:10px">البطاقات العادية بدون ظل — حد 1px يكفي. بالداكن نعتمد على درجة السطح (<code>raised</code>) أكثر من الظل.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<!-- ======================= P8 GRID / LAYOUT ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>05</b> · الشبكة ونقاط التحوّل</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">05</span><h1>الشبكة والتخطيط</h1><span class="en">Grid · Layout · Breakpoints</span></div>
+    <div class="grid" style="grid-template-columns:1.3fr 1fr;gap:14px">
+      <div class="panel">
+        <h3>هيكل المنصة الداخلية <span class="en">App shell (Admin / Employee)</span></h3>
+        <div class="shell-demo">
+          <div class="sd-side">Sidebar 264 / 72</div>
+          <div class="sd-head">Header 64px · العنوان، البحث، اللغة، الثيم، التنبيهات، الحساب</div>
+          <div class="sd-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <p class="note" style="margin-top:8px">12 عمود، فاصل (Gutter) 24px، هامش الصفحة 32px، وأقصى عرض للمحتوى 1440px. القائمة الجانبية على جهة البداية (يمين بالعربي).</p>
+      </div>
+      <div class="panel">
+        <h3>بوابة العميل <span class="en">Customer Portal</span> <span class="prov">مقترح</span></h3>
+        <div style="border:1px solid var(--ts-border-strong);border-radius:6px;overflow:hidden;height:170px;background:var(--ts-bg-canvas)">
+          <div style="height:26px;background:var(--ts-bg-surface);border-bottom:1px solid var(--ts-border-default);font-size:10px;color:var(--ts-text-secondary);display:flex;align-items:center;padding:0 8px">Top bar · رفع تذكرة · تذاكري · الملف الشخصي</div>
+          <div style="margin:12px auto;width:62%;height:116px;background:var(--ts-status-brand-bg);border:1px dashed var(--ts-status-brand-border);display:grid;place-items:center;font-size:10px;color:var(--ts-text-brand)">عمود واحد · max 960px</div>
+        </div>
+        <p class="note" style="margin-top:8px">بوابة بسيطة ومنفصلة: شريط علوي بدل القائمة الجانبية، وعمود محتوى واحد.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>نقاط التحوّل <span class="en">Responsive breakpoints — mobile-first</span></h3>
+      <table class="kv">
+        <tr><th>الاسم</th><th>من عرض</th><th>الأعمدة</th><th>الفاصل</th><th>الهامش</th><th>القائمة الجانبية</th><th>ملاحظة</th></tr>
+        <tr><td class="mono">base</td><td class="mono">0</td><td>4</td><td>16</td><td>16</td><td>مخفية · Drawer</td><td>الجوال · بوابة العميل أساساً</td></tr>
+        <tr><td class="mono">sm</td><td class="mono">640px</td><td>4</td><td>16</td><td>16</td><td>مخفية · Drawer</td><td>الجداول تتحول لبطاقات</td></tr>
+        <tr><td class="mono">md</td><td class="mono">768px</td><td>8</td><td>24</td><td>24</td><td>مطوية 72px</td><td>التابلت</td></tr>
+        <tr><td class="mono">lg</td><td class="mono">1024px</td><td>12</td><td>24</td><td>32</td><td>مطوية 72 / مفتوحة 264</td><td>أقل عرض للوحة التحكم الكاملة</td></tr>
+        <tr><td class="mono">xl</td><td class="mono">1280px</td><td>12</td><td>24</td><td>32</td><td>مفتوحة 264</td><td>التصميم المرجعي للنماذج</td></tr>
+        <tr><td class="mono">2xl</td><td class="mono">1536px</td><td>12</td><td>24</td><td>32</td><td>مفتوحة 264</td><td>المحتوى يوقف عند 1440px</td></tr>
+      </table>
+    </div>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<!-- ======================= P9 ICONS + MOTION ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>06</b> · الأيقونات والحركة</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">06</span><h1>الأيقونات والحركة</h1><span class="en">Iconography · Motion</span></div>
+    <div class="grid g2 stretch">
+      <div class="panel">
+        <h3>الأيقونات <span class="en">Lucide · outline · stroke 1.75</span> <span class="prov">مقترح</span></h3>
+        <div class="grid" style="grid-template-columns:repeat(8,1fr);gap:8px;margin-bottom:10px" id="icon-grid"></div>
+        <div class="row" style="gap:18px;margin-bottom:8px">
+          <span class="row" style="gap:6px"><span class="i i-sm" data-i="search"></span><span class="tiny">16 · داخل الحقول</span></span>
+          <span class="row" style="gap:6px"><span class="i" data-i="search"></span><span class="tiny">20 · القوائم والأزرار</span></span>
+          <span class="row" style="gap:6px"><span class="i i-lg" data-i="search"></span><span class="tiny">24 · العناوين والحالات</span></span>
+        </div>
+        <p class="note">• الأيقونة تاخذ لون النص اللي جنبها (<code>currentColor</code>).<br>• أيقونة بدون نص لازم يكون لها <code>aria-label</code> وتلميح (Tooltip).<br>• الأيقونات الاتجاهية (أسهم، Chevron، رجوع) تنعكس بالعربي (التالي بالإنجليزي <span class="i i-sm" data-i="chevron-right"></span> يصير بالعربي <span class="i i-sm flip-rtl" data-i="chevron-right"></span>). الشعارات والساعة والتشغيل ما تنعكس.</p>
+      </div>
+      <div class="panel">
+        <h3>الحركة <span class="en">Motion — subtle &amp; functional</span></h3>
+        <table class="kv">
+          <tr><th>Token</th><th>المدة</th><th>نستخدمه لـ</th></tr>
+          <tr><td class="mono">fast</td><td class="mono">100ms</td><td>Hover، تغيير لون</td></tr>
+          <tr><td class="mono">base</td><td class="mono">150ms</td><td>الأزرار، المفاتيح، Checkbox</td></tr>
+          <tr><td class="mono">moderate</td><td class="mono">200ms</td><td>Dropdown، Tooltip، Toast</td></tr>
+          <tr><td class="mono">slow</td><td class="mono">300ms</td><td>Modal، Drawer، طي القائمة</td></tr>
+          <tr><td class="mono">spin / shimmer</td><td class="mono">900 / 1400ms</td><td>التحميل وهياكل التحميل (Skeleton)</td></tr>
+        </table>
+        <div class="grid g3 ease-curve" style="margin-top:10px" id="ease-curves"></div>
+        <p class="note">• نحرّك <code>opacity</code> و <code>transform</code> بس، مو العرض والطول.<br>• الخروج أسرع من الدخول. • نحترم <code>prefers-reduced-motion</code>: المدد تصير 0 تلقائياً في tokens.css.<br>• حالة "قيد التشغيل" للـ AI: أيقونة تدور فقط — بدون نبض أو توهّج.</p>
+      </div>
+    </div>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<!-- ======================= P10 RTL + A11Y ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>07</b> · العربي والإنجليزي والوصول</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">07</span><h1>العربي والإنجليزي وسهولة الوصول</h1><span class="en">RTL / LTR · Accessibility</span></div>
+    <div class="grid g2">
+      <div class="panel">
+        <h3>نفس المكون، اتجاهين <span class="en">Mirrored layout</span></h3>
+        <div class="grid g2" style="gap:10px">
+          <div class="col" dir="rtl" lang="ar">
+            <div class="theme-tag">RTL · عربي</div>
+            <div class="crumbs"><a>التذاكر</a><span class="i flip-rtl" data-i="chevron-right"></span><span class="cur">TS-10482</span></div>
+            <div class="input"><span class="i" data-i="search"></span><span class="ph">ابحث برقم التذكرة…</span></div>
+            <div class="row"><button class="btn btn-primary btn-sm">اعتماد<span class="i flip-rtl" data-i="arrow-right"></span></button><button class="btn btn-secondary btn-sm">إلغاء</button></div>
+          </div>
+          <div class="col" dir="ltr" lang="en">
+            <div class="theme-tag">LTR · English</div>
+            <div class="crumbs"><a>Tickets</a><span class="i flip-rtl" data-i="chevron-right"></span><span class="cur">TS-10482</span></div>
+            <div class="input"><span class="i" data-i="search"></span><span class="ph">Search by ticket ID…</span></div>
+            <div class="row"><button class="btn btn-primary btn-sm">Approve<span class="i flip-rtl" data-i="arrow-right"></span></button><button class="btn btn-secondary btn-sm">Cancel</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>قواعد الاتجاه <span class="en">RTL rules</span></h3>
+        <p class="note">• نستخدم الخصائص المنطقية فقط: <code>margin-inline-start</code>، <code>padding-inline-end</code>، <code>inset-inline-start</code> — لا <code>left/right</code>.</p>
+        <p class="note">• <code>&lt;html dir="rtl" lang="ar"&gt;</code> يغيّر كل شي: الخط، ارتفاع السطر، وترتيب العناصر.</p>
+        <p class="note">• المحتوى اللاتيني داخل العربي (رقم تذكرة، إيميل، اسم نموذج) نعزله بـ <code>&lt;bdi&gt;</code> أو <code>unicode-bidi: isolate</code>.</p>
+        <p class="note">• الأرقام في الجداول تنحاذى لنهاية الخلية (<code>text-align: end</code>).</p>
+        <p class="note">• المحور الزمني في الرسوم ينعكس بالعربي (الأحدث يسار) <span class="prov">مقترح</span>.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>سهولة الوصول <span class="en">Accessibility — WCAG 2.1 AA</span></h3>
+      <div class="grid g3" style="gap:10px 20px">
+        <p class="note"><b>التباين:</b> نص ≥ 4.5:1، عناصر واجهة ورسوم ≥ 3:1 — كلها محسوبة (صفحة التباين).</p>
+        <p class="note"><b>التركيز (Focus):</b> حلقة 2px بلون <code>border-focus</code> مع مسافة 2px، تظهر مع الكيبورد (<code>:focus-visible</code>) وما تنشال أبداً.</p>
+        <p class="note"><b>مساحة اللمس:</b> الأزرار 40px بالديسكتوب، و 44px كحد أدنى على الشاشات اللمسية.</p>
+        <p class="note"><b>الحالة مو لون بس:</b> كل حالة = لون + أيقونة/شكل + نص. الرسوم لها Legend وجدول بديل.</p>
+        <p class="note"><b>النماذج:</b> عنوان ظاهر لكل حقل (مو Placeholder بس)، والخطأ تحت الحقل مع <code>aria-describedby</code>.</p>
+        <p class="note"><b>القارئ الصوتي:</b> Toast و تحديثات حالة الـ AI عبر <code>aria-live="polite"</code>، والأخطاء الحرجة <code>role="alert"</code>.</p>
+        <p class="note"><b>الكيبورد:</b> Modal/Drawer يحبس التركيز ويرجع للعنصر اللي فتحه، و <kbd>Esc</kbd> يقفل.</p>
+        <p class="note"><b>الحركة:</b> احترام <code>prefers-reduced-motion</code>.</p>
+        <p class="note"><b>التكبير:</b> الواجهة تشتغل عند تكبير 200% بدون تمرير أفقي.</p>
+      </div>
+    </div>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<!-- ======================= P11 BUTTONS ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>08</b> · المكونات · الأزرار</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">08</span><h1>الأزرار</h1><span class="en">Buttons &amp; Icon Buttons</span></div>
+    <div class="panel">
+      <table class="kv" id="btn-matrix" style="font-size:12px"></table>
+    </div>
+    <div class="grid g3 stretch">
+      <div class="panel">
+        <h3>الأحجام <span class="en">Sizes</span></h3>
+        <div class="row" style="align-items:flex-end;gap:12px">
+          <div class="col" style="align-items:center"><button class="btn btn-primary btn-sm">حفظ</button><span class="tiny">sm · 32</span></div>
+          <div class="col" style="align-items:center"><button class="btn btn-primary">حفظ</button><span class="tiny">md · 40</span></div>
+          <div class="col" style="align-items:center"><button class="btn btn-primary btn-lg">حفظ</button><span class="tiny">lg · 48</span></div>
+        </div>
+        <p class="note" style="margin-top:10px">md هو الافتراضي. sm للجداول وأشرطة الفلاتر. lg لبوابة العميل والجوال.</p>
+      </div>
+      <div class="panel">
+        <h3>أزرار الأيقونة <span class="en">Icon buttons</span></h3>
+        <div class="row">
+          <button class="btn btn-secondary icon-btn" aria-label="فلترة"><span class="i" data-i="filter"></span></button>
+          <button class="btn btn-ghost icon-btn" aria-label="المزيد" style="color:var(--ts-text-secondary)"><span class="i" data-i="more-horizontal"></span></button>
+          <button class="btn btn-ghost icon-btn is-hover" aria-label="التنبيهات" style="color:var(--ts-text-primary)"><span class="i" data-i="bell"></span></button>
+          <button class="btn btn-primary icon-btn" aria-label="إضافة"><span class="i" data-i="plus"></span></button>
+          <button class="btn btn-ghost icon-btn btn-sm" aria-label="إغلاق" style="color:var(--ts-text-secondary)"><span class="i" data-i="x"></span></button>
+        </div>
+        <p class="note" style="margin-top:10px">مربعة دايماً، ولازم لها <code>aria-label</code> + Tooltip. مساحة الضغط لا تقل عن 40px.</p>
+      </div>
+      <div class="panel">
+        <h3>متى أستخدم أيش؟ <span class="en">Usage</span></h3>
+        <p class="note"><b>Primary:</b> إجراء رئيسي واحد بس في كل منطقة (اعتماد الخطة، رفع التذكرة).</p>
+        <p class="note"><b>Secondary:</b> إجراءات بديلة (تعديل، تصدير).</p>
+        <p class="note"><b>Ghost:</b> إجراءات خفيفة داخل البطاقات والجداول.</p>
+        <p class="note"><b>Danger:</b> إجراءات ما ترجع (رفض الخطة، حذف مستخدم) — دايماً مع تأكيد.</p>
+      </div>
+    </div>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<!-- ======================= P12 FORM CONTROLS ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>08</b> · المكونات · الحقول</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">08</span><h1>حقول الإدخال والاختيار</h1><span class="en">Inputs · Textarea · Select · Checkbox · Radio · Switch</span></div>
+    <div class="grid g5">
+      <div class="field"><label class="field-label">المنطقة</label><div class="input"><span class="ph">اختر المنطقة</span></div><span class="field-help">افتراضي · Default</span></div>
+      <div class="field"><label class="field-label">المنطقة</label><div class="input is-hover"><span class="ph">اختر المنطقة</span></div><span class="field-help">تمرير · Hover</span></div>
+      <div class="field"><label class="field-label">رقم الجوال</label><div class="input is-focus"><span class="val ltr" style="text-align:right">05 123 4567</span></div><span class="field-help">تركيز · Focus</span></div>
+      <div class="field"><label class="field-label">الإيميل <span class="req">*</span></label><div class="input is-error"><span class="val">name@</span><span class="i" data-i="circle-alert" style="color:var(--ts-status-error-fg)"></span></div><span class="field-help err"><span class="i i-xs" data-i="circle-alert"></span>صيغة الإيميل غير صحيحة</span></div>
+      <div class="field"><label class="field-label" style="color:var(--ts-text-disabled)">القسم</label><div class="input is-disabled"><span class="ph">الشبكات</span></div><span class="field-help">معطّل · Disabled</span></div>
+    </div>
+    <div class="grid" style="grid-template-columns:1.3fr 1fr 1fr;gap:14px">
+      <div class="field"><label class="field-label">وصف الملاحظة <span class="req">*</span></label><div class="input textarea"><span class="val" style="white-space:normal">النت ينقطع كل يوم بالليل من الساعة ٩ في حي النرجس…</span></div><span class="field-help">اكتب التفاصيل اللي تساعدنا نفهم المشكلة<span class="counter"><bdi dir="ltr">62 / 1000</bdi></span></span></div>
+      <div class="field"><label class="field-label">نوع التذكرة</label><div class="input"><span class="val">شكوى</span><span class="i" data-i="chevron-down"></span></div>
+        <div class="menu" style="width:100%;margin-top:2px"><div class="mi"><span class="i" data-i="message-square-warning"></span>شكوى<span class="chk i i-sm" data-i="check"></span></div><div class="mi hov"><span class="i" data-i="lightbulb"></span>اقتراح</div><div class="mi"><span class="i" data-i="message-square"></span>عامة</div></div>
+      </div>
+      <div class="field"><label class="field-label">بحث مع أيقونة</label><div class="input"><span class="i" data-i="search"></span><span class="ph">ابحث…</span></div>
+        <label class="field-label" style="margin-top:8px">مرفق (اختياري)</label><div class="input" style="border-style:dashed"><span class="i" data-i="paperclip"></span><span class="ph">اسحب الملف أو اختره</span></div><span class="field-help">PNG, JPG, PDF · حتى 10MB</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="grid g3" style="gap:20px">
+        <div class="col"><h3 style="margin:0">مربع اختيار <span class="en">Checkbox</span></h3>
+          <div class="row" style="gap:16px">
+            <span class="check"><span class="cbox"></span>غير محدد</span><span class="check"><span class="cbox on"><span class="i" data-i="check"></span></span>محدد</span><span class="check"><span class="cbox mixed"></span>جزئي</span>
+          </div>
+          <div class="row" style="gap:16px"><span class="check"><span class="cbox focus"></span>تركيز</span><span class="check" style="color:var(--ts-text-disabled)"><span class="cbox dis"></span>معطّل</span></div>
+        </div>
+        <div class="col"><h3 style="margin:0">اختيار واحد <span class="en">Radio</span></h3>
+          <div class="row" style="gap:16px"><span class="check"><span class="cbox radio on"></span>كل المصادر</span><span class="check"><span class="cbox radio"></span>بوابة العميل</span></div>
+          <div class="row" style="gap:16px"><span class="check"><span class="cbox radio focus"></span>تركيز</span><span class="check" style="color:var(--ts-text-disabled)"><span class="cbox radio dis"></span>معطّل</span></div>
+        </div>
+        <div class="col"><h3 style="margin:0">مفتاح <span class="en">Switch</span></h3>
+          <div class="row" style="gap:16px"><span class="check"><span class="switch on"></span>الثيم الداكن</span><span class="check"><span class="switch"></span>تنبيهات الإيميل</span></div>
+          <div class="row" style="gap:16px"><span class="check"><span class="switch focus"></span>تركيز</span><span class="check" style="color:var(--ts-text-disabled)"><span class="switch dis"></span>معطّل</span></div>
+        </div>
+      </div>
+      <p class="note" style="margin-top:12px">المواصفات: الحقل 40px، حد <code>border-strong</code> (تباين 3.8:1)، زاوية 6px. التركيز = حد بنفسجي 2px. الخطأ = حد أحمر + أيقونة + رسالة تحت الحقل. الـ Switch للتطبيق الفوري، والـ Checkbox للاختيار داخل نموذج يحتاج حفظ.</p>
+    </div>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<!-- ======================= P13 NAV-LEVEL CONTROLS ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>08</b> · المكونات · البحث والتنقل</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">08</span><h1>البحث والفلاتر والتنقل</h1><span class="en">Search · Filters · Tabs · Breadcrumbs · Pagination</span></div>
+    <div class="panel">
+      <h3>شريط البحث والفلاتر <span class="en">Filter bar — Tickets page</span></h3>
+      <div class="row" style="gap:8px">
+        <div class="input" style="width:280px;height:32px"><span class="i i-sm" data-i="search"></span><span class="ph">ابحث برقم التذكرة أو الكلمة…</span></div>
+        <span class="chip on"><span class="i" data-i="flag"></span>الأولوية: عالية<span class="i i-xs" data-i="x"></span></span>
+        <span class="chip on"><span class="i" data-i="map-pin"></span>المنطقة<span class="count">3</span></span>
+        <span class="chip"><span class="i" data-i="tag"></span>الفئة<span class="i i-xs" data-i="chevron-down"></span></span>
+        <span class="chip"><span class="i" data-i="globe"></span>المصدر<span class="i i-xs" data-i="chevron-down"></span></span>
+        <span class="chip"><span class="i" data-i="circle-dot"></span>الحالة<span class="i i-xs" data-i="chevron-down"></span></span>
+        <button class="btn btn-ghost btn-sm">مسح الكل</button>
+      </div>
+      <p class="note" style="margin-top:8px">الفلاتر بصف واحد فوق المحتوى. الفلتر المفعّل يتلوّن (<code>bg-selected</code> + حد بنفسجي) ويبين قيمته أو عددها. الفلاتر الحالية من هندسة المعلومات: الأولوية، الفئة، المصدر، الحالة، والمنطقة.</p>
+    </div>
+    <div class="grid g2">
+      <div class="panel">
+        <h3>التبويبات <span class="en">Tabs</span></h3>
+        <div class="tabs"><span class="tab on">الكل <span class="n">1,248</span></span><span class="tab">شكاوى <span class="n">806</span></span><span class="tab">اقتراحات <span class="n">291</span></span><span class="tab">عامة <span class="n">151</span></span></div>
+        <div class="row" style="margin-top:14px;justify-content:space-between">
+          <span class="note">مفتاح العرض <span class="en tiny">(Segmented)</span> لصفحة المهام:</span>
+          <span class="seg"><span class="on"><span class="i" data-i="list"></span>قائمة</span><span><span class="i" data-i="columns"></span>لوحة</span></span>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>مسار الصفحة <span class="en">Breadcrumbs</span></h3>
+        <div class="crumbs"><a>خطط المعالجة</a><span class="i flip-rtl" data-i="chevron-right"></span><a>انقطاع الألياف — الرياض</a><span class="i flip-rtl" data-i="chevron-right"></span><span class="cur">تفاصيل الخطة</span></div>
+        <p class="note" style="margin-top:8px">يظهر في الصفحات الفرعية بس (تفاصيل التذكرة، التشغيل، الخطة، المهمة). آخر عنصر هو الصفحة الحالية وما يكون رابط.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>ترقيم الصفحات <span class="en">Pagination</span></h3>
+      <div class="pager">
+        <span>عرض <b style="color:var(--ts-text-primary)">1–20</b> من <b style="color:var(--ts-text-primary)">1,248</b> تذكرة</span>
+        <div class="pages">
+          <span class="pg dis"><span class="i i-sm flip-rtl" data-i="chevron-left"></span></span><span class="pg on">1</span><span class="pg">2</span><span class="pg">3</span><span class="pg">…</span><span class="pg">63</span><span class="pg"><span class="i i-sm flip-rtl" data-i="chevron-right"></span></span>
+        </div>
+        <span class="row" style="gap:6px">عدد الصفوف<span class="input" style="height:32px;width:72px;padding:0 8px"><span class="val">20</span><span class="i i-sm" data-i="chevron-down"></span></span></span>
+      </div>
+    </div>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<!-- ======================= P14 CARDS / KPI / TABLE ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>08</b> · المكونات · البطاقات والجداول</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">08</span><h1>البطاقات ومؤشرات الأداء والجداول</h1><span class="en">Cards · KPI Cards · Data Table</span></div>
+    <div class="grid g4">
+      <div class="card kpi"><div class="lbl"><span class="sq"></span>إجمالي التذاكر</div><div class="val">1,248</div><span class="delta flat"><span class="i" data-i="minus"></span><bdi dir="ltr">0.4%</bdi> عن الشهر الماضي</span></div>
+      <div class="card kpi"><div class="lbl"><span class="sq"></span>الشكاوى المفتوحة</div><div class="val">312</div><span class="delta bad"><span class="i" data-i="trending-up"></span><bdi dir="ltr">+8.1%</bdi> عن الشهر الماضي</span></div>
+      <div class="card kpi"><div class="lbl"><span class="sq"></span>نسبة إنجاز المهام</div><div class="val">72.6<small>%</small></div><span class="delta good"><span class="i" data-i="trending-up"></span><bdi dir="ltr">+5.2</bdi> نقطة</span></div>
+      <div class="card kpi is-hover"><div class="lbl"><span class="sq"></span>تكلفة الـ AI هذا الشهر</div><div class="val ltr" style="text-align:right">$184.20</div><span class="delta good"><span class="i" data-i="trending-down"></span><bdi dir="ltr">−63%</bdi> مقابل الـ Baseline</span></div>
+    </div>
+    <p class="note">لون التغيّر (Delta) يعتمد على معنى المؤشر مو على اتجاهه: زيادة الشكاوى = أحمر، زيادة الإنجاز = أخضر، ونزول التكلفة = أخضر. والسهم يوضح الاتجاه دايماً. آخر بطاقة توضح حالة الـ Hover.</p>
+    <table class="table">
+      <thead><tr><th style="width:34px"><span class="cbox mixed"></span></th><th>رقم التذكرة</th><th>النوع</th><th>الفئة</th><th>المنطقة</th><th>الأولوية</th><th>المصدر</th><th>الحالة</th><th class="num">التاريخ <span class="i" data-i="arrow-down"></span></th><th></th></tr></thead>
+      <tbody>
+        <tr><td><span class="cbox"></span></td><td class="mono">TS-10482</td><td><span class="ttype"><span class="sw sw-3"></span>شكوى</span></td><td>انقطاع الإنترنت</td><td>الرياض</td><td><span class="prio tone-error"><span class="bars" data-n="4"><i></i><i></i><i></i><i></i></span>حرجة</span></td><td><span class="src"><span class="i" data-i="globe"></span>بوابة العميل</span></td><td><span class="pill tone-warning">بانتظار الاعتماد</span></td><td class="num">04 ديس</td><td><span class="i i-sm" data-i="more-horizontal" style="color:var(--ts-text-secondary)"></span></td></tr>
+        <tr class="hover"><td><span class="cbox"></span></td><td class="mono">TS-10477</td><td><span class="ttype"><span class="sw sw-2"></span>اقتراح</span></td><td>تطبيق الجوال</td><td>جدة</td><td><span class="prio tone-info"><span class="bars" data-n="2"><i></i><i></i><i></i><i></i></span>متوسطة</span></td><td><span class="src"><span class="i" data-i="clipboard-list"></span>الاستبيانات</span></td><td><span class="pill tone-brand">قيد التحليل</span></td><td class="num">04 ديس</td><td><span class="i i-sm" data-i="more-horizontal" style="color:var(--ts-text-secondary)"></span></td></tr>
+        <tr class="sel"><td><span class="cbox on"><span class="i" data-i="check"></span></span></td><td class="mono">TS-10463</td><td><span class="ttype"><span class="sw sw-3"></span>شكوى</span></td><td>الفواتير</td><td>الشرقية</td><td><span class="prio tone-warning"><span class="bars" data-n="3"><i></i><i></i><i></i><i></i></span>عالية</span></td><td><span class="src"><span class="i" data-i="file-up"></span>استيراد يدوي</span></td><td><span class="pill tone-info">قيد التنفيذ</span></td><td class="num">03 ديس</td><td><span class="i i-sm" data-i="more-horizontal" style="color:var(--ts-text-secondary)"></span></td></tr>
+        <tr><td><span class="cbox"></span></td><td class="mono">TS-10451</td><td><span class="ttype"><span class="sw sw-1"></span>عامة</span></td><td>خدمة العملاء</td><td>المدينة المنورة</td><td><span class="prio tone-neutral"><span class="bars" data-n="1"><i></i><i></i><i></i><i></i></span>منخفضة</span></td><td><span class="src"><span class="i" data-i="globe"></span>بوابة العميل</span></td><td><span class="pill tone-success">محلولة</span></td><td class="num">02 ديس</td><td><span class="i i-sm" data-i="more-horizontal" style="color:var(--ts-text-secondary)"></span></td></tr>
+      </tbody>
+    </table>
+    <p class="note">الجدول: رأس بخلفية <code>bg-sunken</code>، صف 46px (المضغوط 40px)، فواصل <code>border-subtle</code>، Hover = <code>bg-hover</code>، المحدد = <code>bg-selected</code>. الرأس ثابت عند التمرير، والأرقام تنحاذى للنهاية. تحت 640px يتحول الجدول لبطاقات.</p>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<!-- ======================= P15 SHELL / ROLE NAV ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>08</b> · المكونات · القائمة الجانبية والهيدر</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">08</span><h1>القائمة الجانبية والهيدر حسب الدور</h1><span class="en">Sidebar · Header · Role-based navigation</span></div>
+    <div class="grid" style="grid-template-columns:auto auto 1fr;gap:14px;flex:1;min-height:0;align-items:start">
+      <div class="col" style="gap:6px">
+        <div class="theme-tag"><span class="role-badge">A</span>مدير النظام · Admin · 9 صفحات</div>
+        <div class="sidebar" style="border:1px solid var(--ts-border-default);border-radius:8px;height:478px">
+          <div class="sb-logo"><span class="lockup lockup-sm" role="img" aria-label="TelSense"></span></div>
+          <div class="nav on"><span class="i" data-i="layout-dashboard"></span>لوحة التحكم</div>
+          <div class="nav hov"><span class="i" data-i="ticket"></span>التذاكر وصوت العملاء<span class="badge-n mute">24</span></div>
+          <div class="nav"><span class="i" data-i="database"></span>مصادر البيانات</div>
+          <div class="nav"><span class="i" data-i="workflow"></span>مسارات الـ AI</div>
+          <div class="nav"><span class="i" data-i="clipboard-check"></span>خطط المعالجة<span class="badge-n">5</span></div>
+          <div class="nav"><span class="i" data-i="list-checks"></span>إدارة المهام</div>
+          <div class="nav"><span class="i" data-i="map"></span>التحليل الجغرافي</div>
+          <div class="nav"><span class="i" data-i="bar-chart"></span>التقارير</div>
+          <div style="flex:1"></div>
+          <div class="nav"><span class="i" data-i="settings"></span>الإعدادات</div>
+        </div>
+      </div>
+      <div class="col" style="gap:6px">
+        <div class="theme-tag"><span class="role-badge">E</span>الموظف · Employee · 4 عناصر</div>
+        <div class="sidebar" style="border:1px solid var(--ts-border-default);border-radius:8px;height:226px">
+          <div class="sb-logo"><span class="lockup lockup-sm" role="img" aria-label="TelSense"></span></div>
+          <div class="nav"><span class="i" data-i="layout-dashboard"></span>لوحتي</div>
+          <div class="nav"><span class="i" data-i="ticket"></span>التذاكر المرتبطة</div>
+          <div class="nav on"><span class="i" data-i="list-checks"></span>مهامي<span class="badge-n">7</span></div>
+          <div class="nav"><span class="i" data-i="settings"></span>الإعدادات</div>
+        </div>
+        <div class="theme-tag" style="margin-top:6px">مطوية · Collapsed 72px</div>
+        <div class="sidebar" style="width:60px;border:1px solid var(--ts-border-default);border-radius:8px;align-items:center;padding:10px 6px">
+          <span style="width:22px;height:20px;color:var(--ts-text-brand);margin-bottom:8px" data-symbol></span>
+          <div class="nav on" style="padding:0 9px"><span class="i" data-i="layout-dashboard"></span></div>
+          <div class="nav" style="padding:0 9px"><span class="i" data-i="ticket"></span></div>
+          <div class="nav" style="padding:0 9px"><span class="i" data-i="list-checks"></span></div>
+        </div>
+      </div>
+      <div class="col" style="gap:12px;min-width:0">
+        <div class="theme-tag">الهيدر · Header (Admin / Employee)</div>
+        <div class="topbar" style="border:1px solid var(--ts-border-default);border-radius:8px">
+          <div class="col" style="gap:0"><span style="font-size:16px;font-weight:600">لوحة التحكم</span></div>
+          <div style="flex:1"></div>
+          <div class="input" style="height:32px;width:170px"><span class="i i-sm" data-i="search"></span><span class="ph">بحث سريع</span></div>
+          <button class="btn btn-ghost btn-sm" style="color:var(--ts-text-primary)">EN</button>
+          <button class="btn btn-ghost icon-btn btn-sm" aria-label="الثيم" style="color:var(--ts-text-secondary)"><span class="i" data-i="moon"></span></button>
+          <span style="position:relative"><button class="btn btn-ghost icon-btn btn-sm" aria-label="التنبيهات" style="color:var(--ts-text-secondary)"><span class="i" data-i="bell"></span></button><span class="badge-n err" style="position:absolute;top:-4px;inset-inline-end:-4px;transform:scale(.85)">3</span></span>
+          <span class="avatar">سع</span>
+        </div>
+        <div class="theme-tag" style="margin-top:4px"><span class="role-badge">C</span>بوابة العميل · Customer Portal (شريط علوي)</div>
+        <div class="topbar" style="border:1px solid var(--ts-border-default);border-radius:8px;gap:18px">
+          <span style="width:22px;height:20px;color:var(--ts-text-brand)" data-symbol></span>
+          <span style="font-size:13px;font-weight:600;color:var(--ts-text-brand);border-bottom:2px solid var(--ts-border-brand);padding:17px 0 15px">تذاكري</span>
+          <span style="font-size:13px;color:var(--ts-text-secondary)">الملف الشخصي</span>
+          <div style="flex:1"></div>
+          <button class="btn btn-primary btn-sm"><span class="i" data-i="plus"></span>رفع تذكرة</button>
+          <span class="avatar">مح</span>
+        </div>
+        <div class="panel">
+          <h3>القواعد <span class="en">Rules</span></h3>
+          <p class="note">• القائمة تُبنى من صلاحيات الدور (Role-Based Access): المدير 9 صفحات، الموظف 4 عناصر، والعميل بوابة منفصلة.</p>
+          <p class="note">• العنصر النشط = خلفية <code>bg-selected</code> + خط 3px على جهة البداية + خط 600.</p>
+          <p class="note">• العدادات: بنفسجي للمطلوب منك (خطط بانتظار الاعتماد)، ورمادي للمعلومة فقط.</p>
+          <p class="note">• الهيدر يحتوي: العنوان أو المسار، البحث، اللغة (AR/EN)، الثيم، التنبيهات، الحساب.</p>
+          <p class="note">• الموظف يشوف تحليل الـ AI داخل المهمة، مو كصفحة بالقائمة. <span class="prov">مقترح</span> حدود صلاحيات الموظف لسا تحتاج قرار.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<!-- ======================= P16 OVERLAYS ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>08</b> · المكونات · النوافذ والقوائم</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">08</span><h1>النوافذ والدروج والقوائم</h1><span class="en">Modal · Drawer · Tooltip · Dropdown</span></div>
+    <div class="grid g2 stretch">
+      <div class="col">
+        <div class="theme-tag">نافذة تأكيد · Modal (sm 400 / md 560 / lg 800)</div>
+        <div class="scrim" style="flex:1">
+          <div class="modal">
+            <div class="modal-h">رفض خطة المعالجة؟<span class="i" data-i="x" style="color:var(--ts-text-secondary)"></span></div>
+            <div class="modal-b">الخطة "انقطاع الألياف — الرياض" بترجع لفريق الـ AI. اكتب سبب الرفض عشان نحسّن الاقتراحات الجاية.
+              <div class="field" style="margin-top:10px"><label class="field-label">سبب الرفض <span class="req">*</span></label><div class="input textarea" style="height:60px"><span class="ph">مثال: القسم المقترح غير صحيح…</span></div></div>
+            </div>
+            <div class="modal-f"><button class="btn btn-secondary btn-sm">إلغاء</button><button class="btn btn-danger btn-sm">رفض الخطة</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="theme-tag">درج جانبي · Drawer (480 / 640) — يطلع من جهة النهاية</div>
+        <div class="scrim" style="flex:1;padding:0;align-items:stretch;justify-content:flex-start;overflow:hidden">
+          <div class="drawer">
+            <div class="modal-h" style="border-bottom:1px solid var(--ts-border-subtle);padding-bottom:12px"><span class="col" style="gap:2px"><span class="mono" style="font-size:12px;color:var(--ts-text-secondary)">TS-10482</span>انقطاع الإنترنت المتكرر</span><span class="i" data-i="x" style="color:var(--ts-text-secondary)"></span></div>
+            <div class="col" style="padding:12px 18px;gap:10px;font-size:13px">
+              <div class="row"><span class="pill tone-warning">بانتظار الاعتماد</span><span class="prio tone-error"><span class="bars" data-n="4"><i></i><i></i><i></i><i></i></span>حرجة</span></div>
+              <div class="spec-row"><span class="k">المنطقة</span><span>الرياض · حي النرجس</span></div>
+              <div class="spec-row"><span class="k">المصدر</span><span class="src"><span class="i" data-i="globe"></span>بوابة العميل</span></div>
+              <div class="spec-row"><span class="k">المجموعة</span><span class="tag brand"><span class="i" data-i="layers"></span>CL-221 · 38 تذكرة</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="grid g3">
+      <div class="panel"><h3>تلميح <span class="en">Tooltip</span></h3><div style="padding:6px 0 10px"><span class="tooltip">التكلفة محسوبة لكل 1,000 توكن</span></div><p class="note">خلفية <code>bg-inverse</code>، يظهر بعد 300ms، نص قصير بدون أزرار.</p></div>
+      <div class="panel"><h3>قائمة منسدلة <span class="en">Dropdown menu</span></h3>
+        <div class="menu"><div class="mi"><span class="i" data-i="eye"></span>عرض التفاصيل</div><div class="mi hov"><span class="i" data-i="user-check"></span>إسناد لموظف</div><div class="mi dis"><span class="i" data-i="rotate-ccw"></span>إعادة التشغيل<span class="kbd">غير متاح</span></div><hr><div class="mi dng"><span class="i" data-i="ban"></span>رفض</div></div>
+      </div>
+      <div class="panel"><h3>القواعد <span class="en">Rules</span></h3>
+        <p class="note">• Modal للتأكيد والقرارات القصيرة. Drawer لعرض التفاصيل بدون ما نطلع من القائمة.</p>
+        <p class="note">• الإجراء الرئيسي في آخر الصف (جهة النهاية)، والخطير بلون Danger.</p>
+        <p class="note">• الخلفية المعتمة <code>bg-overlay</code>، والتركيز محبوس داخل النافذة.</p>
+        <p class="note">• الظل <code>shadow-lg</code> للنوافذ، و <code>shadow-md</code> للقوائم.</p>
+      </div>
+    </div>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<!-- ======================= P17 FEEDBACK ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>08</b> · المكونات · التنبيهات</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">08</span><h1>التنبيهات والإشعارات والشارات</h1><span class="en">Alerts · Toasts · Notifications · Badges</span></div>
+    <div class="grid g2">
+      <div class="col" style="gap:8px">
+        <div class="theme-tag">تنبيه داخل الصفحة · Inline alert</div>
+        <div class="alert tone-info"><span class="i" data-i="info"></span><div><b>المزامنة شغالة</b><span>آخر مزامنة لبوابة العميل قبل 5 دقائق.</span></div></div>
+        <div class="alert tone-success"><span class="i" data-i="circle-check"></span><div><b>تم اعتماد الخطة</b><span>انشأت 4 مهام وانرسلت للأقسام.</span></div></div>
+        <div class="alert tone-warning"><span class="i" data-i="alert-triangle"></span><div><b>5 خطط بانتظار اعتمادك</b><span>أقدمها من يومين.</span></div></div>
+        <div class="alert tone-error"><span class="i" data-i="circle-x"></span><div><b>فشلت المرحلة 2 في التشغيل RUN-3391</b><span>انتهت مهلة النموذج. تقدر تعيد التشغيل من صفحة مسارات الـ AI.</span></div></div>
+      </div>
+      <div class="col" style="gap:8px">
+        <div class="theme-tag">رسائل منبثقة · Toast (أسفل جهة النهاية، تختفي بعد 5 ثواني)</div>
+        <div class="toast tone-success"><span class="i" data-i="circle-check"></span><div><b>تم تحديث حالة المهمة</b><span>العميل والمدير بيوصلهم تحديث تلقائي.</span></div><span class="i i-sm x" data-i="x"></span></div>
+        <div class="toast tone-error"><span class="i" data-i="circle-x"></span><div><b>ما قدرنا نحفظ التعديل</b><span>تأكد من الاتصال وحاول مرة ثانية.</span></div><button class="btn btn-ghost btn-sm" style="margin-inline-start:auto">إعادة المحاولة</button></div>
+        <div class="theme-tag" style="margin-top:6px">الشارات والمؤشرات · Badges</div>
+        <div class="row" style="gap:14px">
+          <span class="badge-n">5</span><span class="badge-n err">12</span><span class="badge-n mute"><bdi dir="ltr">99+</bdi></span>
+          <span class="row" style="gap:6px;font-size:12px"><span class="dot-ind tone-success"></span>متصل</span>
+          <span class="row" style="gap:6px;font-size:12px"><span class="dot-ind tone-error"></span>منقطع</span>
+          <span class="tag">الشبكات</span><span class="tag brand"><span class="i" data-i="sparkles"></span>اقتراح الـ AI</span>
+        </div>
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1.1fr;gap:14px">
+      <div class="panel" style="padding:0;overflow:hidden">
+        <div class="row" style="justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--ts-border-default)"><b style="font-size:14px">التنبيهات</b><span class="btn btn-ghost btn-sm" style="height:24px">تحديد الكل كمقروء</span></div>
+        <div class="notif unread tone-warning"><span class="ico"><span class="i" data-i="clipboard-check"></span></span><div><b style="font-weight:500">خطة جديدة بانتظار اعتمادك</b><div class="t">انقطاع الألياف — الرياض · قبل 10 دقائق</div></div><span class="dot"></span></div>
+        <div class="notif tone-info"><span class="ico"><span class="i" data-i="user-check"></span></span><div><b style="font-weight:500">تم إسناد مهمة لك</b><div class="t">قسم الشبكات · قبل ساعة</div></div></div>
+      </div>
+      <div class="panel">
+        <h3>متى أستخدم أيش؟</h3>
+        <p class="note"><b>Alert:</b> معلومة ثابتة مرتبطة بالصفحة أو القسم.</p>
+        <p class="note"><b>Toast:</b> نتيجة إجراء سويته الحين (حفظ، اعتماد). ما يحتوي إلا إجراء واحد.</p>
+        <p class="note"><b>Notification:</b> شي صار وأنت مو موجود (إسناد، خطة جديدة) ويبقى بقائمة التنبيهات.</p>
+        <p class="note"><b>Badge:</b> رقم أو حالة صغيرة. بنفسجي = مطلوب منك، أحمر = عاجل، رمادي = معلومة.</p>
+      </div>
+    </div>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<!-- ======================= P18 LOADING / EMPTY / ERROR ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>08</b> · المكونات · حالات المحتوى</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">08</span><h1>التحميل والحالات الفارغة والأخطاء</h1><span class="en">Loading skeletons · Empty states · Error states</span></div>
+    <div class="grid g3 stretch">
+      <div class="panel">
+        <h3>هيكل التحميل <span class="en">Skeleton</span></h3>
+        <div class="card" style="margin-bottom:10px"><div class="skel" style="width:40%;height:12px"></div><div class="skel" style="width:60%;height:28px;margin:10px 0 8px"></div><div class="skel" style="width:50%;height:12px"></div></div>
+        <div class="col" style="gap:8px">
+          <div class="row" style="flex-wrap:nowrap"><div class="skel" style="width:18px;height:18px"></div><div class="skel" style="flex:1;height:12px"></div><div class="skel" style="width:60px;height:20px;border-radius:999px"></div></div>
+          <div class="row" style="flex-wrap:nowrap"><div class="skel" style="width:18px;height:18px"></div><div class="skel" style="flex:1;height:12px"></div><div class="skel" style="width:60px;height:20px;border-radius:999px"></div></div>
+          <div class="row" style="flex-wrap:nowrap"><div class="skel" style="width:18px;height:18px"></div><div class="skel" style="flex:1;height:12px"></div><div class="skel" style="width:60px;height:20px;border-radius:999px"></div></div>
+        </div>
+        <p class="note" style="margin-top:10px">نفس شكل المحتوى الحقيقي عشان ما تتحرك الصفحة (CLS). يُستخدم إذا التحميل أكثر من 300ms. الأزرار تستخدم Spinner داخلها.</p>
+        <div class="row" style="margin-top:8px"><button class="btn btn-primary btn-sm" aria-busy="true"><span class="i i-sm spin" data-i="loader-circle"></span>جارٍ الاعتماد…</button></div>
+      </div>
+      <div class="panel">
+        <h3>حالة فارغة <span class="en">Empty state</span></h3>
+        <div class="state-box">
+          <div class="state-art"><i class="c1"></i><i class="c2"></i><i class="sq"></i></div>
+          <h4>ما فيه خطط بانتظار الاعتماد</h4>
+          <p>أول ما يقترح الـ AI خطة جديدة بتطلع لك هنا مع إشعار.</p>
+          <button class="btn btn-secondary btn-sm">عرض الخطط المعتمدة</button>
+        </div>
+        <div class="state-box" style="border-top:1px solid var(--ts-border-subtle);padding-top:14px">
+          <span class="i i-lg" data-i="search" style="color:var(--ts-text-secondary)"></span>
+          <h4 style="font-size:14px">ما لقينا نتائج</h4>
+          <p>جرّب تغيّر الفلاتر أو كلمة البحث.</p>
+          <button class="btn btn-ghost btn-sm">مسح الفلاتر</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>حالة خطأ <span class="en">Error state</span></h3>
+        <div class="state-box">
+          <div class="state-art err"><i class="c1"></i><i class="c2"></i><i class="sq"></i></div>
+          <h4>ما قدرنا نحمّل التذاكر</h4>
+          <p>صار خطأ في الاتصال بالخادم. بياناتك محفوظة.</p>
+          <div class="row" style="justify-content:center"><button class="btn btn-primary btn-sm"><span class="i i-sm" data-i="rotate-ccw"></span>إعادة المحاولة</button></div>
+          <span class="tiny mono">Error ID: 7F3A-21</span>
+        </div>
+        <p class="note">الرسالة: وش صار + وش يقدر يسوي. بدون مصطلحات تقنية، ونعرض رقم الخطأ للدعم الفني.</p>
+      </div>
+    </div>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<!-- ======================= P19 STATUS FAMILIES ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>09</b> · مكونات TelSense · مؤشرات التذكرة</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">09</span><h1>الحالات: ثلاث عائلات، ثلاث أشكال</h1><span class="en">Ticket · AI Processing · Task statuses</span></div>
+    <p class="lead">"قيد التنفيذ" ممكن تكون حالة تذكرة أو مهمة، و"نجحت" حالة تشغيل AI. عشان ما تختلط، كل عائلة لها <b style="color:var(--ts-text-primary)">شكل</b> خاص — مو بس لون.</p>
+    <div class="grid g3">
+      <div class="panel">
+        <h3>حالة التذكرة <span class="en">Ticket status · Pill</span></h3>
+        <div class="row" style="gap:6px"><span class="pill tone-neutral">جديدة</span><span class="pill tone-brand">قيد التحليل</span><span class="pill tone-warning">بانتظار الاعتماد</span><span class="pill tone-info">قيد التنفيذ</span><span class="pill tone-success">محلولة</span></div>
+        <p class="note" style="margin-top:8px">كبسولة دائرية + نقطة. <b>نسخة العميل المبسطة</b> <span class="prov">مقترح</span>:</p>
+        <div class="row" style="gap:6px;margin-top:4px"><span class="pill tone-neutral">مستلمة</span><span class="pill tone-info">قيد المعالجة</span><span class="pill tone-success">تم الحل</span></div>
+      </div>
+      <div class="panel">
+        <h3>حالة معالجة الـ AI <span class="en">AI status · Square chip</span></h3>
+        <div class="row" style="gap:6px" dir="rtl">
+          <span class="aichip tone-neutral"><span class="ib"><span class="i" data-i="clock"></span></span>بالانتظار</span>
+          <span class="aichip tone-brand"><span class="ib"><span class="i spin" data-i="loader-circle"></span></span>قيد التشغيل</span>
+          <span class="aichip tone-success"><span class="ib"><span class="i" data-i="check"></span></span>نجحت</span>
+          <span class="aichip tone-error"><span class="ib"><span class="i" data-i="x"></span></span>فشلت</span>
+          <span class="aichip tone-neutral dashed"><span class="ib"><span class="i" data-i="skip-forward"></span></span>تم التخطي</span>
+        </div>
+        <p class="note" style="margin-top:8px">رقاقة مربعة (Radius 2px) مع أيقونة داخل مربع — مستوحاة من مربعات الشعار. "تم التخطي" بحد متقطع. <span class="prov">مقترح</span> حالتا بالانتظار/قيد التشغيل.</p>
+      </div>
+      <div class="panel">
+        <h3>حالة المهمة <span class="en">Task status · Glyph</span> <span class="prov">مقترح</span></h3>
+        <div class="row" style="gap:14px">
+          <span class="task-st tone-neutral"><span class="glyph"></span>جديدة</span>
+          <span class="task-st tone-info"><span class="glyph half"></span>قيد التنفيذ</span>
+          <span class="task-st tone-warning"><span class="glyph pause"></span>معلّقة</span>
+          <span class="task-st tone-success"><span class="glyph full"><span class="i" data-i="check"></span></span>منجزة</span>
+        </div>
+        <p class="note" style="margin-top:8px">رمز مربع يمتلي مع التقدّم + نص بدون خلفية. ينفع في القوائم ولوحة المهام (Board).</p>
+      </div>
+    </div>
+    <div class="grid g4 stretch">
+      <div class="panel">
+        <h3>الأولوية <span class="en">Priority</span> <span class="prov">مقترح</span></h3>
+        <div class="col" style="gap:8px">
+          <span class="prio tone-error"><span class="bars" data-n="4"><i></i><i></i><i></i><i></i></span>حرجة · Critical</span>
+          <span class="prio tone-warning"><span class="bars" data-n="3"><i></i><i></i><i></i><i></i></span>عالية · High</span>
+          <span class="prio tone-info"><span class="bars" data-n="2"><i></i><i></i><i></i><i></i></span>متوسطة · Medium</span>
+          <span class="prio tone-neutral"><span class="bars" data-n="1"><i></i><i></i><i></i><i></i></span>منخفضة · Low</span>
+        </div>
+        <p class="note" style="margin-top:8px">أعمدة إشارة: عددها يوضح المستوى حتى بدون لون.</p>
+      </div>
+      <div class="panel">
+        <h3>نوع التذكرة <span class="en">Ticket type</span></h3>
+        <div class="col" style="gap:8px;align-items:flex-start">
+          <span class="ttype"><span class="sw sw-3"></span><span class="i" data-i="message-square-warning"></span>شكوى · Complaint</span>
+          <span class="ttype"><span class="sw sw-2"></span><span class="i" data-i="lightbulb"></span>اقتراح · Suggestion</span>
+          <span class="ttype"><span class="sw sw-1"></span><span class="i" data-i="message-square"></span>عامة · General</span>
+        </div>
+        <p class="note" style="margin-top:8px">المربع الملوّن نفس لون النوع في الرسوم البيانية (Series 3/2/1).</p>
+      </div>
+      <div class="panel">
+        <h3>المصدر <span class="en">Source</span></h3>
+        <div class="col" style="gap:7px">
+          <span class="src"><span class="i" data-i="globe"></span>بوابة العميل</span>
+          <span class="src"><span class="i" data-i="star"></span>المواقع ومنصات التقييم <span class="prov">مقترح</span></span>
+          <span class="src"><span class="i" data-i="phone"></span>المكالمات ونصوصها <span class="prov">مقترح</span></span>
+          <span class="src"><span class="i" data-i="clipboard-list"></span>الاستبيانات <span class="prov">مقترح</span></span>
+          <span class="src"><span class="i" data-i="file-up"></span>استيراد يدوي (CSV / Excel)</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>اعتماد الخطة <span class="en">Plan approval · Stamp</span></h3>
+        <div class="col" style="gap:7px;align-items:flex-start">
+          <span class="stamp tone-warning"><span class="i" data-i="hourglass"></span>بانتظار الاعتماد</span>
+          <span class="stamp tone-success"><span class="i" data-i="circle-check"></span>معتمدة</span>
+          <span class="stamp tone-info"><span class="i" data-i="pencil"></span>معتمدة بتعديل</span>
+          <span class="stamp tone-error"><span class="i" data-i="ban"></span>مرفوضة</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<!-- ======================= P20 AI PIPELINE ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>09</b> · مكونات TelSense · مسار الـ AI</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">09</span><h1>مسار معالجة الذكاء الاصطناعي</h1><span class="en">AI Pipeline stage visualization</span></div>
+    <p class="lead">3 مراحل بتكلفة متصاعدة ($ → $$$)، وبعدها اعتماد بشري. المسار يمشي من اليمين لليسار بالعربي. كل مرحلة تعرض: النموذج، الحالة، التوكنز، التكلفة، والمدة.</p>
+    <div class="pipe">
+      <div class="stage">
+        <div class="stage-h"><span class="stage-n">S1</span><span class="stage-t">تجهيز واستخراج<small>Preprocess &amp; Extract</small></span><span class="cost-tier"><b>$</b>$$</span></div>
+        <div class="row" style="justify-content:space-between"><span class="tag"><span class="i" data-i="cpu"></span>نموذج خفيف</span><span class="aichip tone-success"><span class="ib"><span class="i" data-i="check"></span></span>نجحت</span></div>
+        <div class="metrics"><span>الملاحظات<b>100</b></span><span>التوكنز<b>48.2K</b></span><span>التكلفة<b>$0.04</b></span><span>المدة<b>12.4s</b></span></div>
+      </div>
+      <div class="conn"></div>
+      <div class="stage">
+        <div class="stage-h"><span class="stage-n">S2</span><span class="stage-t">تصنيف وأولوية<small>Classify &amp; Cluster</small></span><span class="cost-tier"><b>$$</b>$</span></div>
+        <div class="row" style="justify-content:space-between"><span class="tag"><span class="i" data-i="cpu"></span>نموذج متوسط</span><span class="aichip tone-success"><span class="ib"><span class="i" data-i="check"></span></span>نجحت</span></div>
+        <div class="metrics"><span>الصالحة<b>70</b></span><span>التوكنز<b>61.5K</b></span><span>التكلفة<b>$0.31</b></span><span>المدة<b>21.8s</b></span></div>
+      </div>
+      <div class="conn"></div>
+      <div class="stage run">
+        <div class="stage-h"><span class="stage-n">S3</span><span class="stage-t">تحليل وخطة<small>Reason &amp; Plan</small></span><span class="cost-tier"><b>$$$</b></span></div>
+        <div class="row" style="justify-content:space-between"><span class="tag"><span class="i" data-i="cpu"></span>نموذج متقدم</span><span class="aichip tone-brand"><span class="ib"><span class="i spin" data-i="loader-circle"></span></span>قيد التشغيل</span></div>
+        <div class="metrics"><span>تحتاج خطة<b>15</b></span><span>التوكنز<b>—</b></span><span>التكلفة<b>—</b></span><span>المدة<b>0:42</b></span></div>
+      </div>
+      <div class="conn dash"></div>
+      <div class="human"><span class="i" data-i="user-check"></span><b>اعتماد بشري</b><span>Human Approval — المدير يعتمد أو يعدّل أو يرفض</span></div>
+    </div>
+    <div class="grid g3 stretch">
+      <div class="panel">
+        <h3>حالات المرحلة <span class="en">Stage card states</span></h3>
+        <div class="col" style="gap:8px">
+          <div class="stage" style="padding:8px 10px"><div class="stage-h"><span class="stage-n">S2</span><span class="stage-t" style="font-size:12px">عادي · نجحت</span><span class="aichip tone-success" style="margin-inline-start:auto"><span class="ib"><span class="i" data-i="check"></span></span>نجحت</span></div></div>
+          <div class="stage run" style="padding:8px 10px"><div class="stage-h"><span class="stage-n">S3</span><span class="stage-t" style="font-size:12px">قيد التشغيل · حد بنفسجي</span><span class="aichip tone-brand" style="margin-inline-start:auto"><span class="ib"><span class="i spin" data-i="loader-circle"></span></span>تشغيل</span></div></div>
+          <div class="stage fail" style="padding:8px 10px"><div class="stage-h"><span class="stage-n">S2</span><span class="stage-t" style="font-size:12px">فشلت · مع زر إعادة <span class="prov">مقترح</span></span><span class="aichip tone-error" style="margin-inline-start:auto"><span class="ib"><span class="i" data-i="x"></span></span>فشلت</span></div></div>
+          <div class="stage skip" style="padding:8px 10px"><div class="stage-h"><span class="stage-n">S3</span><span class="stage-t" style="font-size:12px">تم التخطي · مكررة <span class="tiny">skip_reason</span></span><span class="aichip tone-neutral dashed" style="margin-inline-start:auto"><span class="ib"><span class="i" data-i="skip-forward"></span></span>تخطي</span></div></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>نسخة مختصرة للجداول <span class="en">Run row · mini stages</span></h3>
+        <table class="kv">
+          <tr><th>التشغيل</th><th>المراحل</th><th>التكلفة</th></tr>
+          <tr><td class="mono">RUN-3398</td><td><span class="mini-run"><i class="tone-success">1</i><i class="tone-success">2</i><i class="tone-success">3</i></span></td><td class="mono">$1.12</td></tr>
+          <tr><td class="mono">RUN-3397</td><td><span class="mini-run"><i class="tone-success">1</i><i class="tone-success">2</i><i class="tone-neutral dash">3</i></span></td><td class="mono">$0.29</td></tr>
+          <tr><td class="mono">RUN-3391</td><td><span class="mini-run"><i class="tone-success">1</i><i class="tone-error">2</i><i class="tone-neutral dash">3</i></span></td><td class="mono">$0.05</td></tr>
+          <tr><td class="mono">RUN-3399</td><td><span class="mini-run"><i class="tone-success">1</i><i class="tone-brand">2</i><i class="tone-neutral">3</i></span></td><td class="mono">—</td></tr>
+        </table>
+        <p class="note" style="margin-top:6px">ترتيب المربعات S1→S2→S3 ثابت (LTR) عشان القراءة السريعة للأرقام.</p>
+      </div>
+      <div class="panel">
+        <h3>القمع التوضيحي <span class="en">Routing funnel</span></h3>
+        <div class="col" style="gap:8px;font-size:12px" id="funnel"></div>
+        <p class="note" style="margin-top:8px">النموذج الغالي يشتغل على 15 بدل 100. الأرقام للتوضيح فقط — النسب الفعلية يحددها فريق الـ AI.</p>
+      </div>
+    </div>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<!-- ======================= P21 TOKENS & COST ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>09</b> · مكونات TelSense · التوكنز والتكلفة</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">09</span><h1>استهلاك التوكنز والتكلفة</h1><span class="en">Token consumption &amp; cost metrics</span></div>
+    <div class="grid g4">
+      <div class="card kpi"><div class="lbl"><span class="sq"></span>التوكنز المستهلكة</div><div class="val ltr" style="text-align:right">4.82M</div><div class="row" style="gap:10px;font-size:12px;color:var(--ts-text-secondary)"><span>داخل <b class="ltr" style="color:var(--ts-text-primary)">3.91M</b></span><span>خارج <b class="ltr" style="color:var(--ts-text-primary)">0.91M</b></span></div></div>
+      <div class="card kpi"><div class="lbl"><span class="sq"></span>تكلفة الـ AI</div><div class="val ltr" style="text-align:right">$184.20</div><span class="delta flat"><span class="i" data-i="minus"></span>ضمن الميزانية</span></div>
+      <div class="card kpi"><div class="lbl"><span class="sq"></span>التوفير مقابل الـ Baseline</div><div class="val">63<small>%</small></div><span class="delta good"><span class="i" data-i="trending-down"></span>وفّرنا <bdi dir="ltr">$313.40</bdi></span></div>
+      <div class="card kpi"><div class="lbl"><span class="sq"></span>متوسط تكلفة التذكرة</div><div class="val ltr" style="text-align:right">$0.15</div><span class="delta good"><span class="i" data-i="trending-down"></span><bdi dir="ltr">−$0.02</bdi> عن الأسبوع الماضي</span></div>
+    </div>
+    <div class="grid g2 stretch">
+      <div class="panel">
+        <h3>التكلفة الفعلية مقابل الـ Baseline <span class="en">Actual vs Baseline</span> <span class="prov">مقترح</span></h3>
+        <div class="chart" id="baseline-chart"></div>
+        <p class="note">الـ Baseline = لو أرسلنا كل ملاحظة للنموذج المتقدم. نفس المحور ونفس الوحدة (USD) — بدون محورين.</p>
+      </div>
+      <div class="panel">
+        <h3>التكلفة حسب المرحلة <span class="en">Cost by stage</span></h3>
+        <div class="chart" id="stage-cost-chart"></div>
+        <div class="legend" style="margin-top:6px"><span><i style="background:var(--ts-chart-series-1)"></i>التكلفة (USD)</span></div>
+        <p class="note">صيغة الأرقام: التكلفة بالدولار بخانتين، وتكلفة التشغيل الواحد بأربع خانات (<span class="mono">$0.0042</span>). التوكنز تختصر بـ K و M. <span class="prov">مقترح</span> عملة العرض.</p>
+      </div>
+    </div>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<!-- ======================= P22 ACTION PLAN APPROVAL ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>09</b> · مكونات TelSense · اعتماد الخطة</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">09</span><h1>اعتماد خطة المعالجة</h1><span class="en">Action plan approval</span></div>
+    <div class="grid" style="grid-template-columns:1.6fr 1fr;gap:14px;align-items:start">
+      <div class="card" style="padding:0;display:flex;flex-direction:column">
+        <div style="padding:14px 16px;border-bottom:1px solid var(--ts-border-subtle)">
+          <div class="row" style="justify-content:space-between;flex-wrap:nowrap">
+            <div class="col" style="gap:4px"><span class="row" style="gap:8px"><span class="tag brand"><span class="i" data-i="sparkles"></span>مقترحة من الـ AI</span><span class="mono" style="font-size:12px;color:var(--ts-text-secondary)">PLAN-0217</span></span><span style="font-size:18px;font-weight:600">انقطاع الألياف المتكرر — شمال الرياض</span></div>
+            <span class="stamp tone-warning"><span class="i" data-i="hourglass"></span>بانتظار الاعتماد</span>
+          </div>
+          <div class="row" style="gap:18px;margin-top:10px;font-size:12px;color:var(--ts-text-secondary)">
+            <span class="row" style="gap:6px">الثقة <span style="width:80px" class="prog tone-info"><i style="width:82%"></i></span><b style="color:var(--ts-text-primary)">82%</b></span>
+            <span class="row" style="gap:6px"><span class="i i-sm" data-i="layers"></span>38 تذكرة داعمة</span>
+            <span class="row" style="gap:6px"><span class="i i-sm" data-i="map-pin"></span>الرياض</span>
+          </div>
+        </div>
+        <div class="grid g3" style="padding:12px 16px;gap:16px;flex:1">
+          <div class="col" style="gap:6px"><b style="font-size:13px">الأسباب المحتملة <span class="tiny">Root causes</span></b>
+            <p class="note">١. عطل في كابل الألياف الرئيسي بحي النرجس.</p><p class="note">٢. ضغط عالي على المحطة وقت الذروة.</p></div>
+          <div class="col" style="gap:6px"><b style="font-size:13px">الأدلة <span class="tiny">Evidence</span></b>
+            <div class="row" style="gap:4px"><span class="tag mono">TS-10482</span><span class="tag mono">TS-10471</span><span class="tag mono">TS-10466</span><span class="tag"><bdi dir="ltr">+35</bdi></span></div>
+            <p class="note"><bdi dir="ltr">87%</bdi> من التذاكر بين 9 و 12 بالليل.</p></div>
+          <div class="col" style="gap:6px"><b style="font-size:13px">الإجراءات والأقسام <span class="tiny">Actions</span></b>
+            <div class="row" style="gap:6px;flex-wrap:nowrap"><span class="cbox on"><span class="i" data-i="check"></span></span><span style="font-size:12px">فحص الكابل الرئيسي</span></div><span class="tag" style="margin-inline-start:26px;align-self:flex-start"><span class="i" data-i="building"></span>الشبكات</span>
+            <div class="row" style="gap:6px;flex-wrap:nowrap"><span class="cbox on"><span class="i" data-i="check"></span></span><span style="font-size:12px">إشعار العملاء المتأثرين</span></div><span class="tag" style="margin-inline-start:26px;align-self:flex-start"><span class="i" data-i="building"></span>خدمة العملاء</span>
+          </div>
+        </div>
+        <div class="row" style="padding:12px 16px;border-top:1px solid var(--ts-border-subtle);justify-content:flex-end;background:var(--ts-bg-sunken);border-radius:0 0 8px 8px">
+          <span class="note" style="margin-inline-end:auto">الاعتماد ينشئ 2 مهام ويرسلها للأقسام.</span>
+          <button class="btn btn-danger-outline btn-sm"><span class="i i-sm" data-i="ban"></span>رفض</button>
+          <button class="btn btn-secondary btn-sm"><span class="i i-sm" data-i="pencil"></span>تعديل</button>
+          <button class="btn btn-primary btn-sm"><span class="i i-sm" data-i="check"></span>اعتماد الخطة</button>
+        </div>
+      </div>
+      <div class="col" style="gap:12px">
+        <div class="panel">
+          <h3>تسلسل القرار <span class="en">Decision flow</span></h3>
+          <p class="note"><b>اعتماد:</b> Toast نجاح + تتحول الحالة لـ "معتمدة" وتنشأ المهام.</p>
+          <p class="note"><b>تعديل:</b> الإجراءات والأقسام تصير قابلة للتعديل، ثم "اعتماد بالتعديلات".</p>
+          <p class="note"><b>رفض:</b> Modal بسبب إلزامي، يُحفظ كتغذية راجعة للـ AI <span class="prov">مقترح</span>.</p>
+        </div>
+        <div class="panel">
+          <h3>صف في قائمة الخطط <span class="en">Plan list item</span></h3>
+          <div class="col" style="gap:8px">
+            <div class="row" style="justify-content:space-between;flex-wrap:nowrap;padding:8px;border:1px solid var(--ts-border-default);border-radius:6px"><span class="col" style="gap:2px"><b style="font-size:13px">بطء التطبيق بعد التحديث</b><span class="tiny">24 تذكرة · الثقة <bdi dir="ltr">74%</bdi></span></span><span class="stamp tone-warning"><span class="i" data-i="hourglass"></span>بانتظار</span></div>
+            <div class="row" style="justify-content:space-between;flex-wrap:nowrap;padding:8px;border:1px solid var(--ts-border-default);border-radius:6px"><span class="col" style="gap:2px"><b style="font-size:13px">أخطاء الفواتير — الشرقية</b><span class="tiny">16 تذكرة · <bdi dir="ltr">3/4</bdi> مهام منجزة</span></span><span class="stamp tone-success"><span class="i" data-i="circle-check"></span>معتمدة</span></div>
+          </div>
+        </div>
+        <div class="panel"><p class="note">الأزرار الثلاثة دايماً بنفس الترتيب والمكان. الثقة (Confidence) تعرض كرقم + شريط، وما نستخدم أحمر/أخضر عليها عشان ما تبان كحالة.</p></div>
+      </div>
+    </div>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<!-- ======================= P23 TASKS & ASSIGNMENT ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>09</b> · مكونات TelSense · المهام والإسناد</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">09</span><h1>تقدّم المهام والإسناد</h1><span class="en">Task progress · Department &amp; employee assignment</span></div>
+    <div class="grid g3 stretch">
+      <div class="panel">
+        <h3>مؤشرات التقدّم <span class="en">Progress</span></h3>
+        <div class="col" style="gap:12px">
+          <div><div class="row" style="justify-content:space-between;font-size:12px;margin-bottom:6px"><span>تقدّم الخطة</span><b><bdi dir="ltr">8 / 12</bdi> مهمة</b></div><div class="seg-prog"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="doing"></i><i></i><i></i><i></i></div></div>
+          <div><div class="row" style="justify-content:space-between;font-size:12px;margin-bottom:6px"><span>نسبة الإنجاز</span><b>72%</b></div><div class="prog"><i style="width:72%"></i></div></div>
+          <div><div class="row" style="justify-content:space-between;font-size:12px;margin-bottom:6px"><span>خطوات المهمة</span><b><bdi dir="ltr">3 / 5</bdi></b></div><div class="prog tone-info"><i style="width:60%"></i></div></div>
+        </div>
+        <p class="note" style="margin-top:10px">المقسّم لما العدد ≤ 12، والشريط المتصل للنسب. النص دايماً جنب الشريط.</p>
+        <div class="card" style="margin-top:10px;padding:12px">
+          <div class="row" style="justify-content:space-between"><span class="task-st tone-info"><span class="glyph half"></span>قيد التنفيذ</span><span class="prio tone-error"><span class="bars" data-n="4"><i></i><i></i><i></i><i></i></span></span></div>
+          <div style="font-size:13px;font-weight:600;margin:6px 0 2px">فحص الكابل الرئيسي — النرجس</div>
+          <div class="tiny" style="margin-bottom:8px">PLAN-0217 · الشبكات</div>
+          <div class="row" style="justify-content:space-between"><span class="avatar sm">فه</span><span class="tiny row" style="gap:4px"><span class="i i-xs" data-i="calendar"></span>آخر تحديث أمس</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>إسناد القسم <span class="en">Department assignment</span></h3>
+        <div class="field"><label class="field-label">القسم المسؤول</label><div class="input"><span class="i" data-i="building"></span><span class="val">الشبكات</span><span class="tag brand" style="height:20px"><span class="i" data-i="sparkles"></span>اقتراح الـ AI</span><span class="i" data-i="chevron-down"></span></div><span class="field-help">الـ AI يقترح القسم، والمدير يأكّد أو يغيّر.</span></div>
+        <div class="menu" style="width:100%;margin-top:8px">
+          <div class="mi"><span class="i" data-i="building"></span>الشبكات<span class="tag brand" style="height:18px;font-size:10px;margin-inline-start:auto">مقترح AI</span><span class="i i-sm" data-i="check" style="color:var(--ts-text-brand)"></span></div>
+          <div class="mi hov"><span class="i" data-i="building"></span>خدمة العملاء</div>
+          <div class="mi"><span class="i" data-i="building"></span>الفوترة</div>
+          <div class="mi"><span class="i" data-i="building"></span>تطبيقات الجوال</div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>إسناد الموظف <span class="en">Employee assignment</span></h3>
+        <div class="input" style="margin-bottom:8px"><span class="i" data-i="search"></span><span class="ph">ابحث باسم الموظف…</span></div>
+        <div class="col" style="gap:4px">
+          <div class="mi hov" style="height:auto;padding:8px 10px"><span class="avatar">فه</span><span class="col" style="gap:2px;flex:1"><b style="font-weight:500">فهد العتيبي</b><span class="row tiny" style="gap:6px"><span class="prog tone-success" style="width:60px"><i style="width:30%"></i></span>3 مهام مفتوحة</span></span><span class="cbox radio on"></span></div>
+          <div class="mi" style="height:auto;padding:8px 10px"><span class="avatar">نو</span><span class="col" style="gap:2px;flex:1"><b style="font-weight:500">نورة القحطاني</b><span class="row tiny" style="gap:6px"><span class="prog tone-warning" style="width:60px"><i style="width:70%"></i></span>7 مهام مفتوحة</span></span><span class="cbox radio"></span></div>
+          <div class="mi" style="height:auto;padding:8px 10px"><span class="avatar">سا</span><span class="col" style="gap:2px;flex:1"><b style="font-weight:500">سالم الدوسري</b><span class="row tiny" style="gap:6px"><span class="prog tone-error" style="width:60px"><i style="width:100%"></i></span>10 مهام · ضغط عالي</span></span><span class="cbox radio"></span></div>
+        </div>
+        <div class="row" style="margin-top:10px;justify-content:space-between"><span class="tiny">المسندين:</span><span class="avatar-stack"><span class="avatar sm">فه</span><span class="avatar sm">نو</span><span class="avatar sm"><bdi dir="ltr">+2</bdi></span></span></div>
+        <p class="note" style="margin-top:8px">ضغط الشغل (Workload) يساعد المدير يختار. <span class="prov">مقترح</span> حدود الضغط (≤4 / ≤7 / أكثر).</p>
+      </div>
+    </div>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<!-- ======================= P24 CHARTS & MAP ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>09</b> · مكونات TelSense · الرسوم والخريطة</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">09</span><h1>الرسوم البيانية ومفتاح الخريطة</h1><span class="en">Charts · Geographic map legend</span></div>
+    <div class="grid" style="grid-template-columns:1.25fr 1fr 1fr;gap:14px">
+      <div class="panel">
+        <h3>اتجاه الملاحظات <span class="en">Line · 12 weeks</span></h3>
+        <div class="legend" style="margin-bottom:4px"><span><i class="line" style="background:var(--ts-chart-series-3)"></i>شكاوى</span><span><i class="line" style="background:var(--ts-chart-series-2)"></i>اقتراحات</span><span><i class="line" style="background:var(--ts-chart-series-1)"></i>عامة</span></div>
+        <div class="chart" id="line-chart"></div>
+      </div>
+      <div class="panel">
+        <h3>أداء الأقسام <span class="en">Bar · tasks done</span></h3>
+        <div class="chart" id="dept-chart"></div>
+      </div>
+      <div class="panel">
+        <h3>التوزيع حسب النوع <span class="en">Stacked bar · 100%</span></h3>
+        <div class="chart" id="stack-chart"></div>
+        <div class="legend" style="margin-top:6px"><span><i style="background:var(--ts-chart-series-3)"></i>شكوى</span><span><i style="background:var(--ts-chart-series-2)"></i>اقتراح</span><span><i style="background:var(--ts-chart-series-1)"></i>عامة</span></div>
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns:1.25fr 1fr;gap:14px;flex:1;min-height:0">
+      <div class="panel">
+        <h3>مفتاح الخريطة <span class="en">Map legend — 13 regions</span></h3>
+        <div class="grid" style="grid-template-columns:1fr 1.15fr;gap:16px">
+          <div class="col" style="gap:10px">
+            <div class="row" style="gap:6px"><span class="seg"><span class="on">الشكاوى</span><span>الاقتراحات</span><span>الكل</span></span></div>
+            <div><div class="tiny" style="margin-bottom:4px">عدد التذاكر لكل منطقة</div>
+              <div style="display:flex;gap:2px" id="seq-legend"></div>
+              <div class="row ltr" style="justify-content:space-between;font-size:10px;color:var(--ts-text-secondary);margin-top:3px;direction:rtl"><span>0</span><span>50</span><span>100</span><span>200</span><span>400</span><span>600+</span></div>
+            </div>
+            <div class="row" style="gap:12px;font-size:11px;color:var(--ts-text-secondary)">
+              <span class="row" style="gap:5px"><i style="width:14px;height:14px;background:var(--ts-chart-no-data);border:1px dashed var(--ts-border-strong);display:inline-block"></i>ما فيه بيانات</span>
+              <span class="row" style="gap:5px"><i style="width:14px;height:14px;border:2px solid var(--ts-border-focus);display:inline-block"></i>المنطقة المحددة</span>
+              <span class="row" style="gap:5px"><span class="i i-xs" data-i="alert-triangle" style="color:var(--ts-status-warning-fg)"></span>مشكلة جديدة متكررة</span>
+            </div>
+            <p class="note">لون واحد متدرّج (Sequential) — الأغمق = أكثر. لكل منطقة حد 1px عشان الدرجات الفاتحة تبان. الضغط على منطقة يفتح لوحة المنطقة.</p>
+          </div>
+          <div><div class="map-tiles" id="map-tiles"></div><div class="tiny" style="margin-top:4px">مخطط مبسّط توضيحي (Tile map) — مو خريطة جغرافية فعلية.</div></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>قواعد الرسوم <span class="en">Data-viz rules</span></h3>
+        <p class="note">• ترتيب الألوان ثابت حسب الكيان: الشكوى برتقالي، الاقتراح أخضر مزرق، العامة بنفسجي — في كل الرسوم.</p>
+        <p class="note">• محور واحد فقط. لا رسوم بمحورين (Dual-axis).</p>
+        <p class="note">• خطوط 2px، أعمدة بزوايا 2px عند الطرف، وفراغ 2px بين الأجزاء المكدسة.</p>
+        <p class="note">• Legend دايماً لما فيه أكثر من سلسلة، مع تسمية مباشرة لأهم قيمة.</p>
+        <p class="note">• النصوص والأرقام بلون النص، مو بلون السلسلة.</p>
+        <p class="note">• كل رسم له Tooltip عند التمرير وجدول بديل للقارئ الصوتي.</p>
+        <p class="note">• ألوان الحالة (أحمر/أخضر) محجوزة للحالات والمشاعر (Sentiment) فقط.</p>
+      </div>
+    </div>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<!-- ======================= P25 THEMES ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>10</b> · الثيم الفاتح والداكن</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">10</span><h1>نفس المكونات بالثيمين</h1><span class="en">Light / Dark theme examples</span></div>
+    <p class="lead">ما فيه مكون خاص بالداكن: نفس الكود، والتوكنز تتبدّل عبر <code>data-theme="dark"</code>. بالداكن الأساسي يصير Soft lilac والنص عليه Midnight.</p>
+    <div class="grid g2 stretch fill" id="theme-compare"></div>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<!-- ======================= P26 DECISIONS ======================= -->
+<section class="page">
+  <header class="page-head"><div class="crumb"><b>10</b> · قرارات تحتاج اعتماد</div><span class="lockup lockup-sm"></span></header>
+  <div class="page-body">
+    <div class="sec-title"><span class="sec-num">10</span><h1>قرارات تحتاج اعتماد الفريق</h1><span class="en">Provisional decisions</span></div>
+    <p class="lead">هذي القرارات مقترحة في V0.1. لو وافقتوا عليها نثبتها في <code>tokens.json</code> ونبدأ النماذج عالية الدقة.</p>
+    <table class="table compact" style="font-size:12.5px">
+      <thead><tr><th style="width:28px">#</th><th>القرار</th><th>المقترح</th><th>مع مين؟</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>مستويات الأولوية</td><td>4 مستويات: حرجة، عالية، متوسطة، منخفضة</td><td>AI + Backend</td></tr>
+        <tr><td>2</td><td>حالات المهمة</td><td>جديدة، قيد التنفيذ، معلّقة، منجزة</td><td>Backend</td></tr>
+        <tr><td>3</td><td>حالات تشغيل الـ AI الإضافية</td><td>إضافة "بالانتظار" و"قيد التشغيل" على Success / Failed / Skipped</td><td>AI</td></tr>
+        <tr><td>4</td><td>حالة التذكرة للعميل</td><td>3 حالات مبسطة: مستلمة ← قيد المعالجة ← تم الحل</td><td>UX + Backend</td></tr>
+        <tr><td>5</td><td>شكل الأرقام بالعربي</td><td>لاتينية (0–9) في البيانات الكثيفة، والهندية اختيارية بالنصوص</td><td>UX + البراند</td></tr>
+        <tr><td>6</td><td>مكتبة الأيقونات</td><td>Lucide (مفتوحة المصدر، تدعم React)</td><td>Frontend</td></tr>
+        <tr><td>7</td><td>خط الكود</td><td>IBM Plex Mono للأرقام التعريفية وسجل الـ AI</td><td>Frontend</td></tr>
+        <tr><td>8</td><td>عملة وصيغة التكلفة</td><td>USD بخانتين، وأربع خانات للتشغيل الواحد</td><td>AI + Backend</td></tr>
+        <tr><td>9</td><td>اتجاه المحور الزمني بالعربي</td><td>ينعكس (الأحدث على اليسار)</td><td>UX</td></tr>
+        <tr><td>10</td><td>حدود ضغط شغل الموظف</td><td>≤4 طبيعي، ≤7 متوسط، أكثر = عالي</td><td>الفريق</td></tr>
+        <tr><td>11</td><td>عرض بوابة العميل</td><td>عمود واحد بعرض أقصى 960px وشريط علوي</td><td>UX</td></tr>
+      </tbody>
+    </table>
+    <div class="grid g3">
+      <div class="panel"><h3><span class="i" data-i="file-json" style="color:var(--ts-text-brand)"></span>tokens.json</h3><p class="note">المصدر الوحيد للقيم. أي تعديل يبدأ هنا.</p></div>
+      <div class="panel"><h3><span class="i" data-i="code" style="color:var(--ts-text-brand)"></span>tokens.css</h3><p class="note">يتولّد تلقائياً: <code>node design-system-src/build-tokens.mjs</code></p></div>
+      <div class="panel"><h3><span class="i" data-i="book-open" style="color:var(--ts-text-brand)"></span>DESIGN_SYSTEM.md</h3><p class="note">المرجع التقني للمطورين: المكونات، الحالات، والقواعد.</p></div>
+    </div>
+  </div>
+  <footer class="page-foot"><span>TelSense · Design System · V0.1</span><span class="pn"></span></footer>
+</section>
+
+<script src="contrast-report.js"></script>
+<script src="ds.js"></script>
+
+</body>
+</html>
