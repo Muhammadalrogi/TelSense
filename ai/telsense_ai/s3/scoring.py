@@ -62,10 +62,12 @@ def estimate_action(
     option_price = plan_price_after + (candidate.price_sar or 0.0)
 
     extra = candidate.extra_data_gb or 0.0
+    # Remaining gap uses the same rounded shortfall as `gap`, so an add-on sized to the rounded
+    # shortfall fully covers it (182 GB on 150 GB -> 30 GB add-on -> 0 left, not a 5 GB minimum).
     if plan_alloc is None:
         remaining_gap = 0.0
     else:
-        remaining_gap = round_shortfall(predicted - plan_alloc - extra)
+        remaining_gap = max(0.0, round_shortfall(predicted - plan_alloc) - extra)
 
     spend_before = price + gap * hist
     spend_after = option_price + remaining_gap * hist
