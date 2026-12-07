@@ -40,8 +40,9 @@ affinity / propensity models that define next best offers, pushed to mySTC, the 
 platforms such as Pega and Amdocs provide real-time next-best-action, churn detection and automated retention
 ([Pega](https://www.pega.com/node/427581), [Amdocs](https://www.amdocs.com/sites/default/files/2026-02/The-telco-tipping-point-updated-with-aOS-Jan-2026.pdf)).
 
-So the quick demo (7 steps) skips customer 360°, segmentation, dashboards, maps, reports and delivery tracking, and shows:
+So the quick demo (8 steps) skips customer 360°, segmentation, dashboards, maps, reports and delivery tracking, and shows:
 
+1. **The AI stages** — pipeline canvas: 01 data preparation (rules), 02 needs analysis & forecast, 03 market & offer optimisation, then human approval and operational Stage 04; each stage has auditable inputs and outputs.
 1. **Forecast before depletion** — per-customer usage forecast to the end of the cycle, not only a propensity to buy.
 2. **Per-customer competitor comparison** — predicted need vs our plans and public stc / Mobily / Zain offers (illustrative prices).
 3. **Explained, customer-first recommendation** — evidence for every recommendation; downgrade or “no action” are valid outcomes.
@@ -49,7 +50,7 @@ So the quick demo (7 steps) skips customer 360°, segmentation, dashboards, maps
 5. **Approve** (human decision, escalation above limit).
 6. **A message written from the customer’s own need** — simulated delivery only.
 
-The full tour (18 steps) is unchanged and still covers every section.
+The full tour (19 steps) covers every section and now includes the AI stages twice: this customer's stage outputs (Customer 360° analysis tab) followed by the pipeline canvas for all customers.
 
 ## 3. Design refinement (Unslop) and shadcn/ui
 
@@ -80,7 +81,7 @@ New screens: [review workspace AR](screenshots/after-mentor-review-workspace-ar.
 
 ## 5. Verification
 
-- Quick demo 7/7 and full tour 18/18 run end to end in the browser; final state: REC-000123 `modified` (Premium 200, 10 % off for 3 months, `edited: true`) and its notification `delivered` (simulated), after a demo reset.
+- Quick demo 8/8 and full tour 19/19 run end to end in the browser; final state: REC-000123 `modified` (Premium 200, 10 % off for 3 months, `edited: true`) and its notification `delivered` (simulated), after a demo reset.
 - Automated accessibility (axe, WCAG 2.0/2.1/2.2 A + AA) and responsive (320 → 1920 px, AR + EN) sweeps: see §5.
 - `npm run build` (tokens sync + `tsc -b` + Vite) passes.
 
@@ -90,7 +91,7 @@ New screens: [review workspace AR](screenshots/after-mentor-review-workspace-ar.
 |---|---|---|
 | Accessibility (axe-core, WCAG 2.0/2.1/2.2 A + AA) | 21 routes incl. review workspace and delivery log × {AR, EN} × {light, dark} = 84 page-views | **0 violations** (automated; not a compliance claim) |
 | Responsive | 21 routes × {320, 375, 390, 768, 1024, 1280, 1440, 1920} px × {AR, EN} = 336 page-views | **0 px document overflow**; no unclipped off-screen content (the closed mobile drawer is off-canvas by design) |
-| Tours | Quick demo 7/7, full tour 18/18, AR | Pass — real UI interactions, reset restores the demo |
+| Tours | Quick demo 8/8, full tour 19/19, AR | Pass — real UI interactions, reset restores the demo |
 | Build | `npm run build` | Pass |
 
 Fixes from this pass: tab labels no longer wrap (shorter "Ready to send" label, scrollable tab row); comparison table label column widened; pipeline subtitle now names the operational Stage 04.

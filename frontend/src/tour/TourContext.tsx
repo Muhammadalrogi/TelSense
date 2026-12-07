@@ -37,6 +37,7 @@ export const STEPS: Step[] = [
   { id: 'forecast', route: () => ({ role: 'admin', page: 'customers', id: HERO_ID, tab: 'usage' }), target: '[data-tour="forecast-chart"]' },
   { id: 'compare', route: () => ({ role: 'admin', page: 'customers', id: HERO_ID, tab: 'offers' }), target: '[data-tour="offer-compare"]', quickOnly: true },
   { id: 'stages', route: () => ({ role: 'admin', page: 'customers', id: HERO_ID, tab: 'analysis' }), target: '[data-tour="ai-stages"]' },
+  { id: 'pipeline', route: () => ({ role: 'admin', page: 'pipelines' }), target: '[data-tour="flow"]' },
   { id: 'market', route: () => ({ role: 'admin', page: 'market' }), target: '[data-tour="market-compare"]' },
   { id: 'rec', route: reviewRoute, target: '[data-tour="rv-evidence"]' },
   { id: 'modify', route: reviewRoute, target: '[data-tour="rv-adjust"]', task: true, done: (c) => edited() || (decided(c) && !!heroRec(c).option.edited) },
@@ -49,8 +50,8 @@ export const STEPS: Step[] = [
 
 /** Quick demo (judge mode): the shortest path from AI insight to a modified, approved and delivered offer. */
 // quick demo: skips what telecom CRMs already have (360 view, segments, dashboards, campaigns) and shows only what is different
-const QUICK = ['welcome', 'forecast', 'compare', 'rec', 'modify', 'approve', 'send'];
-export const stepsFor = (mode: TourMode) => (mode === 'quick' ? STEPS.filter((x) => QUICK.includes(x.id)) : STEPS.filter((x) => !x.quickOnly));
+const QUICK = ['welcome', 'pipeline', 'forecast', 'compare', 'rec', 'modify', 'approve', 'send'];
+export const stepsFor = (mode: TourMode) => (mode === 'quick' ? QUICK.map((id) => STEPS.find((x) => x.id === id)!) : STEPS.filter((x) => !x.quickOnly));
 const STEPS_ALL_INDEX: Record<string, number> = Object.fromEntries(STEPS.map((x, i) => [x.id, i]));
 
 interface TourState { active: boolean; step: number; mode: TourMode }
