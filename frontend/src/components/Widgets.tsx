@@ -6,9 +6,9 @@ import {
 import { useI18n, type StringKey } from '../i18n';
 import type { Activity, Lang, NotificationChannel } from '../store/types';
 import { customerById } from '../store/seed';
-import { cx, Num, SimTag } from './ui';
+import { cx, Num } from './ui';
 
-export function Kpi({ label, value, unit, delta, polarity = 'neutral', foot, sim, est, tour }: {
+export function Kpi({ label, value, unit, delta, polarity = 'neutral', foot, est, tour }: {
   label: string; value: ReactNode; unit?: string; delta?: number; polarity?: 'higher' | 'lower' | 'neutral'; foot?: ReactNode; sim?: boolean; est?: boolean; tour?: string;
 }) {
   const { fmt, t } = useI18n();
@@ -17,7 +17,7 @@ export function Kpi({ label, value, unit, delta, polarity = 'neutral', foot, sim
   const Arrow = delta === undefined || Math.abs(delta) < 0.005 ? Minus : delta > 0 ? ArrowUp : ArrowDown;
   return (
     <div className="kpi" data-tour={tour}>
-      <span className="kpi-l">{label}{sim && <SimTag short />}{est && <span className="tag tag-sim" title={t('est.tooltip')}>{t('est.short')}</span>}</span>
+      <span className="kpi-l">{label}{est && <span className="tag tag-sim" title={t('est.tooltip')}>{t('est.short')}</span>}</span>
       <span className="kpi-v"><Num>{value as string}</Num>{unit && <small>{unit}</small>}</span>
       <span className="kpi-f">
         {delta !== undefined && <span className={cx('delta', `tone-${tone}`)} title={t('kpi.vsPrev')}><Arrow size={12} aria-hidden /><Num>{fmt.pct(Math.abs(delta))}</Num></span>}

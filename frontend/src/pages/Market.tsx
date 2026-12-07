@@ -5,9 +5,9 @@ import { useDemo } from '../store/demo';
 import { COMPETITOR_OFFERS, offerById, PLANS, planById, PROVIDERS } from '../store/reference';
 import { DATA } from '../store/seed';
 import type { Provider } from '../store/types';
-import { Alert, Button, Card, cx, IconButton, Num, PageHeader, Select, Tag } from '../components/ui';
+import { Button, Card, cx, IconButton, Num, PageHeader, Select, Tag } from '../components/ui';
 import { ProviderBadge } from '../components/ui/status';
-import { Prov } from './common';
+import { IllustrativePrices, Prov } from './common';
 
 type Item = { id: string; provider: Provider; name: string; price: number; gb: number | null; min: number | null; benefits: string[]; eligibility: string; internal: boolean };
 const SHAPES: Record<Provider, string> = { self: 'M0,-6 L6,0 L0,6 L-6,0 Z', stc: 'M-5,-5 H5 V5 H-5 Z', mobily: 'M0,-6 L6,5 L-6,5 Z', zain: 'M-5.5,0 A5.5,5.5 0 1,0 5.5,0 A5.5,5.5 0 1,0 -5.5,0', mvno_other: 'M-6,-2 H-2 V-6 H2 V-2 H6 V2 H2 V6 H-2 V2 H-6 Z' };
@@ -41,9 +41,8 @@ export function Market() {
   return (
     <div className="stack">
       <PageHeader title={t('nav.market')} subtitle={t('mkt.sub')} />
-      <Alert tone="warning" title={t('mkt.unverifiedTitle')}>{t('mkt.unverifiedBody')}</Alert>
 
-      <Card title={t('mkt.compare')} subtitle={t('mkt.compareSub')} actions={<Tag>{`${sel.length}/4`}</Tag>} pad={false} tour="market-compare">
+      <Card title={t('mkt.compare')} subtitle={t('mkt.compareSub')} actions={<><IllustrativePrices /><Tag>{`${sel.length}/4`}</Tag></>} pad={false} tour="market-compare">
         <div className="cmp-scroll" tabIndex={0} role="region" aria-label={t('mkt.compare')}>
           <div className="cmp-grid" style={{ gridTemplateColumns: `140px repeat(${Math.max(1, sel.length)}, minmax(170px, 1fr))` }}>
             <div className="cmp-h" />

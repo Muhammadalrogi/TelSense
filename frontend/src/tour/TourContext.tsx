@@ -1,12 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ArrowRight, Check, CircleCheck, Compass, FlaskConical, RotateCcw, Sparkles, Wand2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CircleCheck, Compass, FlaskConical, Languages, Play, RotateCcw, Sparkles, Wand2, X } from 'lucide-react';
 import { useI18n, type StringKey } from '../i18n';
 import { HERO_ID, useDemo, type View } from '../store/demo';
 import type { DemoState, Route } from '../store/types';
 import { Button, IconButton, Num, cx } from '../components/ui';
 
 const KEY = 'telsense.v2.tour';
+const WELCOMED = 'telsense.v2.welcomed';
 
 interface Ctx2 { state: DemoState; view: View }
 interface Step { id: string; route: (c: Ctx2) => Route; target?: string; task?: boolean; done?: (c: Ctx2) => boolean; quickOnly?: boolean }
@@ -54,17 +55,64 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const [st, setSt] = useState<TourState>(() => {
     try { const v = JSON.parse(localStorage.getItem(KEY) || ''); return { active: !!v.active, step: Number(v.step) || 0, mode: v.mode === 'quick' ? 'quick' : 'full' }; } catch { return { active: false, step: 0, mode: 'full' }; }
   });
+  // first visit opens on a welcome screen instead of a dashboard full of numbers; dismissal is remembered
+  const [welcome, setWelcome] = useState(() => { try { return !localStorage.getItem(WELCOMED) && !st.active; } catch { return false; } });
+  const markWelcomed = useCallback(() => { setWelcome(false); try { localStorage.setItem(WELCOMED, '1'); } catch { /* storage unavailable */ } }, []);
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(st)); }, [st]);
-  const start = useCallback((mode: TourMode = 'full') => setSt({ active: true, step: 0, mode }), []);
+  const start = useCallback((mode: TourMode = 'full') => { markWelcomed(); setSt({ active: true, step: 0, mode }); }, [markWelcomed]);
   const stop = useCallback(() => setSt((s) => ({ ...s, active: false })), []);
   const value = useMemo(() => ({ ...st, start, stop }), [st, start, stop]);
   const steps = stepsFor(st.mode);
   return (
     <Ctx.Provider value={value}>
       {children}
+      {welcome && !st.active && <WelcomeScreen onStart={(mode) => { markWelcomed(); setSt({ active: true, step: 1, mode }); }} onSkip={markWelcomed} />}
       {st.active && <TourOverlay steps={steps} mode={st.mode} step={Math.min(st.step, steps.length - 1)} setStep={(n, mode) => setSt((o) => ({ active: true, step: n, mode: mode ?? o.mode }))} onClose={stop} />}
     </Ctx.Provider>
   );
+}
+
+function WelcomeScreen({ onStart, onSkip }: { onStart: (mode: TourMode) => void; onSkip: () => void }) {
+  const { t, lang, setLang } = useI18n();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onSkip(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onSkip]);
+  return createPortal(
+    <div className="scrim welcome-scrim">
+      <div className="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title" aria-describedby="welcome-body">
+        <div className="welcome-top">
+          <span className="row" dir="ltr" aria-label="TelSense">
+            <img src="/brand/logo-primary-light-h78.png" alt="TelSense" className="logo logo-light" width={296} height={78} />
+            <img src="/brand/logo-reversed-dark-h78.png" alt="TelSense" className="logo logo-dark" width={264} height={78} />
+          </span>
+          <button className="btn btn-ghost btn-sm" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}>
+            <Languages size={16} aria-hidden /><span className="sr-only">{t('header.language')}: </span><span lang={lang === 'ar' ? 'en' : 'ar'}>{lang === 'ar' ? 'EN' : 'عربي'}</span>
+          </button>
+        </div>
+        <span className="overline">{t('welcome.kicker')}</span>
+        <h2 id="welcome-title">{t('welcome.title')}</h2>
+        <p id="welcome-body">{t('welcome.body')}</p>
+        <div className="tour-welcome-art">
+          <span className="tour-chip"><Num>01</Num> {t('stage.s1')}</span>
+          <span className="tour-chip"><Num>02</Num> {t('stage.s2')}</span>
+          <span className="tour-chip"><Num>03</Num> {t('stage.s3')}</span>
+          <span className="tour-chip"><Check size={12} /> {t('pl.n.human')}</span>
+        </div>
+        <div className="welcome-actions">
+          <Button autoFocus variant="primary" iconStart={<Play size={16} className="flip-rtl" />} onClick={() => onStart('full')}>{t('welcome.start')}</Button>
+          <span className="small muted">{t('welcome.startHint')}</span>
+          <span className="end" />
+          <Button variant="ghost" onClick={onSkip}>{t('welcome.skip')}</Button>
+        </div>
+        <div className="welcome-quick">
+          <Button variant="secondary" size="sm" iconStart={<Sparkles size={16} aria-hidden />} onClick={() => onStart('quick')}>{t('tour.quick')}</Button>
+          <span className="small muted">{t('tour.quickSub', { n: stepsFor('quick').length })}</span>
+        </div>
+        <p className="welcome-foot small muted"><FlaskConical size={14} aria-hidden />{t('demo.note')} {t('welcome.restartHint')}</p>
+      </div>
+    </div>, document.body);
 }
 
 function TourOverlay({ steps, mode, step, setStep, onClose }: { steps: Step[]; mode: TourMode; step: number; setStep: (n: number, mode?: TourMode) => void; onClose: () => void }) {

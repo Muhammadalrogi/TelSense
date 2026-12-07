@@ -5,7 +5,7 @@ import { useDemo } from '../store/demo';
 import { customerById, DEFAULT_POLICY } from '../store/seed';
 import { REGIONS } from '../store/reference';
 import type { SegmentCode } from '../store/types';
-import { Alert, Button, Card, cx, Num, PageHeader } from '../components/ui';
+import { Button, Card, cx, Num, PageHeader } from '../components/ui';
 import { RecTypeChip, SegmentBadge, segColor, SEG_META } from '../components/ui/status';
 import { segmentCounts, SEGMENTS } from '../services/analytics';
 import { CustomerCell, Prov, useScope } from './common';
@@ -73,7 +73,6 @@ export function Segments() {
           <p className="small muted" style={{ marginBlockStart: 8 }}>{t('seg.fitDef')}</p>
         </Card>
         <Card className="span-5" title={<><SlidersHorizontal size={16} aria-hidden />{t('seg.rules')}</>} actions={<Prov kind="proposed" />} tour="policy">
-          <Alert tone="warning">{t('seg.rulesWarn')}</Alert>
           <div className="stack" style={{ marginBlockStart: 12, gap: 14 }}>
             {slider('upgradeFitRatio', 0.8, 1.3, 0.05)}
             {slider('downgradeFitRatio', 0.3, 0.7, 0.05)}

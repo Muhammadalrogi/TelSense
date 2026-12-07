@@ -252,6 +252,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <HeaderControls />
           </div>
         </header>
+        <div className="demo-note" role="note"><FlaskConical size={13} aria-hidden /><span>{t('demo.note')}</span></div>
         <main id="main" className="content" tabIndex={-1}>{children}</main>
       </div>
     </div>

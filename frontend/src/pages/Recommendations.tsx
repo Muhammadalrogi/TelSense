@@ -117,7 +117,7 @@ export function Recommendations({ id }: { id?: string }) {
             <div className="alloc-side"><span className="overline">{t('alloc.unused')}</span><Num className="alloc-n">{fmt.gb(Math.round(pool.unused))}</Num><span className="small muted">{t('alloc.unusedSub')}</span></div>
             <ArrowRight size={22} className="flip-rtl muted" aria-hidden />
             <div className="alloc-side"><span className="overline">{t('alloc.short')}</span><Num className="alloc-n">{fmt.gb(Math.round(pool.short))}</Num><span className="small muted">{t('alloc.shortSub')}</span></div>
-            <Alert tone="warning" title={t('alloc.warnTitle')}>{t('alloc.warnBody')}</Alert>
+            <Alert tone="neutral" title={t('alloc.warnTitle')}>{t('alloc.warnBody')}</Alert>
           </div>
         </Card>
       </div>
