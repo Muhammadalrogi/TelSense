@@ -953,7 +953,7 @@ button.li:hover { background: var(--ts-bg-hover); }
 .sum-i + .sum-i { padding-inline-start: var(--ts-space-4); border-inline-start: 1px solid var(--ts-border-subtle); }
 .sum-v { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: var(--ts-font-weight-semibold); font-size: 15px; }
 .tone-error-text { color: var(--ts-status-error-fg); }
-.sum-action .btn { margin-block-start: 2px; }
+.sum-action .btn { margin-block-start: 2px; max-inline-size: 100%; white-space: normal; text-align: start; block-size: auto; min-block-size: 32px; }
 
 /* workflow tracker */
 .wf { border-block-start: 1px solid var(--ts-border-subtle); padding-block-start: var(--ts-space-4); }
@@ -1026,3 +1026,15 @@ button.li:hover { background: var(--ts-bg-hover); }
 /* keyboard focus is never hidden under the sticky header when content scrolls into view (WCAG 2.4.11) */
 html { scroll-padding-block-start: calc(var(--ts-layout-header-height) + var(--ts-space-4)); }
 @media (max-width: 639px), (pointer: coarse) { .tour-keys { display: none; } }
+/* horizontal bars: on phones the label takes its own row so long values (e.g. "SAR 120.0M") never push past the card */
+@media (max-width: 479px) {
+  .hbar { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
+  .hbar > :first-child { grid-column: 1 / -1; }
+}
+/* slider headers: the label wraps and the value keeps its own column instead of overflowing on phones */
+.slider > .row { gap: var(--ts-space-2); align-items: flex-start; }
+.slider > .row > :first-child { flex: 1 1 auto; min-inline-size: 0; white-space: normal; }
+.slider > .row > bdi { flex: none; }
+/* short numeric key-value lists: long labels wrap, values keep their width */
+.kv-fit { grid-template-columns: minmax(0, 1fr) auto; }
+.kv-fit dd { text-align: end; }
