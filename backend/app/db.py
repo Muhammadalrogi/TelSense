@@ -1,7 +1,9 @@
 """SQLAlchemy engine/session. Tables are defined in app/tables.py (#B2) on `Base`."""
 
 from collections.abc import Iterator
+from typing import Annotated
 
+from fastapi import Depends
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -41,6 +43,10 @@ def get_db() -> Iterator[Session]:
         yield db
     finally:
         db.close()
+
+
+DbSession = Annotated[Session, Depends(get_db)]
+"""Use as a route parameter type: `def route(db: DbSession)`."""
 
 
 def init_db() -> None:
