@@ -39,10 +39,20 @@ export function makeFormatters(lang: Lang) {
     num: (n: number) => nf.format(Math.round(n)),
     dec: (n: number) => nf1.format(n),
     pct: (n: number, digits = 0) => `${(n * 100).toFixed(digits)}%`,
+    gb: (n: number) => `${nf1.format(n)} GB`,
+    sar: (n: number) => (lang === 'ar' ? `${nf.format(Math.round(n))} ر.س` : `SAR ${nf.format(Math.round(n))}`),
+    sarSigned: (n: number) => { const v = `${n > 0 ? '+' : n < 0 ? '−' : ''}${nf.format(Math.abs(Math.round(n)))}`; return lang === 'ar' ? `${v} ر.س` : `SAR ${v}`; },
+    days: (n: number) => (lang === 'ar' ? `${nf.format(n)} ${n === 1 ? 'يوم' : n === 2 ? 'يومان' : n <= 10 ? 'أيام' : 'يوماً'}` : `${nf.format(n)} day${n === 1 ? '' : 's'}`),
+    weekday: (t: number) => new Intl.DateTimeFormat(loc, { weekday: 'short', day: 'numeric', month: 'short' }).format(t),
     usd: (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
     usd4: (n: number) => `$${n.toFixed(4)}`,
     tokens: (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : n >= 1e4 ? `${(n / 1e3).toFixed(1)}K` : nf.format(n)),
-    dur: (ms: number) => `${(ms / 1000).toFixed(1)}${sec}`,
+    dur: (ms: number) => {
+      const s = ms / 1000;
+      if (s < 60) return `${s.toFixed(1)}${sec}`;
+      const m = Math.floor(s / 60); const r = Math.round(s % 60);
+      return lang === 'ar' ? `${nf.format(m)} د ${r ? `${nf.format(r)} ث` : ''}`.trim() : `${m}m${r ? ` ${r}s` : ''}`;
+    },
     hours: (h: number) => (lang === 'ar' ? `${nf1.format(h)} س` : `${nf1.format(h)}h`),
     date: (t: number) => dShort.format(t),
     dateFull: (t: number) => dFull.format(t),
@@ -68,7 +78,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     html.lang = prefs.lang;
     html.dir = prefs.lang === 'ar' ? 'rtl' : 'ltr';
     html.dataset.theme = prefs.theme;
-    document.title = prefs.lang === 'ar' ? 'TelSense — نموذج تفاعلي' : 'TelSense — Interactive prototype';
+    document.title = prefs.lang === 'ar' ? 'TelSense — منصة ذكاء احتياجات العملاء' : 'TelSense — Customer needs intelligence';
   }, [prefs]);
 
   const setLang = useCallback((lang: Lang) => setPrefs((p) => ({ ...p, lang })), []);
