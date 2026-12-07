@@ -275,3 +275,13 @@ def test_all_s3_templates_bilingual():
     assert all(k.startswith("s3.") and set(v) == {"ar", "en"} and v["ar"] and v["en"] for k, v in TEMPLATES.items())
     from telsense_ai.models import RecommendationType
     assert all(f"s3.retention_note.{t.value}" in TEMPLATES for t in RecommendationType)
+
+
+def test_addon_covers_rounded_shortfall(profile_cus_000123, catalog):
+    """Regression: 182 GB predicted on 150 GB -> 30 GB add-on leaves no gap (was charged a 5 GB minimum)."""
+    a = _analysis(profile_cus_000123, SegmentCode.upgrade_required, 182.0, 181.07, depletion=date(2026, 12, 15))
+    recs = optimize(profile_cus_000123, a, catalog, load_policy(), AS_OF)
+    addon = next(r for r in recs if r.type == "personalized_addon")
+    assert addon.offer.extra_data_gb == 30
+    assert addon.estimated_customer_benefit.monthly_saving_sar == pytest.approx(60.0)  # 300 + 30x3 - (300 + 30)
+    assert recs[0].type == "personalized_addon"
