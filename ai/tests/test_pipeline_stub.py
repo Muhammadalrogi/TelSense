@@ -35,6 +35,8 @@ def test_pipeline_success_shape(minimal_bundle, minimal_catalog):
     assert r.status == "success" and [s.model for s in r.stages] == ["rules-v0", "template-v0", "template-v0"]
     assert r.analysis.segment == SegmentCode.upgrade_required  # ~5.86 GB/day on 150 GB
     assert r.recommendations and r.recommendations[0].notification_draft is not None
+    assert r.recommendations[0].type == RecommendationType.personalized_addon
+    assert "data_depletion_risk" in {a.type for a in r.alerts}
 
 
 def test_short_history_is_insufficient_and_skips_s3(minimal_bundle, minimal_catalog):
