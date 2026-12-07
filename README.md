@@ -1,42 +1,88 @@
-# TelSense
+<p align="center">
+  <img src="frontend/public/brand/logo-primary-light.png" alt="TelSense" width="280">
+</p>
 
-**من صوت العميل إلى القرار** — a platform that turns telecom customer feedback into approved, assigned and tracked actions.
+<h1 align="center">TelSense</h1>
 
-Team **Knights** · Telecom Hackathon · Customer Needs Analysis track
-Live demo: https://telsense-prototype.vercel.app
+<p align="center">
+  <b>AI-powered customer needs intelligence &amp; decision support for telecom providers</b><br>
+  The right plan or offer, for the right customer, at the right time.
+</p>
 
-## Agreed scope
+<p align="center">
+  Team <b>Knights</b> · Telecom Hackathon · <b>Track 01 — Customer Needs Analysis</b>
+</p>
 
-1. Collect feedback from five sources: customer portal, review platforms, customer-service calls, surveys, manual import.
-2. Analyse it with a **cost-tiered, multi-stage AI pipeline**:
-   - **S1** low-cost model: clean, extract, mask PII, drop duplicates/spam (all tickets).
-   - **S2** mid-cost model: classify, prioritise, cluster similar tickets (≈85%).
-   - **S3** advanced model: root causes + action plan, only for recurring/critical clusters (≈5%).
-   Conditional gates between stages decide whether to continue or stop.
-3. Human approval of AI-generated action plans (approve / edit / reject).
-4. Task assignment to departments and employees, progress tracking, and status updates back to the customer.
-5. Dashboards: overview KPIs, regional insights (Saudi map), tickets, pipelines and AI cost, reports.
+> **Status:** TelSense **V2** is a *proposed* product direction under team review. None of the V2 features below are implemented yet. The deployed app is the **previous implementation (V1)** — see [Implementation status](#implementation-status).
 
-Out of scope unless the team agrees otherwise: continuous customer-behaviour analysis, usage prediction, plan recommendations.
+## Track alignment
 
-## Current state
+| Challenge | Focus |
+|---|---|
+| **1.1 Choosing the Right Plan** | Primary — plan-suitability analysis, segmentation, offer optimization |
+| **1.2 Predicting Sudden Changes in Usage** | Primary — usage forecasting, depletion dates, change detection, proactive alerts |
+| 1.3 Making Coverage Maps Clear and Useful | Supporting — regional map of customer *needs* (not network coverage measurements) |
 
-The frontend is complete and runs entirely on **mock data in the browser** (no backend yet). Backend and AI pipeline are the next phase — see [docs/API_CONTRACT.md](docs/API_CONTRACT.md).
+## Problem
 
-## Repository layout
+Telecom customers are often on plans that don't match their real needs: some pay for capacity they never use, others run out before renewal and keep buying add-ons. Providers usually react late — after a complaint or a switch to a competitor — because usage, billing, profile, feedback and market data live in separate systems, offers are generic, and analytics rarely explain *why*.
+
+## Solution
+
+TelSense is an internal B2B platform that unifies customer data, predicts each customer's needs, evaluates whether their current plan fits, compares internal plans and public competitor offers, and recommends a **personalized, explainable action** — with the best timing and a ready-to-send Arabic/English message — that balances customer benefit and business profitability. Employees review and approve; plan changes never happen without customer authorization.
+
+## Core innovation
+
+- **Smart plan & offer optimization** — not "upsell the biggest plan": the engine may recommend an upgrade, a downgrade, a discount on the current plan, extra data, a benefit, or no action.
+- **Proactive, prediction-driven** — act before data runs out or before renewal, not after a complaint.
+- **Explainable** — every segment, alert and recommendation shows its evidence, estimated customer benefit and estimated business impact.
+- **Cost-aware AI** — deterministic code for simple operations, AI where it adds value.
+
+## Three-stage AI architecture (proposed)
+
+| Stage | Purpose | Output |
+|---|---|---|
+| **01 · Data Collection & Preparation** | Ingest, validate, clean and unify profile, usage, billing, feedback; protect sensitive data | Unified customer profile |
+| **02 · Customer Needs Analysis & Segmentation** | Forecast usage and depletion, detect sudden changes, assess plan suitability | Segment **A** Upgrade Required · **B** Optimal Plan · **C** Downgrade Opportunity · Insufficient Data |
+| **03 · Market Intelligence & Offer Optimization** | Compare internal plans and competitor offers, apply policies and economics | Explainable recommendation + timing + personalized notification |
+
+Model, framework and implementation are still to be decided by the AI team.
+
+## Primary features (V2, proposed)
+
+Overview dashboard · Customers & **Customer 360°** · Customer segmentation · AI pipelines monitor · Market intelligence · Recommendations & offers with approval workflow · Proactive alerts & actions · Personalized notifications (simulated in MVP) · Regional insights map · Reports & business impact · Data sources · Settings (roles, policies, Arabic/English, light/dark).
+
+## Target users
+
+Internal telecom staff only — **Admin** (organization-wide monitoring, policies, users, business impact) and **Employee** (customer review, recommendation approval, notifications). No standalone customer portal in the current scope.
+
+## Repository structure
 
 ```
-frontend/        React + TypeScript + Vite app (deployed to Vercel)
-backend/         Backend API (to be built by the AI & Backend team)
-ai/              AI pipeline stages, prompts, evaluation (to be built)
-docs/            Architecture, API contract, IA & user flows, pitch deck
+frontend/        React + TypeScript + Vite app (currently the V1 implementation; deployed to Vercel)
+backend/         Backend API — to be built by the AI & Backend team
+ai/              AI pipeline — to be built by the AI & Backend team
+docs/            Master context (V2), architecture, API contracts, IA & user flows, pitch
 design-system/   tokens.json (source of truth), tokens.css, design-system PDF & sources
-DESIGN_SYSTEM.md Approved design system and branding rules
-CONTRIBUTING.md  Branching, PR and review workflow
-CLAUDE.md        Guidance for AI coding assistants working in this repo
+AGENTS.md        Instructions for AI coding assistants
+CLAUDE.md        Claude Code instructions
+DESIGN_SYSTEM.md Approved design system & brand rules
+CONTRIBUTING.md  Branching & pull-request workflow
 ```
 
-## Run locally
+## Team
+
+| Member | Role |
+|---|---|
+| Mohammed Sultan Alqahtani — **Team Leader** | AI & Backend Development |
+| Fares Sultan Albogami | AI & Backend Development |
+| Abdullah Salem Alomari | AI & Backend Development |
+| Alwaleed Fawaz Alshammari | AI & Backend Development |
+| Mohammed Musaed Alruqi | UI/UX Design & Frontend Development (IA, user flows, design system, React/TypeScript, API integration, usability testing) |
+
+Individual AI/backend responsibilities will be assigned once the team agrees on the work distribution.
+
+## Local development
 
 Requires Node.js 18+ (20 LTS recommended).
 
@@ -44,32 +90,27 @@ Requires Node.js 18+ (20 LTS recommended).
 cd frontend
 npm install
 npm run dev        # http://localhost:5173
-npm run build      # type-check + production build into frontend/dist
+npm run build      # tokens sync + type-check + production build
 ```
 
-`npm run dev` and `npm run build` first sync `design-system/tokens.{css,json}` into `frontend/src/design/`.
+## Documentation
 
-## Tech stack
-
-| Area | Stack |
+| Document | Purpose |
 |---|---|
-| Frontend | React 18, TypeScript 5, Vite 5, lucide-react, IBM Plex Sans Arabic / Sans / Mono (bundled) |
-| State (current) | React context + reducer, persisted to `localStorage` (mock data) |
-| Hosting | Vercel (Hobby), root directory `frontend/` |
-| Backend / AI | To be decided by the AI & Backend team (pending approval) |
+| [docs/TELSENSE_MASTER_CONTEXT.md](docs/TELSENSE_MASTER_CONTEXT.md) | **Canonical V2 product reference** (Arabic) — scope, AI stages, segmentation, offers, IA, user flows, data contracts, MVP, open decisions |
+| [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | Design system, tokens, brand rules |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Branches, PRs, deployments |
+| [AGENTS.md](AGENTS.md) · [CLAUDE.md](CLAUDE.md) | Rules for AI coding assistants |
+| [docs/DOCS_AUDIT.md](docs/DOCS_AUDIT.md) | Which documents are V1 / superseded and need revision |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/API_CONTRACT.md](docs/API_CONTRACT.md) | **V1 (historical)** architecture and API proposal |
 
-## Team
+## Implementation status
 
-| Member | Area |
+| | Status |
 |---|---|
-| Mohammed Alqahtani — **Team Leader** | AI Engineering · Backend · AI Pipelines · Data Processing · API Development |
-| Fares Albogami | AI Engineering · Backend · AI Pipelines · Data Processing · API Development |
-| Abdullah Alomari | AI Engineering · Backend · AI Pipelines · Data Processing · API Development |
-| Alwaleed Alshammari | AI Engineering · Backend · AI Pipelines · Data Processing · API Development |
-| Mohammed Alruqi | UI/UX Design · Frontend (React + TypeScript) · Design System · Frontend API integration |
+| **V1** — customer-feedback → AI analysis → action plans → tasks | ✅ Implemented in `frontend/` with simulated data, no backend. Live: **https://telsense-prototype.vercel.app** (previous implementation) |
+| **V2** — customer needs intelligence (this README) | 🟡 Documentation and scope under team review; UI, backend and AI not started |
 
-Individual responsibilities beyond these areas are assigned only with team approval.
+## Brand
 
-## Workflow
-
-`main` (stable, deployed) ← `develop` (integration) ← short-lived feature branches. Details in [CONTRIBUTING.md](CONTRIBUTING.md).
+Approved TelSense logo · Focus Purple `#4C1571` · Midnight `#060C36` · Soft Lilac `#DAB9F1` · Signal Mint `#A4E5CF` · IBM Plex Sans Arabic / IBM Plex Sans · Arabic RTL & English LTR · light & dark themes. The product scope is changing; the visual identity is not.
