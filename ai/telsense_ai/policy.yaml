@@ -1,0 +1,40 @@
+# All values are PROPOSED (spec §9.2, §10.4, §12) — pending team approval. Override with POLICY_PATH.
+status: proposed
+as_of_date: "2026-12-07"
+segmentation:
+  min_history_days: 30
+  min_completeness_pct: 70
+  upgrade_fit_ratio: 1.0
+  downgrade_fit_ratio: 0.5
+  downgrade_consecutive_cycles: 2
+  depletion_days_before_renewal: 3
+  repeated_addons_cycles: 2
+  repeated_addons_window_cycles: 3
+forecast:
+  daily_rate_window_days: 14
+  recent_days_weight: 2.0      # last 7 days count double inside the window
+change_detection:
+  baseline_days: 28
+  recent_days: 7
+  k_std: 2.0
+  min_change_pct: 25
+optimization:
+  weights: {customer_benefit: 1.0, retention_value: 1.0, offer_cost: 1.0, revenue: 0.5, policy_risk: 2.0}
+  data_marginal_cost_sar_per_gb: 0.2
+  addon_price_sar_per_gb: 1.0
+  max_discount_pct: 20
+  upgrade_headroom: 1.05       # target plan allowance >= next-cycle need x this
+  downgrade_headroom: 1.5
+  retention_uplift: {upgrade_plan: 0.3, downgrade_plan: 0.5, discount_current_plan: 0.4, extra_data: 0.3, personalized_addon: 0.3, competitive_match: 0.5, temporary_promotion: 0.2, roaming_benefit: 0.2, service_benefit: 0.2, keep_plan: 0.0, no_action: 0.0}
+  offer_validity_days: 14
+approval:
+  employee_limit_sar: 50
+notifications:
+  days_before_depletion: 3
+  days_before_renewal: 7
+  frequency_cap_per_30d: 2
+alerts:
+  competitor_price_advantage_pct: 20   # competitor counts as "better" if it fits the need and is >= 20% cheaper per month
+  spike_severity_high_pct: 50
+churn:
+  high_risk_threshold: 0.6
