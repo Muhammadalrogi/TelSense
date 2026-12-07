@@ -114,3 +114,9 @@ def test_timeout_returns_none():
 
 def test_policy_llm_section():
     assert load_policy().llm.max_calls_per_import == 25
+
+
+def test_get_client_from_explicit_env():
+    env = {"LLM_MODE": "live", "LLM_BASE_URL": "https://x/v1", "LLM_API_KEY": "k", "LLM_MODEL": "m2"}
+    assert get_client(load_policy(), env=env).model == "m2"
+    assert get_client(load_policy(), env={**env, "LLM_MODE": "off"}) is None

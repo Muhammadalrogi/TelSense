@@ -9,6 +9,7 @@ from __future__ import annotations
 import logging
 import os
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -96,10 +97,12 @@ def _retry_after(resp: httpx.Response) -> float | None:
         return None
 
 
-def get_client(policy: Policy) -> LLMClient | None:
-    if os.environ.get("LLM_MODE", "off").lower() != "live":
+def get_client(policy: Policy, env: Mapping[str, str | None] | None = None) -> LLMClient | None:
+    """`env` defaults to os.environ; the backend passes its settings (which also read backend/.env)."""
+    env = os.environ if env is None else env
+    if (env.get("LLM_MODE") or "off").lower() != "live":
         return None
-    base, key, model = (os.environ.get(v, "").strip() for v in ("LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"))
+    base, key, model = ((env.get(v) or "").strip() for v in ("LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"))
     if not (base and key and model):
         log.warning("LLM_MODE=live but LLM_BASE_URL/LLM_API_KEY/LLM_MODEL missing; using rules/templates")
         return None

@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173"
     as_of_date: date = date(2026, 12, 7)
     llm_mode: Literal["off", "live"] = "off"
+    llm_base_url: str = ""  # #29, e.g. https://api.groq.com/openai/v1
+    llm_api_key: str = ""  # secret: only in local backend/.env or the host's env vars
+    llm_model: str = ""
     seed_on_boot: bool = True
     policy_path: str | None = None
 

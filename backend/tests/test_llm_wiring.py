@@ -1,0 +1,88 @@
+"""#29: the hosted model is used for user imports only, never for the seed."""
+
+import json
+from datetime import date
+from pathlib import Path
+
+import pytest
+from app.services import orchestrator, seed
+from app.services.orchestrator import finish_import_job, run_import, start_import_job
+from app.tables import PipelineRunRow
+from telsense_ai.config import load_policy
+from telsense_ai.llm.client import LLMResult
+from telsense_ai.s1.reader import read_import
+
+SAMPLES = Path(__file__).resolve().parents[2] / "docs" / "samples" / "import"
+
+
+class CountingClient:
+    model = "fake-model"
+
+    def __init__(self):
+        self.calls = 0
+
+    def complete(self, system, user, *, max_tokens, timeout_s):
+        self.calls += 1
+        if user.startswith("Classify"):
+            text = json.dumps(
+                {
+                    "needs": ["more_data"],
+                    "sentiment": "negative",
+                    "topics": ["allowance"],
+                }
+            )
+        else:
+            text = json.dumps(
+                {"ar": "نص من المودل", "en": "Model text"}, ensure_ascii=False
+            )
+        return LLMResult(
+            text=text, tokens_in=50, tokens_out=10, cost_usd=0.0, model=self.model
+        )
+
+
+@pytest.fixture
+def fake_client(monkeypatch):
+    client = CountingClient()
+    monkeypatch.setattr(orchestrator, "llm_client", lambda policy: client)
+    return client
+
+
+@pytest.fixture
+def parsed():
+    return read_import(SAMPLES)
+
+
+def test_seed_import_never_calls_model(db_session, fake_client, parsed, monkeypatch):
+    monkeypatch.setattr(seed, "_load_seed_import", lambda as_of: parsed)
+    assert seed.seed_if_empty(db_session) is True
+    assert fake_client.calls == 0
+
+
+def test_user_import_uses_model(db_session, fake_client, parsed):
+    job = start_import_job(db_session, parsed, "USR-0001")
+    stats = run_import(db_session, parsed, job.id, date(2026, 12, 7), load_policy())
+    finish_import_job(db_session, job.id, stats)
+    assert fake_client.calls > 0
+    run = db_session.query(PipelineRunRow).filter_by(customer_id="CUS-000123").one()
+    assert run.stages[0]["model"] == "fake-model"
+    assert run.total_tokens > 0
+
+
+def test_user_import_respects_budget(db_session, fake_client, parsed, monkeypatch):
+    policy = load_policy()
+    policy = policy.model_copy(
+        update={"llm": policy.llm.model_copy(update={"max_calls_per_import": 2})}
+    )
+    job = start_import_job(db_session, parsed, "USR-0001")
+    run_import(db_session, parsed, job.id, date(2026, 12, 7), policy)
+    assert fake_client.calls == 2
+
+
+def test_llm_off_by_default_without_env(monkeypatch):
+    for v in ("LLM_MODE", "LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"):
+        monkeypatch.delenv(v, raising=False)
+    from app.settings import get_settings
+
+    get_settings.cache_clear()
+    assert orchestrator.llm_client(load_policy()) is None
+    get_settings.cache_clear()

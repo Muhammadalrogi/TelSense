@@ -27,6 +27,7 @@ from ..tables import (
     UserRow,
 )
 from .orchestrator import (
+    SEED_CREATED_BY,
     ImportParseResult,
     finish_import_job,
     run_import,
@@ -39,7 +40,6 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 SAMPLE_IMPORT_DIR = REPO_ROOT / "docs" / "samples" / "import"
 SEED_CUSTOMERS = 500
 SEED_RANDOM_SEED = 42
-SEED_CREATED_BY = "system-seed"
 
 # Child tables first so Postgres foreign keys are respected. Users are kept.
 RESETTABLE_TABLES = (
