@@ -1,10 +1,25 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import __version__, db
-from .api import admin, health
+from .api import (
+    admin,
+    alerts,
+    customers,
+    health,
+    imports,
+    market,
+    notifications,
+    overview,
+    pipeline,
+    recommendations,
+)
+from .api import (
+    auth as auth_api,
+)
+from .auth import current_user, require_role
 from .errors import register_error_handlers
 from .services import seed
 from .settings import get_settings
@@ -29,8 +44,25 @@ def create_app() -> FastAPI:
         allow_credentials=False,
     )
     register_error_handlers(app)
-    for router in (health.router, admin.router):
+    for router in (
+        health.router,
+        auth_api.router,
+    ):  # public (/auth/me checks its own token)
         app.include_router(router, prefix="/api")
+    for router in (
+        customers.router,
+        overview.router,
+        recommendations.router,
+        notifications.router,
+        alerts.router,
+        market.router,
+        pipeline.router,
+        imports.router,
+    ):
+        app.include_router(router, prefix="/api", dependencies=[Depends(current_user)])
+    app.include_router(
+        admin.router, prefix="/api", dependencies=[Depends(require_role("admin"))]
+    )
     return app
 
 

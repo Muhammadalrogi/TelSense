@@ -247,3 +247,68 @@ def sample_parsed() -> FakeParsed:
         make_bundle("CUS-000245", "PLN-100", 0.67, 90, region="مكة"),
         make_bundle("CUS-000404", "PLN-050", 1.2, 12, region="Eastern Province"),
     )
+
+
+# ------------------------------------------------------------ B5: auth + seeded API fixtures (reuse in B6–B10)
+SAMPLE_IMPORT_DIR = (
+    __import__("pathlib").Path(__file__).resolve().parents[2]
+    / "docs"
+    / "samples"
+    / "import"
+)
+
+
+@pytest.fixture
+def users(client):
+    """Seeded demo users (USR-0001 admin, USR-0002 employee, limit from policy.yaml)."""
+    from telsense_ai.config import load_policy
+
+    from app import db
+    from app.services.seed import ensure_demo_users
+
+    with db.SessionLocal() as s:
+        ensure_demo_users(s, load_policy(None))
+        s.commit()
+
+
+def _login(client, role: str) -> dict:
+    token = client.post("/api/auth/demo-login", json={"role": role}).json()["token"]
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
+def admin_headers(client, users) -> dict:
+    return _login(client, "admin")
+
+
+@pytest.fixture
+def employee_headers(client, users) -> dict:
+    return _login(client, "employee")
+
+
+@pytest.fixture
+def seeded_db(client, users):
+    """The three C1 sample customers run through the real pipeline (via the API's database).
+
+    CUS-000123 → upgrade_required (with recommendations + alerts), CUS-000245 → downgrade_opportunity,
+    CUS-000404 → insufficient_data.
+    """
+    from telsense_ai.config import load_policy
+    from telsense_ai.s1.reader import read_import
+
+    from app import db
+    from app.services.orchestrator import (
+        finish_import_job,
+        run_import,
+        start_import_job,
+    )
+    from app.settings import get_settings
+
+    parsed = read_import(SAMPLE_IMPORT_DIR)
+    with db.SessionLocal() as s:
+        job = start_import_job(s, parsed, "USR-0001")
+        stats = run_import(
+            s, parsed, job.id, get_settings().as_of_date, load_policy(None)
+        )
+        finish_import_job(s, job.id, stats)
+    return job.id
