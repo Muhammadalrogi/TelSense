@@ -112,7 +112,7 @@ export function Segments() {
               return (
                 <tr key={r.id}>
                   <td>{L(r.name)}</td>
-                  {SEGMENTS.map((s) => { const v = sc[s] / ids.length; return <td key={s}><span className="heat" style={{ ['--h' as string]: v, background: `color-mix(in srgb, ${segColor(s)} ${Math.round(v * 100)}%, transparent)` }}><Num>{fmt.pct(v)}</Num></span></td>; })}
+                  {SEGMENTS.map((s) => { const v = sc[s] / ids.length; return <td key={s}><span className="heat" style={{ ['--h' as string]: v, background: `color-mix(in srgb, ${segColor(s)} ${Math.round(Math.min(v, 1) * 45)}%, transparent)` }}><Num>{fmt.pct(v)}</Num></span></td>; })}
                   <td className="t-end"><Num>{ids.length}</Num></td>
                 </tr>
               );

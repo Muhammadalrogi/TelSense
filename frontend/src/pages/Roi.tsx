@@ -138,7 +138,7 @@ export function Roi() {
         </Card>
 
         <Card className="span-12" title={t('roi.unit')} subtitle={t('roi.unitSub')} actions={<Prov kind="estimated" />}>
-          <dl className="kv">
+          <dl className="kv kv-fit">
             <dt>{t('roi.unit.perAnalysis')}</dt><dd><Num className="strong">{sarRaw(PROCESSING_COST_PER_ANALYSIS_SAR)}</Num></dd>
             <dt>{t('roi.unit.analyses')}</dt><dd><Num>{numM(m.analysesPerYear)}</Num></dd>
             <dt>{t('roi.unit.processing')}</dt><dd><Num>{sarM(m.processingCost)}</Num></dd>

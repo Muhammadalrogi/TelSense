@@ -9,6 +9,7 @@ import { Alert, Button, Card, cx, Drawer, EmptyState, Num, PageHeader, Select, T
 import { RecStatus, RecTypeChip, SegmentBadge } from '../components/ui/status';
 import { HBars } from '../components/charts';
 import { DecisionButtons, useDecision } from '../components/Decision';
+import { WorkflowTracker } from '../components/Workflow';
 import { Kpi } from '../components/Widgets';
 import { ACTIONABLE } from '../services/engine';
 import { CustomerCell, Pager, Prov, useScope } from './common';
@@ -28,7 +29,8 @@ export function Recommendations({ id }: { id?: string }) {
   const [page, setPage] = useState(0);
   const [open, setOpen] = useState<string | null>(id ?? null);
   const set = new Set(scope);
-  const base = view.recList.filter((r) => ACTIONABLE(r.type) && set.has(r.customerId) && (isAdmin || r.assigneeId === me.id));
+  // recommendations an employee closed as "no action" stay visible (status: modified) so the decision is auditable
+  const base = view.recList.filter((r) => (ACTIONABLE(r.type) || (r.status === 'modified' && !!r.decidedAt)) && set.has(r.customerId) && (isAdmin || r.assigneeId === me.id));
   const inTab = (r: Recommendation, v: View) => v === 'all' || (v === 'pending' ? r.status === 'pending' || r.status === 'escalated' : v === 'approved' ? r.status === 'approved' || r.status === 'modified' : r.status === 'rejected' || r.status === 'expired');
   const rows = useMemo(() => base.filter((r) => inTab(r, tab) && (type === 'all' || r.type === type) && (prio === 'all' || r.priority === prio))
     .sort((a, b) => (a.customerId === HERO_ID ? -1 : b.customerId === HERO_ID ? 1 : 0) || (a.status === 'escalated' ? -1 : 0) - (b.status === 'escalated' ? -1 : 0) || ({ high: 0, medium: 1, low: 2 }[a.priority] - { high: 0, medium: 1, low: 2 }[b.priority])),
@@ -90,7 +92,7 @@ export function Recommendations({ id }: { id?: string }) {
                       {r.requiresEscalation && !isAdmin && <span className="tone-warning">{t('rec.needsEscalation')}</span>}
                     </span>
                   </div>
-                  <DecisionButtons rec={r} open={dec.open} compact />
+                  <DecisionButtons rec={r} open={dec.open} compact onDetails={() => setOpen(r.id)} />
                 </div>
               ))}
             </div>
@@ -137,11 +139,14 @@ function RecDetail({ r }: { r: Recommendation }) {
     <div className="stack">
       <div className="row gap-2 wrap"><RecTypeChip type={r.type} /><RecStatus status={r.status as RecommendationStatus} /><SegmentBadge seg={a.segment} size="sm" /></div>
       <p className="strong">{L(r.option.summary)}</p>
+      <WorkflowTracker rec={r} className="wf-compact" />
       <div><div className="field-label">{t('rec.why')}</div><ul className="evlist small">{r.reasons.map((x, i) => <li key={i}><Info size={12} aria-hidden />{L(x)}</li>)}</ul></div>
       <dl className="kv small">
-        <dt>{t('rec.customerBenefit')}</dt><dd>{L(r.estimatedCustomerBenefit.description)}</dd>
-        <dt>{t('rec.revenue')}</dt><dd><Num>{fmt.sarSigned(r.estimatedBusinessImpact.monthlyRevenueDeltaSar)}</Num> <span className="tag tag-sim">{t('est.short')}</span></dd>
-        <dt>{t('rec.offerCost')}</dt><dd><Num>{fmt.sar(r.estimatedBusinessImpact.offerCostSar)}</Num></dd>
+        {ACTIONABLE(r.type) && <>
+          <dt>{t('rec.customerBenefit')}</dt><dd>{L(r.estimatedCustomerBenefit.description)}</dd>
+          <dt>{t('rec.revenue')}</dt><dd><Num>{fmt.sarSigned(r.estimatedBusinessImpact.monthlyRevenueDeltaSar)}</Num> <span className="tag tag-sim">{t('est.short')}</span></dd>
+          <dt>{t('rec.offerCost')}</dt><dd><Num>{fmt.sar(r.estimatedBusinessImpact.offerCostSar)}</Num></dd>
+        </>}
         <dt>{t('rec.retention')}</dt><dd>{L(r.estimatedBusinessImpact.retentionValueNote)}</dd>
         <dt>{t('rec.timing')}</dt><dd>{t(`trig.${r.recommendedTiming.action}` as StringKey)}{r.recommendedTiming.sendAt && <> · <Num>{fmt.dateTime(r.recommendedTiming.sendAt)}</Num></>}</dd>
         <dt>{t('c360.confidence')}</dt><dd><Num>{fmt.pct(r.confidence)}</Num></dd>

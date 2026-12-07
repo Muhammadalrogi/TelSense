@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 import {
-  ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, CircleDot, Clock, FlaskConical, Globe2, Languages, MapPin, MessageSquare, Minus, Play, ShieldCheck, Smartphone, Sparkles, TriangleAlert, Workflow,
+  ArrowDown, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, CircleDot, Clock, FlaskConical, Globe2, Languages, MapPin, MessageSquare, Minus, Play, ShieldCheck, Smartphone, Sparkles, TriangleAlert, Workflow,
 } from 'lucide-react';
 import { useI18n, type StringKey } from '../i18n';
 import { useDemo } from '../store/demo';
 import { ANCHOR, customerById, D, DATA, daysBetween } from '../store/seed';
-import { APP_LABEL, COMPETITOR_OFFERS, planById, PROVIDERS, regionById } from '../store/reference';
+import { APP_LABEL, COMPETITOR_OFFERS, employeeById, planById, PROVIDERS, regionById } from '../store/reference';
 import type { OfferOption } from '../store/types';
 import { Alert, Avatar, Button, Card, cx, EmptyState, Num, PageHeader, ProgressBar, SimTag, Tabs, Tag } from '../components/ui';
 import {
@@ -14,6 +14,8 @@ import {
 import { Donut, ForecastChart, StackedColumns, UsageRing } from '../components/charts';
 import { DecisionButtons, useDecision } from '../components/Decision';
 import { InfoNote } from '../components/Widgets';
+import { notifFor, WorkflowTracker } from '../components/Workflow';
+import { ACTIONABLE } from '../services/engine';
 import { IllustrativePrices, Prov } from './common';
 
 type Tab = 'overview' | 'usage' | 'apps' | 'feedback' | 'analysis' | 'offers' | 'timeline';
@@ -48,6 +50,89 @@ export function Customer360({ id, tab }: { id: string; tab?: string }) {
         </>}
       />
 
+      {/* at a glance: verdict → action → where it stands (decision first, evidence below) */}
+      <section className="card c360-sum" aria-labelledby="c360-sum-h" data-tour="c360-summary">
+        <h2 id="c360-sum-h" className="sr-only">{t('c360.sum.title')}</h2>
+        <div className="c360-sum-grid">
+          <div className="sum-i"><span className="overline">{t('c360.sum.segment')}</span><span className="row gap-2 wrap"><SegmentBadge seg={a.segment} />{a.fitRatio !== null && <Tag>{t('c360.fit')} <Num>{a.fitRatio.toFixed(2)}</Num></Tag>}</span></div>
+          <div className="sum-i"><span className="overline">{t('c360.sum.depletion')}</span>
+            {fc.depletionDate ? <span className="sum-v tone-error-text"><TriangleAlert size={16} aria-hidden />{daysLeft !== null && daysLeft <= 0 ? t('c360.depleted') : t('c360.sum.runsOut', { when: t('c360.inDays', { n: daysLeft ?? 0 }) })} <span className="small muted">(<Num>{fmt.date(fc.depletionDate)}</Num>)</span></span>
+              : <span className="sum-v muted">{t('c360.sum.noRunOut')}</span>}
+          </div>
+          <div className="sum-i"><span className="overline">{t('c360.sum.churn')}</span><RiskTag risk={a.churnRisk} /></div>
+          <div className="sum-i sum-action"><span className="overline">{t('c360.sum.action')}</span>
+            <span className="row gap-2 wrap"><RecTypeChip type={rec.type} /><RecStatus status={rec.status} /></span>
+            <Button size="sm" variant={rec.status === 'pending' && ACTIONABLE(rec.type) ? 'primary' : 'secondary'} iconEnd={<ArrowDown size={16} />}
+              onClick={() => { const el = document.getElementById('c360-rec'); el?.scrollIntoView({ behavior: 'smooth', block: 'center' }); el?.querySelector<HTMLElement>('button, [href]')?.focus({ preventScroll: true }); }}>
+              {rec.status === 'pending' ? t('c360.sum.review') : t('c360.sum.viewDecision')}
+            </Button>
+          </div>
+        </div>
+        <WorkflowTracker rec={rec} />
+      </section>
+
+      {liveRun && <Alert tone="brand" title={t('c360.runTitle')}>{t('c360.runBody')} <button className="link" onClick={() => nav({ page: 'pipelines', id: liveRun.id })}>{t('c360.openRun')}</button></Alert>}
+
+      <div className="grid g-12">
+        {/* AI summary */}
+        <Card className="span-4" title={<><Sparkles size={16} aria-hidden />{t('c360.aiSummary')}</>} actions={<Prov kind="proposed" />} tour="ai-summary">
+          <div className="stack" style={{ gap: 12 }}>
+            <div className="row gap-2 wrap"><SegmentBadge seg={a.segment} />{a.fitRatio !== null && <Tag>{t('c360.fit')} <Num>{a.fitRatio.toFixed(2)}</Num></Tag>}</div>
+            <p className="ai-expl">{L(a.explanation)}</p>
+            <div className="row between small"><span className="muted">{t('c360.confidence')}</span><span style={{ inlineSize: '55%' }}><ProgressBar value={a.confidence * 100} tone="brand" label={t('c360.confidence')} /></span></div>
+            <div className="row between small"><span className="muted">{t('c360.churnRisk')}</span><RiskTag risk={a.churnRisk} /></div>
+            {a.detectedChanges.length > 0 && (
+              <div className="col gap-1">
+                {a.detectedChanges.map((ch, i) => (
+                  <span key={i} className="change small">{ch.type === 'usage_increase' ? <ArrowUpRight size={14} /> : ch.type === 'usage_decrease' ? <ArrowDownRight size={14} /> : <Globe2 size={14} />}
+                    {t(`chg.${ch.type}` as StringKey)}{ch.type !== 'roaming_start' && <Num className="strong">{`${ch.magnitudePct > 0 ? '+' : ''}${ch.magnitudePct}%`}</Num>}</span>
+                ))}
+              </div>
+            )}
+          </div>
+        </Card>
+
+        {/* recommendation */}
+        <Card className="span-4 rec-card" title={t('c360.recommendation')} actions={<RecStatus status={rec.status} />} tour="rec-card" id="c360-rec">
+          <div className="stack" style={{ gap: 12 }}>
+            <RecTypeChip type={rec.type} />
+            <p className="strong" style={{ lineHeight: 1.6 }}>{L(rec.option.summary)}</p>
+            <dl className="kv small">
+              {ACTIONABLE(rec.type) && <>
+                <dt>{t('rec.customerBenefit')}</dt><dd>{L(rec.estimatedCustomerBenefit.description)}</dd>
+                <dt>{t('rec.revenue')}</dt><dd><Num>{fmt.sarSigned(rec.estimatedBusinessImpact.monthlyRevenueDeltaSar)}</Num> <span className="tag tag-sim">{t('est.short')}</span></dd>
+                <dt>{t('rec.timing')}</dt><dd>{t(`trig.${rec.recommendedTiming.action}` as StringKey)}{rec.recommendedTiming.sendAt && <> · <Num>{fmt.dateTime(rec.recommendedTiming.sendAt)}</Num></>}</dd>
+              </>}
+              {rec.decidedAt && <><dt>{t('rec.decided')}</dt><dd><Num>{fmt.dateTime(rec.decidedAt)}</Num></dd></>}
+            </dl>
+            {rec.decidedAt && rec.status !== 'pending' && <DecisionRecord recId={rec.id} />}
+            {rec.status === 'pending' && (rec.type === 'no_action' || rec.type === 'keep_plan') ? <InfoNote>{t('c360.noOutreach')}</InfoNote> : <DecisionButtons rec={rec} open={dec.open} compact />}
+            {rec.alternatives.length > 0 && rec.status === 'pending' && (
+              <details className="alts">
+                <summary className="small strong">{t('rec.alternatives', { n: rec.alternatives.length })}</summary>
+                <ul className="col gap-1">{rec.alternatives.map((o, i) => <li key={i} className="small row gap-2"><RecTypeChip type={o.type} /><span className="muted">{L(o.summary)}</span></li>)}</ul>
+              </details>
+            )}
+          </div>
+        </Card>
+        {/* plan & usage */}
+        <Card className="span-4" title={t('c360.plan')} subtitle={`${L(plan.name)} · ${fmt.sar(plan.monthlyPriceSar)}/${t('common.month')}`} tour="plan-card">
+          <div className="plan-ring">
+            <UsageRing used={fc.usedToDateGb} predicted={fc.predictedCycleUsageGb} allowance={plan.dataAllowanceGb}
+              label={<Num>{usedPct !== null ? fmt.pct(usedPct) : fmt.gb(fc.usedToDateGb)}</Num>} sub={plan.dataAllowanceGb ? t('c360.ofAllowance', { gb: fmt.gb(plan.dataAllowanceGb) }) : t('common.unlimited')} />
+            <dl className="kv small">
+              <dt>{t('c360.used')}</dt><dd><Num className="strong">{fmt.gb(fc.usedToDateGb)}</Num></dd>
+              <dt>{t('c360.predicted')}</dt><dd><Num className="strong">{fmt.gb(fc.predictedCycleUsageGb)}</Num></dd>
+              <dt>{t('c360.renewal')}</dt><dd><Num>{fmt.date(fc.cycleEnd)}</Num> <span className="muted">({fmt.days(fc.daysRemaining)})</span></dd>
+              <dt>{t('c360.depletion')}</dt>
+              <dd>{fc.depletionDate ? <span className="dep-chip"><TriangleAlert size={13} aria-hidden /><Num>{fmt.date(fc.depletionDate)}</Num>{daysLeft !== null && <span>· {daysLeft <= 0 ? t('c360.depleted') : t('c360.inDays', { n: daysLeft })}</span>}</span> : <span className="muted">{t('c360.noDepletion')}</span>}</dd>
+            </dl>
+          </div>
+          <div className="ring-legend small muted"><span><i className="sw-used" />{t('c360.used')}</span><span><i className="sw-pred" />{t('c360.forecastToEnd')}</span></div>
+        </Card>
+
+      </div>
+
       {/* identity & provider journey */}
       <section className="card c360-id" data-tour="c360-header">
         <div className="c360-facts">
@@ -71,65 +156,6 @@ export function Customer360({ id, tab }: { id: string; tab?: string }) {
           {c.portedIn && <span className="small muted">{t('c360.portedIn', { from: L(PROVIDERS[c.previousProvider as 'stc'].name) })}</span>}
         </div>
       </section>
-
-      {liveRun && <Alert tone="brand" title={t('c360.runTitle')}>{t('c360.runBody')} <button className="link" onClick={() => nav({ page: 'pipelines', id: liveRun.id })}>{t('c360.openRun')}</button></Alert>}
-
-      <div className="grid g-12">
-        {/* plan & usage */}
-        <Card className="span-4" title={t('c360.plan')} subtitle={`${L(plan.name)} · ${fmt.sar(plan.monthlyPriceSar)}/${t('common.month')}`} tour="plan-card">
-          <div className="plan-ring">
-            <UsageRing used={fc.usedToDateGb} predicted={fc.predictedCycleUsageGb} allowance={plan.dataAllowanceGb}
-              label={<Num>{usedPct !== null ? fmt.pct(usedPct) : fmt.gb(fc.usedToDateGb)}</Num>} sub={plan.dataAllowanceGb ? t('c360.ofAllowance', { gb: fmt.gb(plan.dataAllowanceGb) }) : t('common.unlimited')} />
-            <dl className="kv small">
-              <dt>{t('c360.used')}</dt><dd><Num className="strong">{fmt.gb(fc.usedToDateGb)}</Num></dd>
-              <dt>{t('c360.predicted')}</dt><dd><Num className="strong">{fmt.gb(fc.predictedCycleUsageGb)}</Num></dd>
-              <dt>{t('c360.renewal')}</dt><dd><Num>{fmt.date(fc.cycleEnd)}</Num> <span className="muted">({fmt.days(fc.daysRemaining)})</span></dd>
-              <dt>{t('c360.depletion')}</dt>
-              <dd>{fc.depletionDate ? <span className="dep-chip"><TriangleAlert size={13} aria-hidden /><Num>{fmt.date(fc.depletionDate)}</Num>{daysLeft !== null && <span>· {daysLeft <= 0 ? t('c360.depleted') : t('c360.inDays', { n: daysLeft })}</span>}</span> : <span className="muted">{t('c360.noDepletion')}</span>}</dd>
-            </dl>
-          </div>
-          <div className="ring-legend small muted"><span><i className="sw-used" />{t('c360.used')}</span><span><i className="sw-pred" />{t('c360.forecastToEnd')}</span></div>
-        </Card>
-
-        {/* AI summary */}
-        <Card className="span-4" title={<><Sparkles size={16} aria-hidden />{t('c360.aiSummary')}</>} actions={<Prov kind="proposed" />} tour="ai-summary">
-          <div className="stack" style={{ gap: 12 }}>
-            <div className="row gap-2 wrap"><SegmentBadge seg={a.segment} />{a.fitRatio !== null && <Tag>{t('c360.fit')} <Num>{a.fitRatio.toFixed(2)}</Num></Tag>}</div>
-            <p className="ai-expl">{L(a.explanation)}</p>
-            <div className="row between small"><span className="muted">{t('c360.confidence')}</span><span style={{ inlineSize: '55%' }}><ProgressBar value={a.confidence * 100} tone="brand" label={t('c360.confidence')} /></span></div>
-            <div className="row between small"><span className="muted">{t('c360.churnRisk')}</span><RiskTag risk={a.churnRisk} /></div>
-            {a.detectedChanges.length > 0 && (
-              <div className="col gap-1">
-                {a.detectedChanges.map((ch, i) => (
-                  <span key={i} className="change small">{ch.type === 'usage_increase' ? <ArrowUpRight size={14} /> : ch.type === 'usage_decrease' ? <ArrowDownRight size={14} /> : <Globe2 size={14} />}
-                    {t(`chg.${ch.type}` as StringKey)}{ch.type !== 'roaming_start' && <Num className="strong">{`${ch.magnitudePct > 0 ? '+' : ''}${ch.magnitudePct}%`}</Num>}</span>
-                ))}
-              </div>
-            )}
-          </div>
-        </Card>
-
-        {/* recommendation */}
-        <Card className="span-4 rec-card" title={t('c360.recommendation')} actions={<RecStatus status={rec.status} />} tour="rec-card">
-          <div className="stack" style={{ gap: 12 }}>
-            <RecTypeChip type={rec.type} />
-            <p className="strong" style={{ lineHeight: 1.6 }}>{L(rec.option.summary)}</p>
-            <dl className="kv small">
-              <dt>{t('rec.customerBenefit')}</dt><dd>{L(rec.estimatedCustomerBenefit.description)}</dd>
-              <dt>{t('rec.revenue')}</dt><dd><Num>{fmt.sarSigned(rec.estimatedBusinessImpact.monthlyRevenueDeltaSar)}</Num> <span className="tag tag-sim">{t('est.short')}</span></dd>
-              <dt>{t('rec.timing')}</dt><dd>{t(`trig.${rec.recommendedTiming.action}` as StringKey)}{rec.recommendedTiming.sendAt && <> · <Num>{fmt.dateTime(rec.recommendedTiming.sendAt)}</Num></>}</dd>
-              {rec.decidedAt && <><dt>{t('rec.decided')}</dt><dd><Num>{fmt.dateTime(rec.decidedAt)}</Num></dd></>}
-            </dl>
-            {rec.type === 'no_action' || rec.type === 'keep_plan' ? <InfoNote>{t('c360.noOutreach')}</InfoNote> : <DecisionButtons rec={rec} open={dec.open} compact />}
-            {rec.alternatives.length > 0 && rec.status === 'pending' && (
-              <details className="alts">
-                <summary className="small strong">{t('rec.alternatives', { n: rec.alternatives.length })}</summary>
-                <ul className="col gap-1">{rec.alternatives.map((o, i) => <li key={i} className="small row gap-2"><RecTypeChip type={o.type} /><span className="muted">{L(o.summary)}</span></li>)}</ul>
-              </details>
-            )}
-          </div>
-        </Card>
-      </div>
 
       <div className="tabs-scroll"><Tabs value={cur} onChange={setTab} items={TABS.map((v) => ({ value: v, label: t(`c360.tab.${v}` as StringKey), count: v === 'feedback' ? DATA.feedback[id].length : undefined }))} /></div>
 
@@ -375,7 +401,7 @@ function OffersTab({ id }: { id: string }) {
   return (
     <div className="stack">
       <Card title={t('off.compare')} subtitle={t('off.need', { gb: fmt.gb(Math.round(need)) })} actions={<IllustrativePrices />} pad={false}>
-        <div className="cmp-scroll">
+        <div className="cmp-scroll" tabIndex={0} role="region" aria-label={t('off.compare')}>
           <div className="cmp-grid" style={{ gridTemplateColumns: `140px repeat(${cols.length}, minmax(150px, 1fr))` }}>
             <div className="cmp-h" />
             {cols.map((c) => <div key={c.key} className={cx('cmp-h', c.tone && 'cmp-on')}>{c.head}</div>)}
@@ -422,3 +448,19 @@ function TimelineTab({ id }: { id: string }) {
 
 export default Customer360;
 void useMemo;
+
+/** What was decided, by whom, and what happened to the customer notification (visibility of system status). */
+function DecisionRecord({ recId }: { recId: string }) {
+  const { t, L, fmt } = useI18n();
+  const { view, state, nav } = useDemo();
+  const rec = view.recList.find((r) => r.id === recId);
+  if (!rec || !rec.decidedAt) return null;
+  const who = rec.decidedBy ? employeeById[rec.decidedBy] : undefined;
+  const n = notifFor(rec, state.notifications);
+  return (
+    <div className="dec-record small" role="status">
+      <span>{t('c360.decidedBy', { who: who ? L(who.name) : '—', when: fmt.dateTime(rec.decidedAt) })}</span>
+      {n && <span className="row gap-2 wrap">{t('c360.notifLine', { status: '' })}<NotifStatusPill status={n.status} /><button className="link" onClick={() => nav({ page: 'alerts', tab: 'notifications' })}>{t('c360.viewNotif')}</button></span>}
+    </div>
+  );
+}

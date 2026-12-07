@@ -29,7 +29,7 @@ export function Pipelines({ id }: { id?: string }) {
   const options = useMemo(() => [HERO_ID, ...DATA.customers.slice(1, 40).map((c) => c.id)], []);
 
   const Node = ({ nid, title, sub, icon, status, tone, children }: { nid: NodeId; title: string; sub: string; icon: React.ReactNode; status?: RunStatus; tone?: 'human' | 'io'; children?: React.ReactNode }) => (
-    <button type="button" className={cx('pnode', tone && `pnode-${tone}`, status && `is-${status}`, node === nid && 'sel')} onClick={() => setNode(nid)} aria-label={`${title} — ${t('pl.details')}`}>
+    <button type="button" className={cx('pnode', tone && `pnode-${tone}`, status && `is-${status}`, node === nid && 'sel')} onClick={() => setNode(nid)} aria-pressed={node === nid}>
       <span className="pnode-h"><span className="pnode-ic">{icon}</span><span className="col grow" style={{ alignItems: 'flex-start', minInlineSize: 0 }}><strong>{title}</strong><span className="small muted">{sub}</span></span>{status && <AiChip status={status} compact />}</span>
       {children}
     </button>
