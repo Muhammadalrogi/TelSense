@@ -15,15 +15,18 @@ import { I18nProvider } from './i18n';
 import { DemoProvider } from './store/demo';
 import { ToastProvider } from './components/ui';
 import { TourProvider } from './tour/TourContext';
+import { TooltipProvider } from './components/ui/shadcn/tooltip';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <I18nProvider>
       <DemoProvider>
         <ToastProvider>
-          <TourProvider>
-            <App />
-          </TourProvider>
+          <TooltipProvider delayDuration={200}>
+            <TourProvider>
+              <App />
+            </TourProvider>
+          </TooltipProvider>
         </ToastProvider>
       </DemoProvider>
     </I18nProvider>
