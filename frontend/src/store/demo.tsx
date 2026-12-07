@@ -1,354 +1,270 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
-import { CATEGORIES, MODELS, S3_CLUSTER_THRESHOLD, stageCost } from './reference';
-import { createSeed, DEMO_PLAN, DEMO_TICKET, STATE_VERSION, summaryFor } from './seed';
+import { ACTIONABLE, computeModel, draftFor, type Model } from '../services/engine';
+import { PERSONAS } from './reference';
+import { ANCHOR, customerById, D, DATA, DEFAULT_POLICY, H, HERO_ID, initialState, NOW0, STATE_VERSION } from './seed';
 import type {
-  Activity, CategoryId, DemoState, DeptId, Notification, Plan, PlanAction, Priority, RegionId, Role, Route, Run,
-  StageRun, Task, TaskStatus, Text, Ticket, TicketStatus, TicketType, L10n, DataSource,
+  Activity, Alert, AlertStatus, DataSource, DemoState, HostOperator, InboxItem, Lang, Notification, NotificationChannel, OfferOption, PipelineRun,
+  PipelineStage, Policy, Recommendation, Role, Route,
 } from './types';
 
-const KEY = 'telsense.demo.state';
-const H = 3600_000;
-const D = 24 * H;
+const KEY = 'telsense.v2.state';
 
-export interface SubmitForm {
-  type: TicketType; category: CategoryId; region: RegionId; district: Text; title: Text; body: Text; sample?: boolean;
+export type Decision = 'approved' | 'modified' | 'rejected' | 'escalated';
+export interface DecisionInput {
+  recId: string; decision: Decision; by: string; note?: string; option?: OfferOption; draft?: { ar: string; en: string };
+  channel?: NotificationChannel; sendAt?: number | null; language?: Lang;
 }
-export interface Assignment { actionId: string; dept: DeptId; assigneeId: string; dueInD: number }
 
 type Action =
   | { type: 'NAV'; route: Route }
-  | { type: 'SUBMIT'; form: SubmitForm; now: number }
-  | { type: 'TICK'; now: number }
-  | { type: 'RETRY_RUN'; runId: string; now: number }
-  | { type: 'APPROVE_PLAN'; planId: string; actions?: PlanAction[]; now: number }
-  | { type: 'REJECT_PLAN'; planId: string; reason: string; now: number }
-  | { type: 'ASSIGN_TASKS'; planId: string; assignments: Assignment[]; now: number }
-  | { type: 'UPDATE_TASK'; taskId: string; status?: TaskStatus; progress?: number; note?: string; by: string; now: number }
-  | { type: 'COMPLETE_TASK'; taskId: string; resolution: Text; by: string; now: number }
-  | { type: 'READ_NOTIFS'; role: Role }
-  | { type: 'READ_NOTIF'; id: string }
-  | { type: 'SOURCE'; id: DataSource['id']; patch: Partial<DataSource> }
+  | { type: 'DECIDE'; input: DecisionInput; now: number }
+  | { type: 'RESPOND'; notifId: string; response: 'accepted' | 'rejected'; now: number }
+  | { type: 'SEND_NOW'; notifId: string; now: number }
+  | { type: 'ALERT_STATUS'; id: string; status: AlertStatus; now: number }
+  | { type: 'RUN'; customerId: string; now: number }
+  | { type: 'SYNC'; id: DataSource['id']; now: number }
+  | { type: 'SOURCE_TOGGLE'; id: DataSource['id']; enabled: boolean }
+  | { type: 'POLICY'; patch: Partial<Policy>; now: number }
+  | { type: 'HOST'; op: HostOperator }
   | { type: 'PERMISSION'; key: string; role: Role; value: boolean }
-  | { type: 'FAST_FORWARD'; runId: string; now: number }
-  | { type: 'RESET'; now: number };
-
-/* simulated stage timings for live runs (ms) and token usage for the demo ticket */
-const LIVE_MS = { s1: 2300, s2: 3100, s3: 5200 } as const;
-const QUEUE_MS = 1400;
-const LIVE_TOKENS = { s1: [1186, 242], s2: [2310, 418], s3: [13870, 2640] } as const;
+  | { type: 'READ_INBOX'; role: Role }
+  | { type: 'TICK'; now: number }
+  | { type: 'RESET' };
 
 let uid = 0;
-const nid = (p: string) => `${p}${Date.now().toString(36)}${(uid++).toString(36)}`;
+const nid = (p: string) => `${p}${(Date.now() % 1e7).toString(36)}${(uid++).toString(36)}`.toUpperCase();
+const act = (s: DemoState, kind: Activity['kind'], params: Activity['params'], at: number): Activity[] => [{ id: nid('A'), at, kind, params }, ...s.activity].slice(0, 120);
+const inbox = (s: DemoState, it: Omit<InboxItem, 'id' | 'read'>): InboxItem[] => [{ ...it, id: nid('I'), read: false }, ...s.inbox].slice(0, 60);
 
-function act(s: DemoState, kind: Activity['kind'], params: Activity['params'], at: number): Activity[] {
-  return [{ id: nid('A'), at, kind, params }, ...s.activity].slice(0, 80);
-}
-function notify(s: DemoState, n: Omit<Notification, 'id' | 'read'>): Notification[] {
-  return [{ ...n, id: nid('N'), read: false }, ...s.notifications].slice(0, 60);
-}
-function setTickets(s: DemoState, ids: string[], status: TicketStatus, at: number, note?: Text, extra?: Partial<Ticket>): Ticket[] {
-  const set = new Set(ids);
-  return s.tickets.map((t) => set.has(t.id) && t.status !== status
-    ? { ...t, ...extra, status, updatedAt: at, history: [...t.history, { at, status, note }] }
-    : set.has(t.id) && extra ? { ...t, ...extra } : t);
+const LIVE_MS = { s1_preparation: 1500, s2_needs_analysis: 2600, s3_offer_optimization: 3300 } as const;
+const LIVE_TOKENS = { s2_needs_analysis: [1800, 350], s3_offer_optimization: [2600, 520] } as const;
+
+/* ---------- seeded decisions for the current cycle (makes reports & lists realistic) ---------- */
+function seedDecisions(s: DemoState): DemoState {
+  const m = computeModel(DEFAULT_POLICY);
+  const recs = Object.values(m.recs).filter((r) => ACTIONABLE(r.type) && r.customerId !== HERO_ID);
+  const next: DemoState = { ...s, recs: { ...s.recs }, alerts: { ...s.alerts }, notifications: [...s.notifications] };
+  recs.forEach((r, i) => {
+    const c = customerById[r.customerId];
+    if (i % 6 === 2) {
+      const at = NOW0 - (3 + (i % 5)) * H;
+      next.recs[r.id] = { status: 'approved', decidedBy: r.assigneeId, decidedAt: at, outcome: i % 12 === 2 ? 'accepted' : 'none' };
+      const sent = i % 3 !== 0;
+      next.notifications.unshift({ id: `NTF-${r.id.slice(4)}`, customerId: r.customerId, recommendationId: r.id, channel: c.consent.sms ? 'sms' : 'app_push', trigger: r.recommendedTiming.action, language: c.preferredLanguage,
+        message: r.notificationDraft[c.preferredLanguage], status: i % 12 === 2 ? 'accepted' : sent ? 'delivered' : 'scheduled', scheduledFor: sent ? at + H : (r.recommendedTiming.sendAt ?? ANCHOR + D + 10 * H), sentAt: sent ? at + H : null,
+        deliveredAt: sent ? at + H + 30_000 : null, respondedAt: i % 12 === 2 ? at + 3 * H : null, createdAt: at, isSimulated: true });
+      m.alerts.filter((a) => a.recommendationId === r.id).forEach((a) => { next.alerts[a.id] = 'actioned'; });
+    } else if (i % 17 === 5) {
+      next.recs[r.id] = { status: 'rejected', decidedBy: r.assigneeId, decidedAt: NOW0 - 26 * H, note: 'customer_contacted_recently' };
+      m.alerts.filter((a) => a.recommendationId === r.id).forEach((a) => { next.alerts[a.id] = 'dismissed'; });
+    } else if (i % 29 === 9) {
+      next.recs[r.id] = { status: 'escalated', decidedBy: r.assigneeId, decidedAt: NOW0 - 5 * H };
+      m.alerts.filter((a) => a.recommendationId === r.id).forEach((a) => { next.alerts[a.id] = 'in_review'; });
+    }
+  });
+  m.alerts.forEach((a, i) => { if (!next.alerts[a.id] && a.severity === 'low' && i % 4 === 0) next.alerts[a.id] = 'dismissed'; });
+  next.notifications.sort((a, b) => (b.sentAt ?? b.scheduledFor ?? 0) - (a.sentAt ?? a.scheduledFor ?? 0));
+  next.inbox = [
+    { id: 'I-1', role: 'admin', at: NOW0, kind: 'run_done', params: { n: 240 }, target: { role: 'admin', page: 'pipelines' }, read: false },
+    { id: 'I-2', role: 'admin', at: NOW0 - 40 * 60_000, kind: 'escalated', params: { id: recs.find((_, i) => i % 29 === 9)?.id ?? '' }, target: { role: 'admin', page: 'recommendations' }, read: false },
+    { id: 'I-3', role: 'employee', at: NOW0 + 60_000, kind: 'rec_pending', params: { n: 0 }, target: { role: 'employee', page: 'recommendations' }, read: false },
+    { id: 'I-4', role: 'employee', at: NOW0 - 2 * H, kind: 'alert_high', params: { id: HERO_ID }, target: { role: 'employee', page: 'customers', id: HERO_ID }, read: false },
+  ];
+  return next;
 }
 
-function finishStage(st: StageRun, now: number): StageRun {
-  const [tin, tout] = LIVE_TOKENS[st.stage];
-  return { ...st, status: 'success', tokensIn: tin, tokensOut: tout, cost: stageCost(st.stage, tin, tout), durationMs: st.plannedMs ?? 0, startedAt: st.startedAt ?? now };
-}
-function startStage(st: StageRun, now: number): StageRun {
-  return { ...st, status: 'running', startedAt: now, plannedMs: LIVE_MS[st.stage] };
+export function freshState(): DemoState { return seedDecisions(initialState()); }
+
+function stageOutput(customerId: string, stage: PipelineStage['stage'], policy: Policy): { ar: string; en: string }[] {
+  const m = computeModel(policy); const a = m.analyses[customerId]; const r = m.recs[customerId];
+  if (stage === 's1_preparation') return [
+    { ar: `توحيد الملف: ${DATA.customers.find((c) => c.id === customerId)!.historyDays} يوماً من الاستخدام، ${DATA.billing[customerId].length} دورات فوترة، ${DATA.feedback[customerId].length} ملاحظات`, en: `Unified profile: ${DATA.customers.find((c) => c.id === customerId)!.historyDays} days of usage, ${DATA.billing[customerId].length} billing cycles, ${DATA.feedback[customerId].length} feedback items` },
+    { ar: `اكتمال البيانات ${customerById[customerId].dataQuality.completenessPct}% — استخدام التطبيقات: محاكاة`, en: `Data completeness ${customerById[customerId].dataQuality.completenessPct}% — application usage: simulated` },
+  ];
+  if (stage === 's2_needs_analysis') return [a.explanation, ...a.reasons.slice(0, 2)];
+  return [r.option.summary, ...r.reasons.slice(0, 1)];
 }
 
-/** advances live runs; returns the same object when nothing changed */
 function tick(s: DemoState, now: number): DemoState {
-  let changed = false;
   let next = s;
+  // live pipeline runs
   for (const run of s.runs) {
-    if (run.status !== 'running') continue;
+    if (run.status !== 'running' && run.status !== 'queued') continue;
     const idx = run.stages.findIndex((x) => x.status === 'running' || x.status === 'queued');
     if (idx < 0) continue;
     const st = run.stages[idx];
+    const upd = (fn: (r: PipelineRun) => PipelineRun) => { next = { ...next, runs: next.runs.map((r) => (r.id === run.id ? fn(r) : r)) }; };
     if (st.status === 'queued') {
-      if (idx === 0 && now - run.createdAt < QUEUE_MS) continue;
-      changed = true;
-      next = applyRun(next, run.id, (r) => ({ ...r, stages: r.stages.map((x, i) => (i === idx ? startStage(x, now) : x)) }));
-      if (idx === 0) {
-        next = { ...next, tickets: setTickets(next, [run.ticketId], 'processing', now) };
-        next = { ...next, activity: act(next, 'run_started', { id: run.id, ticket: run.ticketId }, now) };
+      if (idx === 0 && now - run.startedAt < 600) continue;
+      upd((r) => ({ ...r, status: 'running', stages: r.stages.map((x, i) => (i === idx ? { ...x, status: 'running', startedAt: now, plannedMs: LIVE_MS[x.stage] } : x)) }));
+    } else if (st.startedAt && now - st.startedAt >= (st.plannedMs ?? 0)) {
+      const tk = st.stage === 's1_preparation' ? undefined : LIVE_TOKENS[st.stage];
+      const finished: PipelineStage = { ...st, status: 'success', durationMs: st.plannedMs ?? 0, tokensIn: tk?.[0], tokensOut: tk?.[1], output: stageOutput(run.customerId!, st.stage, s.policy) };
+      const last = idx === run.stages.length - 1;
+      upd((r) => ({ ...r, status: last ? 'success' : 'running', finishedAt: last ? now : undefined, stages: r.stages.map((x, i) => (i === idx ? finished : x)) }));
+      if (last) {
+        next = { ...next, activity: act(next, 'run_completed', { id: run.id, customer: run.customerId! }, now), inbox: inbox(next, { role: 'admin', at: now, kind: 'run_done', params: { n: 1, id: run.customerId! }, target: { role: 'admin', page: 'customers', id: run.customerId! } }) };
       }
-      continue;
     }
-    if (now - (st.startedAt ?? now) < (st.plannedMs ?? 0)) continue;
-    changed = true;
-    next = completeStage(next, run.id, idx, now);
   }
-  return changed ? next : s;
-}
-
-function applyRun(s: DemoState, runId: string, fn: (r: Run) => Run): DemoState {
-  return { ...s, runs: s.runs.map((r) => (r.id === runId ? fn(r) : r)) };
-}
-
-function completeStage(s: DemoState, runId: string, idx: number, now: number): DemoState {
-  let next = applyRun(s, runId, (r) => ({ ...r, stages: r.stages.map((x, i) => (i === idx ? finishStage(x, now) : x)) }));
-  const run = next.runs.find((r) => r.id === runId)!;
-  const ticket = next.tickets.find((t) => t.id === run.ticketId)!;
-
-  if (idx === 0) {
-    // S1 → extracted entities, PII masked. Gate A: valid & not a duplicate → S2
-    next = { ...next, tickets: next.tickets.map((t) => t.id === ticket.id ? { ...t, entities: [
-      { label: { ar: 'الموقع', en: 'Location' }, value: t.district },
-      { label: { ar: 'الخدمة', en: 'Service' }, value: CATEGORIES[t.category].name },
-      { label: { ar: 'المدة', en: 'Duration' }, value: { ar: 'منذ ٣ أيام', en: 'For 3 days' } },
-      { label: { ar: 'التوقيت', en: 'Timing' }, value: { ar: 'مساءً (وقت الذروة)', en: 'Evenings (peak hours)' } },
-      { label: { ar: 'نوع الشبكة', en: 'Network' }, value: '5G' },
-      { label: { ar: 'بيانات شخصية', en: 'Personal data' }, value: { ar: 'تم إخفاء رقم الجوال', en: 'Phone number masked' } },
-    ] } : t) };
-    return applyRun(next, runId, (r) => ({ ...r, stages: r.stages.map((x, i) => (i === 1 ? startStage(x, now) : x)) }));
-  }
-
-  if (idx === 1) {
-    // S2 → category, priority, cluster. Gate B decides if S3 is needed.
-    const cluster = next.clusters.find((c) => c.region === ticket.region && c.category === ticket.category && c.id === 'CL-RUH-0412');
-    const existingPlan = cluster && next.plans.find((p) => p.clusterId === cluster.id);
-    const size = cluster ? cluster.ticketIds.length + (cluster.ticketIds.includes(ticket.id) ? 0 : 1) : 1;
-    const priority: Priority = ticket.type === 'complaint' ? (cluster ? 'high' : 'medium') : 'low';
-    const needsS3 = !!cluster && !existingPlan && size >= S3_CLUSTER_THRESHOLD;
-    next = { ...next,
-      clusters: cluster && !cluster.ticketIds.includes(ticket.id) ? next.clusters.map((c) => (c.id === cluster.id ? { ...c, ticketIds: [...c.ticketIds, ticket.id] } : c)) : next.clusters,
-      tickets: next.tickets.map((t) => t.id === ticket.id ? { ...t, priority, clusterId: cluster?.id, sentiment: t.type === 'complaint' ? 'negative' : t.type === 'suggestion' ? 'positive' : 'neutral', aiSummary: summaryFor(t.category, t.type) } : t),
-    };
-    next = applyRun(next, runId, (r) => ({ ...r, gate: { clusterSize: cluster ? size : undefined, threshold: S3_CLUSTER_THRESHOLD, confidence: 0.91, priority },
-      stages: r.stages.map((x, i) => i !== 2 ? x : needsS3 ? startStage(x, now)
-        : { ...x, status: 'skipped', skipReason: existingPlan ? 'existing_plan' : 'no_reasoning', tokensIn: 0, tokensOut: 0, cost: 0, durationMs: 0 }),
-      status: needsS3 ? 'running' : 'success' }));
-    if (!needsS3) {
-      if (existingPlan) {
-        next = { ...next, plans: next.plans.map((p) => p.id === existingPlan.id ? { ...p, ticketIds: [...p.ticketIds, ticket.id] } : p) };
-        const st: TicketStatus = existingPlan.status === 'pending' ? 'pending_approval' : 'in_progress';
-        next = { ...next, tickets: setTickets(next, [ticket.id], st, now, undefined, { planId: existingPlan.id }) };
-      } else {
-        next = { ...next, tickets: setTickets(next, [ticket.id], 'in_progress', now, { ar: 'تم توجيهها إلى القسم المختص', en: 'Routed to the responsible department' }) };
-      }
-      next = { ...next, activity: act(next, 'run_completed', { id: runId, ticket: ticket.id }, now) };
+  // source syncs
+  if (s.sources.some((x) => x.status === 'syncing')) {
+    const done = s.sources.filter((x) => x.status === 'syncing' && now - x.lastSync > 2600);
+    if (done.length) {
+      next = { ...next, sources: next.sources.map((x) => (done.find((d) => d.id === x.id) ? { ...x, status: 'connected', lastSync: now, qualityPct: x.id === 'calls' ? Math.max(x.qualityPct, 88) : x.qualityPct } : x)) };
+      done.forEach((d) => { next = { ...next, activity: act(next, 'source_synced', { source: d.id }, now) }; });
     }
-    return next;
   }
-
-  // S3 → action plan
-  const cluster = next.clusters.find((c) => c.id === ticket.clusterId)!;
-  const planId = `PL-${next.counters.plan}`;
-  const plan: Plan = {
-    id: planId, clusterId: cluster.id, ticketIds: [...cluster.ticketIds], title: DEMO_PLAN.title, summary: DEMO_PLAN.summary,
-    rootCauses: DEMO_PLAN.rootCauses, evidence: DEMO_PLAN.evidence,
-    actions: DEMO_PLAN.actions.map(({ assignee: _a, ...a }) => a), confidence: DEMO_PLAN.confidence, status: 'pending',
-    createdAt: now, region: ticket.region, runId, tasksAssigned: false, isDemo: true,
-  };
-  next = applyRun(next, runId, (r) => ({ ...r, status: 'success' }));
-  next = {
-    ...next,
-    plans: [plan, ...next.plans],
-    counters: { ...next.counters, plan: next.counters.plan + 1 },
-    demo: { ...next.demo, planId },
-    tickets: setTickets(next, cluster.ticketIds, 'pending_approval', now, undefined, { planId }),
-  };
-  next = { ...next, activity: act(next, 'plan_generated', { id: planId }, now) };
-  next = { ...next, notifications: notify(next, { at: now, role: 'admin', kind: 'plan_pending', params: { id: planId }, target: { role: 'admin', page: 'plans', id: planId } }) };
+  // simulated delivery lifecycle for session notifications
+  let changed = false;
+  const notifs = next.notifications.map((n) => {
+    if (!n.id.startsWith('NTF-S')) return n;
+    if (n.status === 'scheduled' && n.scheduledFor !== null && n.scheduledFor <= now) { changed = true; return { ...n, status: 'sent' as const, sentAt: now }; }
+    if (n.status === 'sent' && n.sentAt && now - n.sentAt > 1800) { changed = true; return { ...n, status: 'delivered' as const, deliveredAt: now }; }
+    return n;
+  });
+  if (changed) {
+    const before = new Map(next.notifications.map((n) => [n.id, n.status]));
+    notifs.forEach((n) => {
+      if (before.get(n.id) !== n.status) next = { ...next, activity: act(next, n.status === 'sent' ? 'notif_sent' : 'notif_delivered', { id: n.id, customer: n.customerId }, now) };
+    });
+    next = { ...next, notifications: notifs };
+  }
   return next;
 }
 
 function reducer(s: DemoState, a: Action): DemoState {
   switch (a.type) {
-    case 'NAV':
-      return { ...s, route: a.route };
-    case 'TICK':
-      return tick(s, a.now);
-    case 'RESET':
-      return createSeed(a.now);
-    case 'FAST_FORWARD': {
-      // completes a live run immediately (used by the guided tour's "skip ahead")
-      let next = s;
-      for (let guard = 0; guard < 8; guard++) {
-        const run = next.runs.find((r) => r.id === a.runId);
-        if (!run || run.status !== 'running') break;
-        const idx = run.stages.findIndex((x) => x.status === 'running' || x.status === 'queued');
-        if (idx < 0) break;
-        if (run.stages[idx].status === 'queued') {
-          next = applyRun(next, run.id, (r) => ({ ...r, stages: r.stages.map((x, i) => (i === idx ? startStage(x, a.now) : x)) }));
-          if (idx === 0) next = { ...next, tickets: setTickets(next, [run.ticketId], 'processing', a.now) };
-        }
-        next = completeStage(next, run.id, idx, a.now);
-      }
-      return next;
-    }
-    case 'SUBMIT': {
-      const id = `TS-${s.counters.ticket}`;
-      const runId = `RUN-${s.counters.run}`;
-      const f = a.form;
-      const stage = (st: 's1' | 's2' | 's3'): StageRun => ({ stage: st, model: MODELS[st].name, status: 'queued', tokensIn: 0, tokensOut: 0, cost: 0, durationMs: 0 });
-      const run: Run = { id: runId, ticketId: id, createdAt: a.now, stages: [stage('s1'), stage('s2'), stage('s3')], status: 'running' };
-      const t: Ticket = {
-        id, type: f.type, priority: f.type === 'complaint' ? 'medium' : 'low', source: 'customer_portal', region: f.region,
-        district: typeof f.district === 'string' ? { ar: f.district, en: f.district } : f.district,
-        status: 'new', createdAt: a.now, updatedAt: a.now, customerId: 'c-abdulrahman',
-        customerName: { ar: 'عبدالرحمن السالم', en: 'Abdulrahman Alsalem' }, phone: '05•• ••• 4821',
-        title: f.title, body: f.body, sentiment: f.type === 'complaint' ? 'negative' : 'neutral', category: f.category, runId,
-        aiSummary: { ar: 'بانتظار التحليل…', en: 'Awaiting analysis…' }, entities: [], history: [{ at: a.now, status: 'new' }], isDemo: true,
-      };
-      let next: DemoState = { ...s, tickets: [...s.tickets, t], runs: [...s.runs, run],
-        counters: { ...s.counters, ticket: s.counters.ticket + 1, run: s.counters.run + 1 },
-        demo: f.sample || !s.demo.ticketId ? { ...s.demo, ticketId: id } : s.demo };
-      next = { ...next, activity: act(next, 'ticket_submitted', { id, region: f.region }, a.now) };
-      return next;
-    }
-    case 'RETRY_RUN': {
-      let next = applyRun(s, a.runId, (r) => ({ ...r, status: 'running', retried: true,
-        stages: r.stages.map((x) => x.status === 'failed' ? { ...x, status: 'running', startedAt: a.now, plannedMs: LIVE_MS[x.stage], error: undefined } : x) }));
-      // a retried legacy run finishes S2 and routes normally (no S3)
-      next = applyRun(next, a.runId, (r) => ({ ...r, stages: r.stages.map((x) => x.stage === 's3' && x.status === 'queued' ? { ...x, status: 'queued' } : x) }));
-      return next;
-    }
-    case 'APPROVE_PLAN': {
-      const modified = !!a.actions;
-      let next: DemoState = { ...s, plans: s.plans.map((p) => p.id === a.planId ? { ...p, status: modified ? 'modified' : 'approved', decidedAt: a.now, actions: a.actions ?? p.actions } : p) };
-      next = { ...next, activity: act(next, modified ? 'plan_modified' : 'plan_approved', { id: a.planId }, a.now) };
-      next = { ...next, notifications: next.notifications.map((n) => (n.params.id === a.planId && n.kind === 'plan_pending' ? { ...n, read: true } : n)) };
-      return next;
-    }
-    case 'REJECT_PLAN': {
-      const plan = s.plans.find((p) => p.id === a.planId)!;
-      let next: DemoState = { ...s, plans: s.plans.map((p) => (p.id === a.planId ? { ...p, status: 'rejected', decidedAt: a.now, rejectReason: a.reason } : p)) };
-      next = { ...next, tickets: setTickets(next, plan.ticketIds, 'in_progress', a.now, { ar: 'تمت معالجتها ضمن المسار الاعتيادي', en: 'Handled through the standard process' }) };
-      next = { ...next, activity: act(next, 'plan_rejected', { id: a.planId }, a.now) };
-      return next;
-    }
-    case 'ASSIGN_TASKS': {
-      const plan = s.plans.find((p) => p.id === a.planId)!;
-      let n = s.counters.task;
-      const newTasks: Task[] = a.assignments.map((as, i) => {
-        const action = plan.actions.find((x) => x.id === as.actionId)!;
-        return {
-          id: `TK-${n++}`, planId: plan.id, ticketIds: plan.ticketIds, title: action.text, description: plan.summary, dept: as.dept,
-          assigneeId: as.assigneeId, priority: action.priority, status: 'todo', progress: 0, createdAt: a.now, updatedAt: a.now,
-          due: a.now + as.dueInD * D, notes: [], resolvesTickets: i === 0, isDemo: plan.isDemo,
+    case 'NAV': return { ...s, route: a.route, seen: a.route.page === 'customers' && a.route.id ? { customer: a.route.id } : s.seen };
+    case 'TICK': return tick(s, a.now);
+    case 'DECIDE': {
+      const { input, now } = a;
+      const m = computeModel(s.policy);
+      const base = m.recs[Object.keys(m.recs).find((k) => m.recs[k].id === input.recId)!];
+      if (!base) return s;
+      const c = customerById[base.customerId];
+      const status = input.decision;
+      const option = input.option ?? s.recs[base.id]?.option ?? base.option;
+      const draft = input.draft ?? (input.option ? draftFor(input.option, m.analyses[c.id].forecast.depletionDate) : s.recs[base.id]?.notificationDraft ?? base.notificationDraft);
+      let next: DemoState = { ...s, recs: { ...s.recs, [base.id]: { ...s.recs[base.id], status, decidedBy: input.by, decidedAt: now, note: input.note, option, type: option.type, notificationDraft: draft } } };
+      const linked = m.alerts.filter((al) => al.recommendationId === base.id);
+      const alertStatus: AlertStatus = status === 'rejected' ? 'dismissed' : status === 'escalated' ? 'in_review' : 'actioned';
+      next.alerts = { ...next.alerts }; linked.forEach((al) => { next.alerts[al.id] = alertStatus; });
+      next.activity = act(next, status === 'approved' ? 'rec_approved' : status === 'modified' ? 'rec_modified' : status === 'rejected' ? 'rec_rejected' : 'rec_escalated', { id: base.id, customer: c.id, by: input.by }, now);
+      if (status === 'escalated') next.inbox = inbox(next, { role: 'admin', at: now, kind: 'escalated', params: { id: base.id }, target: { role: 'admin', page: 'recommendations', id: base.id } });
+      if ((status === 'approved' || status === 'modified') && ACTIONABLE(option.type)) {
+        const lang = input.language ?? c.preferredLanguage;
+        const sendAt = input.sendAt === undefined ? base.recommendedTiming.sendAt : input.sendAt;
+        const immediate = sendAt === null || sendAt <= now;
+        const n: Notification = {
+          id: `NTF-S${base.id.slice(4)}${(uid++).toString(36).toUpperCase()}`, customerId: c.id, recommendationId: base.id, channel: input.channel ?? (c.consent.sms ? 'sms' : 'app_push'),
+          trigger: immediate ? 'employee_reviewed' : base.recommendedTiming.action, language: lang, message: draft[lang], status: immediate ? 'sent' : 'scheduled',
+          scheduledFor: immediate ? now : sendAt, sentAt: immediate ? now : null, deliveredAt: null, respondedAt: null, createdAt: now, isSimulated: true,
         };
-      });
-      let next: DemoState = { ...s, tasks: [...newTasks, ...s.tasks], counters: { ...s.counters, task: n },
-        plans: s.plans.map((p) => (p.id === plan.id ? { ...p, tasksAssigned: true } : p)) };
-      const depts = [...new Set(newTasks.map((t) => t.dept))].join(',');
-      next = { ...next, tickets: setTickets(next, plan.ticketIds, 'in_progress', a.now, { ar: 'أُسندت المهام للأقسام المختصة', en: 'Tasks assigned to the responsible departments' }) };
-      next = { ...next, activity: act(next, 'tasks_assigned', { id: plan.id, count: newTasks.length, depts }, a.now) };
-      for (const t of newTasks.filter((x) => x.assigneeId === 'e-faisal')) {
-        next = { ...next, notifications: notify(next, { at: a.now, role: 'employee', kind: 'task_assigned', params: { id: t.id }, target: { role: 'employee', page: 'tasks', id: t.id } }) };
-      }
-      if (plan.ticketIds.includes(s.demo.ticketId ?? '')) {
-        next = { ...next, notifications: notify(next, { at: a.now, role: 'customer', kind: 'status_update', params: { id: s.demo.ticketId! }, target: { role: 'customer', page: 'ticket', id: s.demo.ticketId } }) };
+        next.notifications = [n, ...next.notifications.filter((x) => !(x.recommendationId === base.id && x.id.startsWith('NTF-S') && (x.status === 'scheduled' || x.status === 'pending')))];
+        next.activity = act(next, immediate ? 'notif_sent' : 'notif_scheduled', { id: n.id, customer: c.id }, now);
       }
       return next;
     }
-    case 'UPDATE_TASK': {
-      const task = s.tasks.find((t) => t.id === a.taskId)!;
-      const status = a.status ?? task.status;
-      const progress = a.progress ?? (status === 'in_progress' && task.progress < 10 ? 10 : status === 'done' ? 100 : task.progress);
-      const notes = a.note ? [...task.notes, { at: a.now, by: a.by, text: a.note }] : task.notes;
-      let next: DemoState = { ...s, tasks: s.tasks.map((t) => (t.id === a.taskId ? { ...t, status, progress, notes, updatedAt: a.now } : t)) };
-      if (a.status === 'in_progress' && task.status === 'todo') next = { ...next, activity: act(next, 'task_started', { id: task.id }, a.now) };
+    case 'SEND_NOW': {
+      return { ...s, notifications: s.notifications.map((n) => (n.id === a.notifId && (n.status === 'scheduled' || n.status === 'pending') ? { ...n, status: 'sent', sentAt: a.now, scheduledFor: a.now } : n)), activity: act(s, 'notif_sent', { id: a.notifId }, a.now) };
+    }
+    case 'RESPOND': {
+      const n = s.notifications.find((x) => x.id === a.notifId);
+      if (!n) return s;
+      let next: DemoState = { ...s, notifications: s.notifications.map((x) => (x.id === a.notifId ? { ...x, status: a.response, respondedAt: a.now, deliveredAt: x.deliveredAt ?? a.now } : x)) };
+      if (n.recommendationId && !n.recommendationId.startsWith('REC-H')) next.recs = { ...next.recs, [n.recommendationId]: { ...next.recs[n.recommendationId], outcome: a.response } };
+      next.activity = act(next, a.response === 'accepted' ? 'notif_accepted' : 'notif_declined', { id: n.id, customer: n.customerId }, a.now);
+      if (a.response === 'accepted') next.inbox = inbox(next, { role: 'admin', at: a.now, kind: 'notif_accepted', params: { id: n.customerId }, target: { role: 'admin', page: 'customers', id: n.customerId } });
       return next;
     }
-    case 'COMPLETE_TASK': {
-      const task = s.tasks.find((t) => t.id === a.taskId)!;
-      let next: DemoState = { ...s, tasks: s.tasks.map((t) => (t.id === a.taskId ? { ...t, status: 'done', progress: 100, resolution: a.resolution, updatedAt: a.now,
-        notes: [...t.notes, { at: a.now, by: a.by, text: a.resolution }] } : t)) };
-      next = { ...next, activity: act(next, 'task_done', { id: task.id }, a.now) };
-      if (task.resolvesTickets) {
-        const open = task.ticketIds.filter((id) => next.tickets.find((t) => t.id === id)?.status !== 'resolved');
-        next = { ...next, tickets: setTickets(next, open, 'resolved', a.now, a.resolution, { resolution: a.resolution }) };
-        next = { ...next, activity: act(next, 'ticket_resolved', { count: open.length, plan: task.planId ?? '' }, a.now) };
-        if (open.includes(s.demo.ticketId ?? '')) {
-          next = { ...next, notifications: notify(next, { at: a.now, role: 'customer', kind: 'ticket_resolved', params: { id: s.demo.ticketId! }, target: { role: 'customer', page: 'ticket', id: s.demo.ticketId } }) };
-        }
-        next = { ...next, notifications: notify(next, { at: a.now, role: 'admin', kind: 'ticket_resolved', params: { id: task.planId ?? task.id, count: open.length }, target: { role: 'admin', page: 'plans', id: task.planId } }) };
-      }
-      return next;
+    case 'ALERT_STATUS': return { ...s, alerts: { ...s.alerts, [a.id]: a.status }, activity: act(s, 'alert_status', { id: a.id, status: a.status }, a.now) };
+    case 'RUN': {
+      const run: PipelineRun = {
+        id: `RUN-L${(Date.now() % 1e5).toString().padStart(5, '0')}`, customerId: a.customerId, scope: 'customer', status: 'queued', trigger: 'manual', startedAt: a.now, isSimulated: true,
+        stages: (['s1_preparation', 's2_needs_analysis', 's3_offer_optimization'] as const).map((stage) => ({ stage, status: 'queued', model: stage === 's1_preparation' ? null : 'TBD', durationMs: 0 })),
+      };
+      return { ...s, runs: [run, ...s.runs].slice(0, 40), activity: act(s, 'run_started', { id: run.id, customer: a.customerId }, a.now) };
     }
-    case 'READ_NOTIFS':
-      return { ...s, notifications: s.notifications.map((n) => (n.role === a.role ? { ...n, read: true } : n)) };
-    case 'READ_NOTIF':
-      return { ...s, notifications: s.notifications.map((n) => (n.id === a.id ? { ...n, read: true } : n)) };
-    case 'SOURCE': {
-      let next: DemoState = { ...s, sources: s.sources.map((x) => (x.id === a.id ? { ...x, ...a.patch } : x)) };
-      if (a.patch.status === 'connected' && a.patch.lastSync) next = { ...next, activity: act(next, 'source_synced', { id: a.id }, a.patch.lastSync) };
-      return next;
-    }
-    case 'PERMISSION':
-      return { ...s, permissions: { ...s.permissions, [a.key]: { ...s.permissions[a.key], [a.role]: a.value } } };
+    case 'SYNC': return { ...s, sources: s.sources.map((x) => (x.id === a.id ? { ...x, status: 'syncing', lastSync: a.now } : x)) };
+    case 'SOURCE_TOGGLE': return { ...s, sources: s.sources.map((x) => (x.id === a.id ? { ...x, enabled: a.enabled, status: a.enabled ? 'connected' : 'paused' } : x)) };
+    case 'POLICY': return { ...s, policy: { ...s.policy, ...a.patch }, activity: act(s, 'policy_changed', {}, a.now) };
+    case 'HOST': return { ...s, hostOperator: a.op };
+    case 'PERMISSION': return { ...s, permissions: { ...s.permissions, [a.key]: { ...s.permissions[a.key], [a.role]: a.value } } };
+    case 'READ_INBOX': return { ...s, inbox: s.inbox.map((n) => (n.role === a.role ? { ...n, read: true } : n)) };
+    case 'RESET': return { ...freshState(), route: { role: s.route.role, page: s.route.role === 'admin' ? 'overview' : 'home' } };
+    default: return s;
   }
 }
 
 function load(): DemoState {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) {
-      const s = JSON.parse(raw) as DemoState;
-      if (s.version === STATE_VERSION) return s;
-    }
+    if (raw) { const p = JSON.parse(raw) as DemoState; if (p.version === STATE_VERSION) return p; }
   } catch { /* ignore */ }
-  return createSeed();
+  return freshState();
+}
+
+export function parseHash(): Route | null {
+  const m = window.location.hash.match(/^#\/(admin|employee)\/([a-z-]+)(?:\/([A-Za-z0-9-]+))?(?:\/([a-z-]+))?/);
+  return m ? { role: m[1] as Role, page: m[2], id: m[3], tab: m[4] } : null;
+}
+
+/* ---------- merged view model ---------- */
+export interface View extends Model {
+  recList: Recommendation[];
+  alertList: Alert[];
+  recByCustomer: Record<string, Recommendation>;
+}
+
+function buildView(m: Model, s: DemoState): View {
+  const recByCustomer: Record<string, Recommendation> = {};
+  const recList: Recommendation[] = [];
+  for (const cid of Object.keys(m.recs)) {
+    const base = m.recs[cid]; const o = s.recs[base.id];
+    const r = o ? { ...base, ...o, type: o.type ?? base.type, option: o.option ?? base.option, notificationDraft: o.notificationDraft ?? base.notificationDraft } : base;
+    recByCustomer[cid] = r; recList.push(r);
+  }
+  const alertList = m.alerts.map((a) => (s.alerts[a.id] ? { ...a, status: s.alerts[a.id] } : a));
+  return { ...m, recs: recByCustomer, recByCustomer, recList, alertList };
 }
 
 interface Ctx {
-  state: DemoState;
-  dispatch: (a: Action) => void;
-  nav: (route: Partial<Route> & { page: string }) => void;
-  submit: (form: SubmitForm) => string;
-  reset: () => void;
+  state: DemoState; view: View; dispatch: (a: Action) => void; nav: (r: Partial<Route> & { page: string }) => void; reset: () => void;
+  me: { id: string; role: Role };
+  can: (perm: string) => boolean;
 }
 const DemoCtx = createContext<Ctx | null>(null);
 
 export function DemoProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, load);
-  const ref = useRef(state);
-  ref.current = state;
+  const ref = useRef(state); ref.current = state;
 
-  // persist (debounced)
-  useEffect(() => {
-    const id = setTimeout(() => localStorage.setItem(KEY, JSON.stringify(state)), 250);
-    return () => clearTimeout(id);
-  }, [state]);
+  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* quota */ } }, [state]);
 
-  // live pipeline simulation clock
-  const running = state.runs.some((r) => r.status === 'running' && r.stages.some((x) => x.status === 'running' || x.status === 'queued'));
+  const busy = state.runs.some((r) => r.status === 'running' || r.status === 'queued') || state.sources.some((x) => x.status === 'syncing')
+    || state.notifications.some((n) => n.id.startsWith('NTF-S') && (n.status === 'sent' || (n.status === 'scheduled' && (n.scheduledFor ?? Infinity) - Date.now() < 3600_000)));
   useEffect(() => {
-    if (!running) return;
-    const id = setInterval(() => dispatch({ type: 'TICK', now: Date.now() }), 200);
+    if (!busy) return;
+    const id = setInterval(() => dispatch({ type: 'TICK', now: Date.now() }), 400);
     return () => clearInterval(id);
-  }, [running]);
+  }, [busy]);
 
-  // keep the URL hash in sync so the browser back button and reloads work
-  useEffect(() => {
-    const r = state.route;
-    const h = `#/${r.role}/${r.page}${r.id ? `/${r.id}` : ''}`;
-    if (location.hash !== h) history.replaceState(null, '', h);
-  }, [state.route]);
+  const nav = useCallback((r: Partial<Route> & { page: string }) => {
+    const cur = ref.current.route;
+    const route: Route = { role: r.role ?? cur.role, page: r.page, id: r.id, tab: r.tab };
+    const hash = `#/${route.role}/${route.page}${route.id ? `/${route.id}` : ''}${route.tab ? `/${route.tab}` : ''}`;
+    if (window.location.hash !== hash) window.history.pushState(null, '', hash);
+    const samePage = cur.page === route.page && cur.id === route.id && cur.role === route.role;
+    dispatch({ type: 'NAV', route });
+    if (!samePage) window.scrollTo({ top: 0 });
+  }, []);
+  const reset = useCallback(() => { localStorage.removeItem(KEY); dispatch({ type: 'RESET' }); }, []);
 
-  const nav = useCallback((route: Partial<Route> & { page: string }) => {
-    dispatch({ type: 'NAV', route: { role: route.role ?? ref.current.route.role, page: route.page, id: route.id } });
-    document.getElementById('main')?.scrollTo?.({ top: 0 });
-    window.scrollTo({ top: 0 });
-  }, []);
-  const submit = useCallback((form: SubmitForm) => {
-    const id = `TS-${ref.current.counters.ticket}`;
-    dispatch({ type: 'SUBMIT', form, now: Date.now() });
-    return id;
-  }, []);
-  const reset = useCallback(() => {
-    localStorage.removeItem(KEY);
-    dispatch({ type: 'RESET', now: Date.now() });
-  }, []);
-
-  const value = useMemo(() => ({ state, dispatch, nav, submit, reset }), [state, nav, submit, reset]);
+  const view = useMemo(() => buildView(computeModel(state.policy), state), [state]);
+  const me = useMemo(() => ({ id: state.route.role === 'admin' ? PERSONAS.admin.id : PERSONAS.employee.id, role: state.route.role }), [state.route.role]);
+  const can = useCallback((perm: string) => !!state.permissions[perm]?.[state.route.role], [state.permissions, state.route.role]);
+  const value = useMemo(() => ({ state, view, dispatch, nav, reset, me, can }), [state, view, nav, reset, me, can]);
   return <DemoCtx.Provider value={value}>{children}</DemoCtx.Provider>;
 }
 
@@ -358,10 +274,4 @@ export function useDemo() {
   return c;
 }
 
-export function parseHash(): Route | null {
-  const m = location.hash.match(/^#\/(admin|employee|customer)\/([\w-]+)(?:\/([\w-]+))?/);
-  return m ? { role: m[1] as Role, page: m[2], id: m[3] } : null;
-}
-
-export { DEMO_TICKET, DEMO_PLAN };
-export type { L10n };
+export { ANCHOR, D, H, HERO_ID, NOW0 };
