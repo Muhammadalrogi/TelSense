@@ -151,7 +151,7 @@ Detailed flows (ingestion, analysis, segmentation, Customer 360° review, upgrad
 
 ## 12. MVP & limitations
 
-**In the frontend MVP:** all 12 sections, role-based navigation, synthetic interconnected data (`isSynthetic`), consistent state updates after decisions, simulated pipeline runs, simulated Stage 04 delivery (no real messages), Arabic/English, light/dark, full tour (18 steps) and quick demo (9 steps) covering open customer → forecast → AI recommendation → evidence → modify → updated comparison → approve modified → message preview → simulated delivery → status, responsive layouts.
+**In the frontend MVP:** all 12 sections, role-based navigation, synthetic interconnected data (`isSynthetic`), consistent state updates after decisions, simulated pipeline runs, simulated Stage 04 delivery (no real messages), Arabic/English, light/dark, full tour (18 steps: open customer → forecast → AI recommendation → evidence → modify → updated comparison → approve modified → message preview → simulated delivery → status, plus every section) and a 7-step quick demo that skips what telecom systems already have and shows only TelSense's differences (forecast before depletion → per-customer competitor comparison → customer-first explained recommendation → employee edit with instant impact → approve → message written from the customer's own need), responsive layouts.
 
 **Requires validation / backend:** real data ingestion, app-level usage, previous-provider history, live competitor offers, churn prediction, actual delivery, telecom integrations, final thresholds and weights, model/provider choice, API contract.
 

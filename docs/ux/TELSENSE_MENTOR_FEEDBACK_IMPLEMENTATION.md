@@ -14,9 +14,44 @@ simulated message delivery. Nothing in this change sends a real message, contact
 | What happens after approval is unclear | **Stage 04 — Customer Engagement & Delivery / التواصل مع العملاء وتنفيذ التوصيات** — an *operational* stage, not an AI model. Shown in the pipeline canvas (dashed node, legend "AI stages 01–03 / Execution stage 04"), the Customer 360° analysis flow, the tour welcome, the review workspace and the docs. |
 | Messaging must be real-looking but safe | Recipient + consent per channel, personalised message (name, plan, remaining data, predicted usage, depletion, offer, price, duration), live phone preview, channel, language, include-name, send now / suggested timing / custom time, delivery timeline, failure with reason and retry, simulated customer reply, audit entries. Behind `MessagingService` with `MESSAGING_MODE = 'simulated'`; contract in [API_CONTRACT_V2_MESSAGING.md](../API_CONTRACT_V2_MESSAGING.md); backend issue draft in [issue-drafts/stage-04-messaging-integration.md](issue-drafts/stage-04-messaging-integration.md). |
 | Roles need an introduction | Role intro card on each home (admin: "Monitor KPIs, analyse customer needs…"; employee: "Review AI recommendations, adjust offers…"). |
-| Tour should show the real decision journey | **Full tour (18 steps)** and **Quick demo (9 steps)** both drive real UI: open customer → usage & forecast → AI recommendation → evidence → modify a parameter (task) → updated comparison → approve modified (task) → message preview → simulated delivery (task) → resulting status. "Do it for me" performs each task; jumping ahead prepares the state; Reset demo restores everything. |
+| Tour should show the real decision journey | **Full tour (18 steps)** and **Quick demo** both drive real UI: open customer → usage & forecast → AI recommendation → evidence → modify a parameter (task) → updated comparison → approve modified (task) → message preview → simulated delivery (task) → resulting status. "Do it for me" performs each task; jumping ahead prepares the state; Reset demo restores everything. |
 
-## 2. Design refinement (Unslop) and shadcn/ui
+## 2. Second pass — clarity first, and a quick demo built on differentiation
+
+Feedback after the first pass: the earlier admin dashboard was clearer (larger type, fewer details); the whole system should
+be simple and non-distracting, with details one click away; some content overflowed its boxes; and the quick demo is
+watched by people who run similar telecom systems, so it should show only what is different.
+
+| Change | Detail |
+|---|---|
+| Admin overview | The original hero and KPI strip are back unchanged. AI insights became one compact card under the KPIs: a single briefing sentence and the three customers that need attention, each one click from its review workspace. The five-metric panel was removed (it repeated the KPIs). Depletion counts now use the same rule as the KPI (34 = 34). |
+| Role introduction | One line, dismissible (remembered per role). |
+| Employee home | Same compact AI card; the activity feed was removed from the home. |
+| Decision buttons | Two visible actions (Review & modify, Quick approve); preview, no action and reject moved into a “More actions” menu. |
+| Review workspace | Roles reduced to one line. The offer shows as a single sentence with **Modify offer**; alternatives and edit fields appear only after that click. The comparison shows four key rows; cost and impact-over-duration rows appear only for a modified offer. The step tracker is hidden on phones. |
+| Customer 360° stage flow | Rebuilt as a grid of four cards (four columns on desktop, two on tablet, one on phones); previously the stage content was laid out in narrow side-by-side columns and spilled out of its boxes. |
+| Kept from the skill / library | Meaningful icons instead of decorative sparkles, token-styled shadcn tooltip/popover/dialog. Nothing that already worked well was restyled. |
+
+### Quick demo — what telecom systems already have vs what TelSense adds
+
+Quick research (public vendor and case-study material, self-reported claims): stc already runs customer analytics with
+affinity / propensity models that define next best offers, pushed to mySTC, the call centre and retail
+([Teradata – stc](https://www.teradata.com/customers/stc-innovating-in-ai), [TM Forum](https://inform.tmforum.org/features-and-opinion/personalized-customer-experience-from-concept-to-commercial-deployment/));
+platforms such as Pega and Amdocs provide real-time next-best-action, churn detection and automated retention
+([Pega](https://www.pega.com/node/427581), [Amdocs](https://www.amdocs.com/sites/default/files/2026-02/The-telco-tipping-point-updated-with-aOS-Jan-2026.pdf)).
+
+So the quick demo (7 steps) skips customer 360°, segmentation, dashboards, maps, reports and delivery tracking, and shows:
+
+1. **Forecast before depletion** — per-customer usage forecast to the end of the cycle, not only a propensity to buy.
+2. **Per-customer competitor comparison** — predicted need vs our plans and public stc / Mobily / Zain offers (illustrative prices).
+3. **Explained, customer-first recommendation** — evidence for every recommendation; downgrade or “no action” are valid outcomes.
+4. **Employee edits with instant economics** — the AI original is preserved.
+5. **Approve** (human decision, escalation above limit).
+6. **A message written from the customer’s own need** — simulated delivery only.
+
+The full tour (18 steps) is unchanged and still covers every section.
+
+## 3. Design refinement (Unslop) and shadcn/ui
 
 **Unslop** (`heydamir/unslop`, installed as a Claude Code plugin, polish mode — light slop found):
 uppercase tracked overlines → sentence case; `transition: all` on the tour spotlight → named properties; sparkle icons
@@ -29,7 +64,7 @@ page name. Purple identity, logo, fonts and tokens unchanged.
 classes), RTL/LTR and light/dark aware. No Tailwind, no second design system, no global CSS reset. Used for metric
 definitions in the comparison, kind-tag legends, the supporting-evidence popover and the message-preview dialog.
 
-## 3. Screenshots
+## 4. Screenshots
 
 | Before (production) | After (this branch) |
 |---|---|
@@ -43,24 +78,24 @@ New screens: [review workspace AR](screenshots/after-mentor-review-workspace-ar.
 [modified comparison](screenshots/after-mentor-modified-compare-ar.png) · [Stage 04 compose & preview](screenshots/after-mentor-stage04-compose-ar.png) ·
 [delivery log](screenshots/after-mentor-delivery-log-en.png).
 
-## 4. Verification
+## 5. Verification
 
-- Quick demo 9/9 and full tour 18/18 run end to end in the browser; final state: REC-000123 `modified` (Premium 200, 10 % off for 3 months, `edited: true`) and its notification `delivered` (simulated), after a demo reset.
+- Quick demo 7/7 and full tour 18/18 run end to end in the browser; final state: REC-000123 `modified` (Premium 200, 10 % off for 3 months, `edited: true`) and its notification `delivered` (simulated), after a demo reset.
 - Automated accessibility (axe, WCAG 2.0/2.1/2.2 A + AA) and responsive (320 → 1920 px, AR + EN) sweeps: see §5.
 - `npm run build` (tokens sync + `tsc -b` + Vite) passes.
 
-## 5. Test results
+## 6. Test results
 
 | Check | Coverage | Result |
 |---|---|---|
 | Accessibility (axe-core, WCAG 2.0/2.1/2.2 A + AA) | 21 routes incl. review workspace and delivery log × {AR, EN} × {light, dark} = 84 page-views | **0 violations** (automated; not a compliance claim) |
 | Responsive | 21 routes × {320, 375, 390, 768, 1024, 1280, 1440, 1920} px × {AR, EN} = 336 page-views | **0 px document overflow**; no unclipped off-screen content (the closed mobile drawer is off-canvas by design) |
-| Tours | Quick demo 9/9, full tour 18/18, AR | Pass — real UI interactions, reset restores the demo |
+| Tours | Quick demo 7/7, full tour 18/18, AR | Pass — real UI interactions, reset restores the demo |
 | Build | `npm run build` | Pass |
 
 Fixes from this pass: tab labels no longer wrap (shorter "Ready to send" label, scrollable tab row); comparison table label column widened; pipeline subtitle now names the operational Stage 04.
 
-## 6. Limitations
+## 7. Limitations
 
 - Delivery, receipts, failures and customer replies are simulated by the demo clock; seeded failures are deterministic.
 - Offer rules (max discount 30 %, duration 1–12 months, extra data 5–50 GB, benefit costs) are **proposed defaults** for the demo, not approved commercial rules.
