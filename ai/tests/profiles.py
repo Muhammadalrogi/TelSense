@@ -5,7 +5,7 @@ wrap them in fixtures. Imported as `from profiles import ...` (pytest puts ai/te
 """
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 from telsense_ai.models import (
     BillingCycle,
@@ -37,7 +37,7 @@ def _signal(sentiment, needs=(), topics=(), type_=FeedbackType.complaint):
         feedback_id=None,
         type=type_,
         text_masked="…",
-        received_at=datetime(2026, 11, 28, 18, 5, tzinfo=timezone.utc),
+        received_at=datetime(2026, 11, 28, 18, 5, tzinfo=UTC),
         needs=list(needs),
         sentiment=sentiment,
         topics=list(topics),

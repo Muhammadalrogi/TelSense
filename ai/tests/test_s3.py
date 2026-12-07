@@ -2,7 +2,7 @@
 hand-made analyses live here so Stage 03 can be tested independently of Stage 02 numbers."""
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
@@ -87,7 +87,7 @@ def _offer(oid, price, gb, valid_until=date(2026, 12, 31)):
     return CompetitorOffer(
         id=oid, provider=Provider.mvno_other, plan_name=f"Example {gb}GB", monthly_price_sar=price,
         data_allowance_gb=gb, benefits=[], eligibility="new customers only", valid_until=valid_until,
-        source_url="https://example.com/offer", last_verified_at=datetime(2026, 12, 5, 12, tzinfo=timezone.utc),
+        source_url="https://example.com/offer", last_verified_at=datetime(2026, 12, 5, 12, tzinfo=UTC),
     )
 
 
@@ -130,7 +130,7 @@ def _analysis(profile, segment, predicted, next_cycle, depletion=None, churn=0.0
         ),
         detected_changes=[], plan_suitability=PlanSuitability(fit_ratio=None, assessment=T),
         churn_indicators=[], churn_risk_score=churn, evidence=[], explanation=T, confidence=0.78,
-        created_at=datetime(2026, 12, 7, 9, 30, tzinfo=timezone.utc),
+        created_at=datetime(2026, 12, 7, 9, 30, tzinfo=UTC),
     )
 
 
@@ -243,7 +243,7 @@ def test_offers_and_timing_contract(profile_cus_000123, analysis_cus_000123, cat
     best = recs[0]
     assert best.offer_id == best.offer.id and best.offer.id.startswith("OFR-")
     assert best.offer.valid_until == date(2026, 12, 21) and best.offer.requires_customer_consent
-    assert best.recommended_timing.send_at == datetime(2026, 12, 11, 8, tzinfo=timezone.utc)
+    assert best.recommended_timing.send_at == datetime(2026, 12, 11, 8, tzinfo=UTC)
     assert 1 <= len(best.reasons) <= 3 and best.reasons[0].ar and best.reasons[0].en
     assert len(best.alternatives) <= 2
     keep = next(r for r in recs if r.type == "keep_plan")

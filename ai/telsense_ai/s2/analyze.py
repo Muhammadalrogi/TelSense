@@ -1,7 +1,7 @@
 """Stage 02 — compose forecast, change detection, segmentation and churn indicators."""
 from __future__ import annotations
 
-from datetime import date, datetime, time, timezone
+from datetime import UTC, date, datetime, time
 
 from telsense_ai.config import Policy
 from telsense_ai.ids import new_id
@@ -15,11 +15,11 @@ from telsense_ai.models import (
 )
 from telsense_ai.s2.changes import detect_changes
 from telsense_ai.s2.churn import churn_indicators
-from telsense_ai.s2.forecast import cycle_usages, history_days, forecast_usage
+from telsense_ai.s2.forecast import cycle_usages, forecast_usage, history_days
 from telsense_ai.s2.segment import addon_cycles, classify
 from telsense_ai.texts import render
 
-CREATED_AT_TIME = time(9, 30, tzinfo=timezone.utc)  # deterministic, per #15
+CREATED_AT_TIME = time(9, 30, tzinfo=UTC)  # deterministic, per #15
 
 
 def _explanation(segment: SegmentCode, profile: CustomerProfile, f: UsageForecast, policy: Policy) -> L10n:

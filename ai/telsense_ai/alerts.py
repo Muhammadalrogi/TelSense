@@ -7,7 +7,7 @@ depletion is a method constant written in #17.
 
 from __future__ import annotations
 
-from datetime import date, datetime, time, timezone
+from datetime import UTC, date, datetime, time
 
 from .config import Policy
 from .ids import new_id
@@ -27,7 +27,7 @@ from .s2.segment import addon_cycles
 from .s3.competitors import compare_offers
 from .texts import render
 
-CREATED_AT_TIME = time(9, 30, tzinfo=timezone.utc)
+CREATED_AT_TIME = time(9, 30, tzinfo=UTC)
 DEPLETION_HIGH_DAYS_BEFORE_RENEWAL = 5  # #17: high if >= 5 days before renewal, else medium
 PRICE_FIT_TOPICS = ("price", "allowance")
 NO_OFFER_TYPES = {RecommendationType.no_action, RecommendationType.keep_plan}

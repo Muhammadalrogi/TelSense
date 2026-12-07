@@ -20,6 +20,11 @@ Configuration comes from env vars or `backend/.env`; copy the backend block of [
 Defaults work locally with no `.env` (SQLite file `telsense.db`, `AS_OF_DATE=2026-12-07`, `LLM_MODE=off`).
 Never commit real secrets.
 
+**Optional hosted model (#29):** set `LLM_MODE=live`, `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY` in
+`backend/.env` (defaults for Groq's free tier are in `.env.example`). It then extracts needs from customer
+comments and rewrites the explanation and the top customer message, for user imports only. Any failure
+falls back to the rules and templates; `GET /api/health` shows `llmMode`.
+
 ## Layout
 
 - `app/main.py`: `create_app()`, CORS, routers under `/api`

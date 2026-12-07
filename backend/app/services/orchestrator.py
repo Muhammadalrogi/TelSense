@@ -15,6 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from telsense_ai.config import Policy
 from telsense_ai.ids import new_id
+from telsense_ai.llm.client import LLMClient, LLMSession, get_client
 from telsense_ai.models import (
     Catalog,
     CompetitorOffer,
@@ -25,6 +26,7 @@ from telsense_ai.models import (
 from telsense_ai.pipeline import run_customer
 from telsense_ai.regions import normalize_region
 
+from ..settings import get_settings
 from ..tables import (
     AlertRow,
     CompetitorOfferRow,
@@ -190,6 +192,25 @@ def _persist(
     db.add_all(alert_row_from_model(a) for a in result.alerts)
 
 
+SEED_CREATED_BY = (
+    "system-seed"  # created_by of the boot/reset seed import (services.seed)
+)
+
+
+def llm_client(policy: Policy) -> LLMClient | None:
+    """Hosted model from settings (#29); None when LLM_MODE=off or not configured."""
+    s = get_settings()
+    return get_client(
+        policy,
+        env={
+            "LLM_MODE": s.llm_mode,
+            "LLM_BASE_URL": s.llm_base_url,
+            "LLM_API_KEY": s.llm_api_key,
+            "LLM_MODEL": s.llm_model,
+        },
+    )
+
+
 def run_import(
     db: Session, parsed: ImportParseResult, import_id: str, as_of: date, policy: Policy
 ) -> ImportStats:
@@ -201,15 +222,37 @@ def run_import(
     job = db.get(ImportJobRow, import_id)
     catalog = _upsert_catalog(db, parsed.catalog)
     db.commit()
+    llm = None
+    if (
+        job is None or job.created_by != SEED_CREATED_BY
+    ):  # never spend the free quota on the seed
+        client = llm_client(policy)
+        if client is not None:
+            llm = LLMSession(
+                client,
+                policy.llm.max_calls_per_import,
+                policy.llm.timeout_s,
+                policy.llm.extract_max_tokens,
+                policy.llm.rewrite_max_tokens,
+            )
+            log.info(
+                "import %s: hosted model %s, up to %s calls",
+                import_id,
+                client.model,
+                llm.remaining,
+            )
 
     for i, bundle in enumerate(parsed.bundles, start=1):
         try:
+            # Pure computation (and any model calls) first, outside the DB transaction, so slow
+            # network calls never hold the database write lock.
+            started = utcnow()
+            result = run_customer(bundle, catalog, policy, as_of, llm=llm)
+            finished = utcnow()
             with db.begin_nested():
                 customer = _upsert_customer(db, bundle, import_id)
                 _expire_open_items(db, bundle.customer_id)
-                started = utcnow()
-                result = run_customer(bundle, catalog, policy, as_of)
-                _persist(db, customer, result, import_id, started, utcnow())
+                _persist(db, customer, result, import_id, started, finished)
             stats.customers_imported += 1
             if result.analysis is not None:
                 stats.customers_analyzed += 1
@@ -229,8 +272,8 @@ def run_import(
         if job is not None:
             job.customers_imported = stats.customers_imported
             job.customers_analyzed = stats.customers_analyzed
-        if i % COMMIT_EVERY == 0:
-            db.commit()  # lets GET /imports/{id} show progress
+        if llm is not None or i % COMMIT_EVERY == 0:
+            db.commit()  # progress for GET /imports/{id}; per customer while a model is in use
 
     db.commit()
     return stats

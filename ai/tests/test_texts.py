@@ -5,15 +5,15 @@ import re
 from datetime import date, timedelta
 from pathlib import Path
 
-import pytest
-
 import profiles
+import pytest
+from test_s3 import PLANS, _analysis, _offer
+
 from telsense_ai.config import load_policy
 from telsense_ai.models import Catalog, RecommendationType, SegmentCode
 from telsense_ai.s2.analyze import analyze
 from telsense_ai.s3.optimize import optimize
 from telsense_ai.texts import TEMPLATES, notification_draft
-from test_s3 import PLANS, _analysis, _offer
 
 AS_OF = date(2026, 12, 7)
 PKG = Path(__file__).parents[1] / "telsense_ai"
@@ -53,7 +53,7 @@ def test_every_render_key_exists():
 
 def test_no_certainty_churn_wording():
     for v in TEMPLATES.values():
-        assert not re.search(r"will (leave|churn)|is leaving", v["en"], re.I)
+        assert not re.search(r"will (leave|churn)|is leaving", v["en"], re.IGNORECASE)
         assert "سيغادر" not in v["ar"] and "سينتقل حتماً" not in v["ar"]
 
 

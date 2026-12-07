@@ -11,6 +11,8 @@ from telsense_ai.models import (
     CustomerAnalysis,
     CustomerBenefit,
     CustomerProfile,
+)
+from telsense_ai.models import (
     RecommendationType as RT,
 )
 from telsense_ai.s3.candidates import Candidate, round_shortfall, shortfall_gb

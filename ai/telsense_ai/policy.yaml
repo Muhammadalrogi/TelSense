@@ -38,3 +38,9 @@ alerts:
   spike_severity_high_pct: 50
 churn:
   high_risk_threshold: 0.6
+llm:                           # optional hosted model (#29); used only for user imports, never the seed
+  max_calls_per_import: 25
+  timeout_s: 8
+  max_retry_after_s: 5
+  extract_max_tokens: 400      # completion budget; reasoning models spend part of it thinking
+  rewrite_max_tokens: 700

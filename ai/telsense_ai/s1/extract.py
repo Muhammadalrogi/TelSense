@@ -50,6 +50,8 @@ _TOPICS: dict[str, list[str]] = {
     "service": ["خدمه العملاء", "الدعم", "تغطيه", "customer service", "support", "coverage"],
 }
 _TOPIC_ORDER = ["allowance", "addons", "price", "roaming", "speed", "service"]
+NEEDS: list[str] = list(_NEEDS)  # public vocabularies (also used by the LLM extractor, #29)
+TOPICS: list[str] = list(_TOPIC_ORDER)
 _POSITIVE = ["ممتاز", "شكرا", "رائع", "great", "excellent", "thanks", "thank you", "happy"]
 _NEGATIVE = ["سيء", "سيئ", "مشكله", "اضطر", "زعلان", "bad", "problem", "annoyed", "terrible", "worst"]
 
