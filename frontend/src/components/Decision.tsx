@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, Ban, CalendarClock, Check, Eye, Send, TriangleAlert } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Ban, CalendarClock, Check, CircleSlash, Eye, Send, TriangleAlert } from 'lucide-react';
 import { useI18n, type StringKey } from '../i18n';
-import { useDemo, type Decision } from '../store/demo';
+import { STRINGS } from '../i18n/strings';
+import { snapshotForUndo, useDemo, type Decision } from '../store/demo';
 import { ANCHOR, customerById, D, H } from '../store/seed';
 import { draftFor } from '../services/engine';
 import type { Lang, NotificationChannel, OfferOption, Recommendation } from '../store/types';
@@ -9,7 +10,7 @@ import { Alert, Button, cx, Field, Modal, Num, Segmented, Select, TextArea, useT
 import { RecIcon, RecTypeChip } from './ui/status';
 import { NotificationPreview } from './Widgets';
 
-export type DecisionMode = 'approve' | 'modify' | 'schedule' | 'reject' | 'preview';
+export type DecisionMode = 'approve' | 'modify' | 'schedule' | 'reject' | 'preview' | 'no_action';
 
 const toLocal = (t: number) => { const d = new Date(t); const p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
 
@@ -47,6 +48,7 @@ export function DecisionDialog({ rec, mode, onClose }: { rec: Recommendation | n
   const [text, setText] = useState('');
   const [reason, setReason] = useState('not_relevant');
   const [note, setNote] = useState('');
+  const [naReason, setNaReason] = useState('plan_fits');
   useEffect(() => {
     if (!rec || !c) return;
     setOptIdx(0);
@@ -55,7 +57,7 @@ export function DecisionDialog({ rec, mode, onClose }: { rec: Recommendation | n
     setWhen(mode === 'schedule' ? 'custom' : rec.recommendedTiming.sendAt ? 'recommended' : 'now');
     setCustom(toLocal(rec.recommendedTiming.sendAt ?? ANCHOR + D + 10 * H));
     setText(rec.notificationDraft[c.preferredLanguage]);
-    setReason('not_relevant'); setNote('');
+    setReason('not_relevant'); setNote(''); setNaReason('plan_fits');
   }, [rec?.id, mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!rec || !c) return null;
@@ -72,12 +74,26 @@ export function DecisionDialog({ rec, mode, onClose }: { rec: Recommendation | n
   const pickOption = (i: number) => { setOptIdx(i); const d = i === 0 ? rec.notificationDraft : draftFor(options[i], a.forecast.depletionDate); setText(d[msgLang]); };
   const pickLang = (l: Lang) => { setMsgLang(l); setText(draft[l]); };
 
+  // every decision can be undone from its confirmation toast (Nielsen #3 — user control and freedom)
+  const undoable = (title: string, tone: 'success' | 'info') => {
+    const prev = snapshotForUndo(state);
+    toast({ tone, title, body: `${L(c.name)} · ${rec.id}`, action: { label: t('dec.undo'), onClick: () => { dispatch({ type: 'UNDO_DECISION', recId: rec.id, customerId: c.id, prev, now: Date.now() }); toast({ tone: 'info', title: t('dec.toast.undone'), body: `${L(c.name)} · ${rec.id}` }); } } });
+  };
+
   const submit = (decision: Decision) => {
     const final: Decision = decision === 'approved' && (changedOption || changedText) ? 'modified' : decision;
     const d = { ...draft, [msgLang]: text };
-    dispatch({ type: 'DECIDE', now: Date.now(), input: { recId: rec.id, decision: final, by: me.id, option: opt, draft: d, channel, sendAt, language: msgLang, note: decision === 'rejected' ? `${reason}${note ? `: ${note}` : ''}` : note || undefined } });
     const title = final === 'rejected' ? t('dec.toast.rejected') : final === 'escalated' ? t('dec.toast.escalated') : sendAt === null ? t('dec.toast.sent') : t('dec.toast.scheduled', { when: fmt.dateTime(sendAt) });
-    toast({ tone: final === 'rejected' ? 'info' : 'success', title, body: `${L(c.name)} · ${rec.id}` });
+    undoable(title, final === 'rejected' ? 'info' : 'success');
+    dispatch({ type: 'DECIDE', now: Date.now(), input: { recId: rec.id, decision: final, by: me.id, option: opt, draft: d, channel, sendAt, language: msgLang, note: decision === 'rejected' ? `${reason}${note ? `: ${note}` : ''}` : note || undefined } });
+    onClose();
+  };
+
+  /** "No action" is a valid outcome (Master Context §6): recorded as a modification to the no_action type, so no notification is created. */
+  const submitNoAction = () => {
+    undoable(t('dec.toast.noAction'), 'info');
+    const option: OfferOption = { type: 'no_action', summary: { ar: STRINGS['dec.noActionSummary'][0], en: STRINGS['dec.noActionSummary'][1] } };
+    dispatch({ type: 'DECIDE', now: Date.now(), input: { recId: rec.id, decision: 'modified', by: me.id, option, note: `no_action:${naReason}${note ? `: ${note}` : ''}` } });
     onClose();
   };
 
@@ -92,6 +108,24 @@ export function DecisionDialog({ rec, mode, onClose }: { rec: Recommendation | n
             <Alert tone="neutral">{t('dec.simNote')}</Alert>
           </div>
           <NotificationPreview channel={channel} message={draft[msgLang]} lang={msgLang} />
+        </div>
+      </Modal>
+    );
+  }
+
+  if (mode === 'no_action') {
+    return (
+      <Modal open onClose={onClose} title={t('dec.noActionTitle')} size="sm"
+        footer={<><Button onClick={onClose}>{t('common.cancel')}</Button><Button variant="primary" iconStart={<CircleSlash size={16} />} onClick={submitNoAction}>{t('dec.noActionConfirm')}</Button></>}>
+        <div className="stack">
+          <p className="small">{t('dec.noActionBody')}</p>
+          <p className="small muted">{L(rec.option.summary)}</p>
+          <Field label={t('dec.noActionReason')} htmlFor="na-r">
+            <Select id="na-r" value={naReason} onChange={(e) => setNaReason(e.target.value)}>
+              {['plan_fits', 'wait_cycle', 'contacted', 'other'].map((r) => <option key={r} value={r}>{t(`dec.na.${r}` as StringKey)}</option>)}
+            </Select>
+          </Field>
+          <Field label={t('dec.note')} htmlFor="na-n"><TextArea id="na-n" rows={2} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
         </div>
       </Modal>
     );
@@ -118,7 +152,10 @@ export function DecisionDialog({ rec, mode, onClose }: { rec: Recommendation | n
   return (
     <Modal open onClose={onClose} title={mode === 'modify' ? t('dec.modifyTitle') : mode === 'schedule' ? t('dec.scheduleTitle') : t('dec.approveTitle')} size="lg" tour="decision-dialog"
       footer={<>
-        <span className="small muted grow">{changedOption || changedText ? t('dec.willModify') : ''}</span>
+        <span className="small muted grow dec-summary" aria-live="polite">
+          {mustEscalate ? t('dec.sum.escalate') : sendAt === null ? t('dec.sum.now', { ch: t(`ch.${channel}` as StringKey) }) : t('dec.sum.at', { ch: t(`ch.${channel}` as StringKey), when: fmt.dateTime(sendAt) })}
+          {changedOption || changedText ? <> · {t('dec.willModify')}</> : null}
+        </span>
         <Button onClick={onClose}>{t('common.cancel')}</Button>
         {mustEscalate
           ? <Button variant="primary" iconStart={<ArrowUpRight size={16} />} onClick={() => submit('escalated')}>{primaryLabel}</Button>
@@ -127,12 +164,13 @@ export function DecisionDialog({ rec, mode, onClose }: { rec: Recommendation | n
       <div className="dec-grid">
         <div className="stack">
           <div>
-            <div className="field-label">{t('dec.option')}</div>
+            <div className="field-label dec-step">{t('dec.step.offer')}</div>
             <div className="col gap-2" role="radiogroup" aria-label={t('dec.option')}>
               {options.map((o, i) => <OptionCard key={i} o={o} on={i === optIdx} primary={i === 0} onClick={() => pickOption(i)} />)}
             </div>
           </div>
           {mustEscalate && <Alert tone="warning" title={t('dec.limitTitle')}>{t('dec.limitBody', { limit: fmt.sar(40), cost: fmt.sar(rec.estimatedBusinessImpact.offerCostSar) })}</Alert>}
+          <div className="field-label dec-step">{t('dec.step.delivery')}</div>
           <div className="grid g-2">
             <Field label={t('dec.channel')} htmlFor="d-ch">
               <Select id="d-ch" value={channel} onChange={(e) => setChannel(e.target.value as NotificationChannel)}>
@@ -155,6 +193,7 @@ export function DecisionDialog({ rec, mode, onClose }: { rec: Recommendation | n
               {when === 'custom' && <input type="datetime-local" className="input" value={custom} min={toLocal(Date.now())} onChange={(e) => setCustom(e.target.value)} aria-label={t('dec.custom')} />}
             </div>
           </Field>
+          <div className="field-label dec-step">{t('dec.step.message')}</div>
           <Field label={t('dec.message')} htmlFor="d-msg" counter={`${text.length}/320`} helper={t('dec.messageHelp')}>
             <TextArea id="d-msg" rows={4} maxLength={320} value={text} onChange={(e) => setText(e.target.value)} dir={msgLang === 'ar' ? 'rtl' : 'ltr'} lang={msgLang} />
           </Field>
@@ -185,18 +224,34 @@ export function useDecision() {
   return { open, dialog };
 }
 
-export function DecisionButtons({ rec, open, compact }: { rec: Recommendation; open: (r: Recommendation, m: DecisionMode) => void; compact?: boolean }) {
+export function DecisionButtons({ rec, open, compact, onDetails }: { rec: Recommendation; open: (r: Recommendation, m: DecisionMode) => void; compact?: boolean; onDetails?: () => void }) {
   const { t } = useI18n();
   const { state } = useDemo();
   const decided = rec.status !== 'pending' && !(rec.status === 'escalated' && state.route.role === 'admin');
   if (decided) return null;
+  const size = compact ? 'sm' : 'md';
+  // queue rows: progressive disclosure — the two most common decisions inline, everything else in the details drawer
+  if (onDetails) {
+    return (
+      <div className={cx('row gap-2 wrap dec-btns', compact && 'dec-btns-compact')} data-tour="rec-actions">
+        <Button variant="primary" size={size} iconStart={<Check size={16} />} onClick={() => open(rec, 'approve')} data-tour="approve-btn">{t('dec.approve')}</Button>
+        <Button size={size} onClick={() => open(rec, 'modify')}>{t('dec.modify')}</Button>
+        <Button size={size} variant="ghost" iconEnd={<ArrowRight size={16} className="flip-rtl" />} onClick={onDetails}>{t('dec.review')}</Button>
+      </div>
+    );
+  }
   return (
-    <div className={cx('row gap-2 wrap', compact && 'dec-btns-compact')} data-tour="rec-actions">
-      <Button variant="primary" size={compact ? 'sm' : 'md'} iconStart={<Check size={16} />} onClick={() => open(rec, 'approve')} data-tour="approve-btn">{t('dec.approve')}</Button>
-      <Button size={compact ? 'sm' : 'md'} onClick={() => open(rec, 'modify')}>{t('dec.modify')}</Button>
-      <Button size={compact ? 'sm' : 'md'} iconStart={<CalendarClock size={16} />} onClick={() => open(rec, 'schedule')}>{t('dec.schedule')}</Button>
-      <Button size={compact ? 'sm' : 'md'} variant="ghost" iconStart={<Eye size={16} />} onClick={() => open(rec, 'preview')} data-tour="preview-btn">{t('dec.preview')}</Button>
-      <Button size={compact ? 'sm' : 'md'} variant="danger-outline" iconStart={<Ban size={16} />} onClick={() => open(rec, 'reject')}>{t('dec.reject')}</Button>
+    <div className={cx('col gap-2 dec-btns', compact && 'dec-btns-compact')} data-tour="rec-actions">
+      <div className="row gap-2 wrap">
+        <Button variant="primary" size={size} iconStart={<Check size={16} />} onClick={() => open(rec, 'approve')} data-tour="approve-btn">{t('dec.approve')}</Button>
+        <Button size={size} onClick={() => open(rec, 'modify')}>{t('dec.modify')}</Button>
+        <Button size={size} iconStart={<CalendarClock size={16} />} onClick={() => open(rec, 'schedule')}>{t('dec.schedule')}</Button>
+      </div>
+      <div className="row gap-2 wrap dec-btns-secondary" role="group" aria-label={t('dec.moreActions')}>
+        <Button size={size} variant="ghost" iconStart={<Eye size={16} />} onClick={() => open(rec, 'preview')} data-tour="preview-btn">{t('dec.preview')}</Button>
+        <Button size={size} variant="ghost" iconStart={<CircleSlash size={16} />} onClick={() => open(rec, 'no_action')}>{t('dec.noAction')}</Button>
+        <Button size={size} variant="danger-outline" iconStart={<Ban size={16} />} onClick={() => open(rec, 'reject')}>{t('dec.reject')}</Button>
+      </div>
     </div>
   );
 }

@@ -90,7 +90,7 @@ export function Recommendations({ id }: { id?: string }) {
                       {r.requiresEscalation && !isAdmin && <span className="tone-warning">{t('rec.needsEscalation')}</span>}
                     </span>
                   </div>
-                  <DecisionButtons rec={r} open={dec.open} compact />
+                  <DecisionButtons rec={r} open={dec.open} compact onDetails={() => setOpen(r.id)} />
                 </div>
               ))}
             </div>

@@ -9,7 +9,8 @@ import { Button, IconButton, Num, cx } from '../components/ui';
 const KEY = 'telsense.v2.tour';
 
 interface Ctx2 { state: DemoState; view: View }
-interface Step { id: string; route: (c: Ctx2) => Route; target?: string; task?: boolean; done?: (c: Ctx2) => boolean }
+interface Step { id: string; route: (c: Ctx2) => Route; target?: string; task?: boolean; done?: (c: Ctx2) => boolean; quickOnly?: boolean }
+export type TourMode = 'full' | 'quick';
 
 const heroRec = (c: Ctx2) => c.view.recByCustomer[HERO_ID];
 const heroNotif = (c: Ctx2) => c.state.notifications.find((n) => n.recommendationId === heroRec(c).id && n.id.startsWith('NTF-S'));
@@ -19,6 +20,7 @@ export const STEPS: Step[] = [
   { id: 'dashboard', route: () => ({ role: 'admin', page: 'overview' }), target: '[data-tour="kpis"]' },
   { id: 'segments', route: () => ({ role: 'admin', page: 'segments' }), target: '[data-tour="seg-cards"]' },
   { id: 'select', route: () => ({ role: 'admin', page: 'customers' }), target: '[data-tour="hero-row"]', task: true, done: (c) => c.state.route.id === HERO_ID },
+  { id: 'glance', quickOnly: true, route: () => ({ role: 'admin', page: 'customers', id: HERO_ID }), target: '[data-tour="c360-summary"]' },
   { id: 'c360', route: () => ({ role: 'admin', page: 'customers', id: HERO_ID }), target: '[data-tour="c360-header"]' },
   { id: 'apps', route: () => ({ role: 'admin', page: 'customers', id: HERO_ID, tab: 'apps' }), target: '[data-tour="app-usage"]' },
   { id: 'forecast', route: () => ({ role: 'admin', page: 'customers', id: HERO_ID, tab: 'usage' }), target: '[data-tour="forecast-chart"]' },
@@ -31,34 +33,50 @@ export const STEPS: Step[] = [
   { id: 'reports', route: () => ({ role: 'admin', page: 'reports' }), target: '[data-tour="report-kpis"]' },
 ];
 
-interface TourCtx { active: boolean; step: number; start: () => void; stop: () => void }
-const Ctx = createContext<TourCtx>({ active: false, step: 0, start: () => {}, stop: () => {} });
+/** Judge demo mode: the shortest path from insight to approved notification (optional, chosen on the welcome step). */
+const QUICK = ['welcome', 'glance', 'forecast', 'rec', 'approve', 'notify', 'reports'];
+export const stepsFor = (mode: TourMode) => (mode === 'quick' ? STEPS.filter((x) => QUICK.includes(x.id)) : STEPS.filter((x) => !x.quickOnly));
+const APPROVE_AT = STEPS.findIndex((x) => x.id === 'approve');
+const STEPS_ALL_INDEX: Record<string, number> = Object.fromEntries(STEPS.map((x, i) => [x.id, i]));
+
+interface TourState { active: boolean; step: number; mode: TourMode }
+interface TourCtx { active: boolean; step: number; mode: TourMode; start: (mode?: TourMode) => void; stop: () => void }
+const Ctx = createContext<TourCtx>({ active: false, step: 0, mode: 'full', start: () => {}, stop: () => {} });
 export const useTour = () => useContext(Ctx);
 
+/** Keys typed into a field must never drive the tour. */
+const isTyping = (e: KeyboardEvent) => {
+  const el = e.target as HTMLElement | null;
+  return !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+};
+
 export function TourProvider({ children }: { children: ReactNode }) {
-  const [st, setSt] = useState<{ active: boolean; step: number }>(() => {
-    try { return JSON.parse(localStorage.getItem(KEY) || '') || { active: false, step: 0 }; } catch { return { active: false, step: 0 }; }
+  const [st, setSt] = useState<TourState>(() => {
+    try { const v = JSON.parse(localStorage.getItem(KEY) || ''); return { active: !!v.active, step: Number(v.step) || 0, mode: v.mode === 'quick' ? 'quick' : 'full' }; } catch { return { active: false, step: 0, mode: 'full' }; }
   });
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(st)); }, [st]);
-  const start = useCallback(() => setSt({ active: true, step: 0 }), []);
+  const start = useCallback((mode: TourMode = 'full') => setSt({ active: true, step: 0, mode }), []);
   const stop = useCallback(() => setSt((s) => ({ ...s, active: false })), []);
   const value = useMemo(() => ({ ...st, start, stop }), [st, start, stop]);
+  const steps = stepsFor(st.mode);
   return (
     <Ctx.Provider value={value}>
       {children}
-      {st.active && <TourOverlay step={Math.min(st.step, STEPS.length - 1)} setStep={(n) => setSt({ active: true, step: n })} onClose={stop} />}
+      {st.active && <TourOverlay steps={steps} mode={st.mode} step={Math.min(st.step, steps.length - 1)} setStep={(n, mode) => setSt((o) => ({ active: true, step: n, mode: mode ?? o.mode }))} onClose={stop} />}
     </Ctx.Provider>
   );
 }
 
-function TourOverlay({ step, setStep, onClose }: { step: number; setStep: (n: number) => void; onClose: () => void }) {
+function TourOverlay({ steps, mode, step, setStep, onClose }: { steps: Step[]; mode: TourMode; step: number; setStep: (n: number, mode?: TourMode) => void; onClose: () => void }) {
   const { state, view, nav, dispatch, reset } = useDemo();
   const { t, lang } = useI18n();
+  const STEPS = steps;
   const s = STEPS[step];
   const c: Ctx2 = { state, view };
   const [rect, setRect] = useState<DOMRect | null>(null);
   const popRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  const [modal, setModal] = useState(false); // a dialog is open: shrink the popover so it never covers the form
   const done = s.done?.(c) ?? false;
   const route = s.route(c);
   const routeKey = JSON.stringify(route);
@@ -77,6 +95,7 @@ function TourOverlay({ step, setStep, onClose }: { step: number; setStep: (n: nu
     if (!s.target) return;
     let scrolled = '';
     const tick = () => {
+      setModal(!!document.querySelector('.modal'));
       const el = s.target!.split(',').map((q) => document.querySelector<HTMLElement>(q.trim())).find(Boolean) ?? null;
       if (!el) { setRect(null); return; }
       const key = el.dataset.tour ?? '';
@@ -95,7 +114,19 @@ function TourOverlay({ step, setStep, onClose }: { step: number; setStep: (n: nu
     if (!pop) return;
     const pw = pop.offsetWidth; const ph = pop.offsetHeight;
     const vw = window.innerWidth; const vh = window.innerHeight; const m = 12;
-    if (vw < 640) { setPos({ top: vh - ph - 8, left: 8 }); return; }
+    const dlg = modal ? document.querySelector('.modal')?.getBoundingClientRect() : null;
+    if (dlg) {
+      const rtlD = document.documentElement.dir === 'rtl';
+      const free = rtlD ? vw - dlg.right : dlg.left; // the side where the reading starts
+      if (free >= pw + 2 * m) { setPos({ top: Math.max(m, Math.min(vh - ph - m, dlg.top)), left: rtlD ? vw - pw - m : m }); return; }
+      // no side room: phones dock it above the dialog footer's actions (top), larger screens at the bottom corner
+      setPos({ top: vw < 640 ? 8 : vh - ph - m, left: vw < 640 ? 8 : rtlD ? vw - pw - m : m }); return;
+    }
+    if (vw < 640) {
+      // phones: bottom sheet, unless the highlighted element sits in the lower half — then dock to the top so it stays visible
+      const low = rect && rect.top + rect.height / 2 > vh / 2;
+      setPos({ top: low ? 8 : vh - ph - 8, left: 8 }); return;
+    }
     if (!rect) { setPos({ top: Math.max(m, (vh - ph) / 2), left: (vw - pw) / 2 }); return; }
     const rtl = document.documentElement.dir === 'rtl';
     let top: number;
@@ -112,11 +143,12 @@ function TourOverlay({ step, setStep, onClose }: { step: number; setStep: (n: nu
     }
     const left = rtl ? rect.right - pw : rect.left;
     setPos({ top: Math.min(vh - ph - m, Math.max(m, top)), left: Math.min(vw - pw - m, Math.max(m, left)) });
-  }, [rect, step, done, lang]);
+  }, [rect, step, done, lang, modal]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (document.querySelector('.modal')) return; // let dialogs handle their own keys
+      if (isTyping(e) || e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         const fwd = (e.key === 'ArrowRight') !== (document.documentElement.dir === 'rtl');
@@ -133,11 +165,14 @@ function TourOverlay({ step, setStep, onClose }: { step: number; setStep: (n: nu
     if (s.id === 'approve') dispatch({ type: 'DECIDE', now, input: { recId: heroRec(c).id, decision: 'approved', by: 'u-faisal' } });
     if (s.id === 'notify') { const n = heroNotif(c); if (n) dispatch({ type: 'SEND_NOW', notifId: n.id, now }); else dispatch({ type: 'DECIDE', now, input: { recId: heroRec(c).id, decision: 'approved', by: 'u-faisal', sendAt: null } }); }
   };
-  const go = (n: number) => {
+  const go = (n: number, m?: TourMode) => {
     // jumping past the approval step prepares the state it needs, so no screen is ever empty
-    if (n > 10 && heroRec(c).status === 'pending') dispatch({ type: 'DECIDE', now: Date.now(), input: { recId: heroRec(c).id, decision: 'approved', by: 'u-faisal' } });
-    setStep(n);
+    const target = stepsFor(m ?? mode)[n];
+    if (target && STEPS_ALL_INDEX[target.id] > APPROVE_AT && heroRec(c).status === 'pending') dispatch({ type: 'DECIDE', now: Date.now(), input: { recId: heroRec(c).id, decision: 'approved', by: 'u-faisal' } });
+    setStep(n, m);
   };
+  // move focus to the popover on every step so keyboard and screen-reader users start from the explanation
+  useEffect(() => { popRef.current?.focus({ preventScroll: true }); }, [step]);
   const last = step === STEPS.length - 1;
   const k = (suffix: string) => `tour.${s.id}.${suffix}` as StringKey;
   const pad = 6;
@@ -146,11 +181,12 @@ function TourOverlay({ step, setStep, onClose }: { step: number; setStep: (n: nu
     <>
       {rect ? <div className="tour-spot" style={{ top: rect.top - pad, left: rect.left - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }} aria-hidden />
         : <div className="tour-spot" style={{ top: '50%', left: '50%', width: 0, height: 0 }} aria-hidden />}
-      <div ref={popRef} className={cx('tour-pop', !s.target && 'centered')} role="dialog" aria-modal="false" aria-labelledby="tour-title" aria-describedby="tour-body"
+      <div className="sr-only" aria-live="polite">{`${t('tour.progress', { n: step + 1, total: STEPS.length })}: ${t(k('title'))}`}</div>
+      <div ref={popRef} tabIndex={-1} className={cx('tour-pop', !s.target && 'centered', modal && 'mini')} role="dialog" aria-modal="false" aria-labelledby="tour-title" aria-describedby="tour-body"
         style={pos ? { top: pos.top, left: pos.left } : { visibility: 'hidden', top: 0, left: 0 }}>
         <div className="tour-head">
           <span className="insight-ic" aria-hidden>{step === 0 ? <Compass size={16} /> : <Sparkles size={16} />}</span>
-          <span className="tour-step">{t('tour.progress', { n: step + 1, total: STEPS.length })}</span>
+          <span className="tour-step">{t('tour.progress', { n: step + 1, total: STEPS.length })}{mode === 'quick' && <> · {t('tour.modeQuick')}</>}</span>
           <span className="end" />
           <IconButton size="sm" label={t('tour.restart')} onClick={() => setStep(0)}><RotateCcw size={15} /></IconButton>
           <IconButton size="sm" label={t('tour.exit')} onClick={onClose}><X size={16} /></IconButton>
@@ -172,7 +208,20 @@ function TourOverlay({ step, setStep, onClose }: { step: number; setStep: (n: nu
               <span>{done ? t('tour.taskDone') : t(k('task'))}</span>
             </div>
           )}
+          {step === 0 && (
+            <div className="tour-modes" role="group" aria-label={t('tour.start')}>
+              <button type="button" className="tour-mode" onClick={() => go(1, 'full')}><strong>{t('tour.full')}</strong><span>{t('tour.fullSub', { n: stepsFor('full').length })}</span></button>
+              <button type="button" className="tour-mode" onClick={() => go(1, 'quick')}><strong>{t('tour.quick')}</strong><span>{t('tour.quickSub', { n: stepsFor('quick').length })}</span></button>
+            </div>
+          )}
+          {step === 0 && heroRec(c).status !== 'pending' && (
+            <div className="tour-task">
+              <RotateCcw size={16} aria-hidden /><span className="grow">{t('tour.dirty')}</span>
+              <Button size="sm" onClick={() => reset()}>{t('tour.resetDemo')}</Button>
+            </div>
+          )}
           {step === 0 && <div className="row gap-2 small"><FlaskConical size={14} aria-hidden />{t('tour.simNote')}</div>}
+          <div className="tour-keys" aria-hidden>{t('tour.keys')}</div>
         </div>
         <div className="tour-prog" role="progressbar" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={STEPS.length}><i style={{ inlineSize: `${((step + 1) / STEPS.length) * 100}%` }} /></div>
         <div className="tour-foot">

@@ -91,7 +91,7 @@ export function Inbox() {
   };
   return (
     <Dropdown open={open} setOpen={setOpen} width={340}
-      trigger={<IconButton label={t('header.notifications')} onClick={() => setOpen(!open)} aria-expanded={open}><Bell size={18} /><CountBadge n={unread} tone="danger" /></IconButton>}>
+      trigger={<IconButton label={unread ? `${t('header.notifications')} (${unread})` : t('header.notifications')} onClick={() => setOpen(!open)} aria-expanded={open}><Bell size={18} /><CountBadge n={unread} tone="danger" /></IconButton>}>
       <div className="row between dd-head">
         <strong className="small strong">{t('header.notifications')}</strong>
         {unread > 0 && <button className="link small" onClick={() => dispatch({ type: 'READ_INBOX', role })}>{t('header.markAllRead')}</button>}
@@ -136,8 +136,8 @@ export function HeaderControls() {
         <IconButton label={t('demo.reset')} onClick={resetDlg.open}><RotateCcw size={18} /></IconButton>
         <span className="hdr-sep" />
       </span>
-      <button className="btn btn-ghost btn-sm hdr-lang" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} aria-label={t('header.language')} data-tour="lang">
-        <Languages size={16} aria-hidden /><span lang={lang === 'ar' ? 'en' : 'ar'}>{lang === 'ar' ? 'EN' : 'عربي'}</span>
+      <button className="btn btn-ghost btn-sm hdr-lang" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} data-tour="lang">
+        <Languages size={16} aria-hidden /><span className="sr-only">{t('header.language')}: </span><span lang={lang === 'ar' ? 'en' : 'ar'}>{lang === 'ar' ? 'EN' : 'عربي'}</span>
       </button>
       <IconButton label={theme === 'light' ? t('header.dark') : t('header.light')} onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
         {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}

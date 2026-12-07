@@ -1,4 +1,18 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+
+/** Measures the chart container so the SVG viewBox matches real pixels: axis labels stay readable (≥11px) on phones. */
+function useChartWidth(ref: RefObject<HTMLElement>, fallback = 720) {
+  const [w, setW] = useState(fallback);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => { const cw = Math.round(el.clientWidth); if (cw > 0) setW((o) => (Math.abs(o - cw) > 2 ? cw : o)); };
+    measure();
+    const ro = new ResizeObserver(measure); ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return Math.max(280, w);
+}
 import { useI18n } from '../../i18n';
 import { cx, Num } from '../ui';
 
@@ -14,7 +28,7 @@ export function LineChart({ series, labels, height = 220, format = (n: number) =
   const [hidden, setHidden] = useState<Record<string, boolean>>({});
   const [hover, setHover] = useState<number | null>(null);
   const ref = useRef<HTMLDivElement>(null);
-  const W = 720; const H = height;
+  const W = useChartWidth(ref); const H = height;
   const rtl = dir === 'rtl';
   const P = { t: 12, b: 26, l: rtl ? 12 : 38, r: rtl ? 38 : 12 };
   const vis = series.filter((s) => !hidden[s.key]);
@@ -50,7 +64,7 @@ export function LineChart({ series, labels, height = 220, format = (n: number) =
             <text x={axisX} y={y(t) + 4} textAnchor={rtl ? 'start' : 'end'}>{format(t)}</text>
           </g>
         ))}
-        {labels.map((l, i) => (i % Math.ceil(n / 6) === 0 || i === n - 1) && (
+        {labels.map((l, i) => (i % Math.ceil(n / (W < 480 ? 3 : 6)) === 0 || i === n - 1) && (
           <text key={i} x={x(i)} y={H - 6} textAnchor="middle">{l}</text>
         ))}
         {vis.map((s) => (
@@ -102,7 +116,7 @@ export function StackedColumns({ data, keys, height = 140, format, labels }: { d
     <div className="chart">
       <div className="cols" style={{ blockSize: height }} onMouseLeave={() => setHover(null)}>
         {data.map((d, i) => (
-          <div key={i} className="c" style={{ blockSize: `${(keys.reduce((s, k) => s + (d[k.key] ?? 0), 0) / max) * 100}%` }} onMouseEnter={() => setHover(i)}
+          <div key={i} className="c" style={{ blockSize: `${(keys.reduce((s, k) => s + (d[k.key] ?? 0), 0) / max) * 100}%` }} onMouseEnter={() => setHover(i)} role="img"
             aria-label={`${labels[i]}: ${keys.map((k) => `${k.label} ${format(d[k.key] ?? 0)}`).join(', ')}`}>
             {keys.map((k) => <i key={k.key} style={{ flex: d[k.key] ?? 0, background: k.color }} />)}
           </div>
@@ -133,7 +147,8 @@ export function ForecastChart({ actual, projection, allowance, start, end, deple
   const { dir } = useI18n();
   const rtl = dir === 'rtl';
   const [hover, setHover] = useState<number | null>(null);
-  const W = 720; const H = height;
+  const ref = useRef<HTMLDivElement>(null);
+  const W = useChartWidth(ref); const H = height;
   const P = { t: 26, b: 28, l: rtl ? 16 : 46, r: rtl ? 46 : 16 };
   const maxV = Math.max(allowance ?? 0, ...projection.map((p) => p.high), ...actual.map((a) => a.value), 1) * 1.08;
   const step = maxV > 400 ? 100 : maxV > 160 ? 50 : maxV > 60 ? 20 : maxV > 24 ? 10 : 5;
@@ -147,10 +162,10 @@ export function ForecastChart({ actual, projection, allowance, start, end, deple
   const band = projection.length > 1 ? `${projection.map((p, i) => `${i ? 'L' : 'M'}${x(p.date).toFixed(1)},${y(p.high).toFixed(1)}`).join('')}${[...projection].reverse().map((p) => `L${x(p.date).toFixed(1)},${y(p.low).toFixed(1)}`).join('')}Z` : '';
   const today = projection[0]?.date ?? actual[actual.length - 1]?.date ?? start;
   const all = [...actual.map((a) => ({ ...a, kind: 'a' as const })), ...projection.slice(1).map((p) => ({ ...p, kind: 'f' as const }))];
-  const tickDates = [start, start + span / 3, start + (2 * span) / 3, end];
+  const tickDates = W < 480 ? [start, start + span / 2, end] : [start, start + span / 3, start + (2 * span) / 3, end];
   const lastF = projection[projection.length - 1];
   return (
-    <div className="chart">
+    <div className="chart" ref={ref}>
       <div className="legend" style={{ marginBlockEnd: 8 }}>
         <span className="legend-i"><i style={{ background: 'var(--ts-chart-series-1)' }} />{labels.actual}</span>
         <span className="legend-i"><i className="lg-dash" />{labels.forecast}</span>
@@ -164,7 +179,7 @@ export function ForecastChart({ actual, projection, allowance, start, end, deple
           let best = 0; let bd = Infinity; all.forEach((p, i) => { const d = Math.abs(x(p.date) - px); if (d < bd) { bd = d; best = i; } }); setHover(best);
         }}>
         {ticks.map((t) => (<g key={t}><line className="grid-l" x1={P.l} x2={W - P.r} y1={y(t)} y2={y(t)} /><text x={axisX} y={y(t) + 4} textAnchor={rtl ? 'start' : 'end'}>{t}</text></g>))}
-        {tickDates.map((t, i) => <text key={i} x={x(t)} y={H - 8} textAnchor={i === 0 ? (rtl ? 'end' : 'start') : i === 3 ? (rtl ? 'start' : 'end') : 'middle'}>{labels.date(t)}</text>)}
+        {tickDates.map((t, i) => <text key={i} x={x(t)} y={H - 8} textAnchor={i === 0 ? (rtl ? 'end' : 'start') : i === tickDates.length - 1 ? (rtl ? 'start' : 'end') : 'middle'}>{labels.date(t)}</text>)}
         {band && <path d={band} fill="var(--ts-chart-series-1)" fillOpacity={0.14} stroke="none" />}
         {allowance !== null && (
           <g>
