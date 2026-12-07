@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import {
-  ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, CircleDot, Clock, Globe2, Languages, MapPin, MessageSquare, Minus, Play, ShieldCheck, Smartphone, Sparkles, TriangleAlert, Workflow,
+  ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, CircleDot, Clock, FlaskConical, Globe2, Languages, MapPin, MessageSquare, Minus, Play, ShieldCheck, Smartphone, Sparkles, TriangleAlert, Workflow,
 } from 'lucide-react';
 import { useI18n, type StringKey } from '../i18n';
 import { useDemo } from '../store/demo';
@@ -14,7 +14,7 @@ import {
 import { Donut, ForecastChart, StackedColumns, UsageRing } from '../components/charts';
 import { DecisionButtons, useDecision } from '../components/Decision';
 import { InfoNote } from '../components/Widgets';
-import { Prov } from './common';
+import { IllustrativePrices, Prov } from './common';
 
 type Tab = 'overview' | 'usage' | 'apps' | 'feedback' | 'analysis' | 'offers' | 'timeline';
 const TABS: Tab[] = ['overview', 'usage', 'apps', 'feedback', 'analysis', 'offers', 'timeline'];
@@ -273,12 +273,11 @@ function AppsTab({ id }: { id: string }) {
   const top = apps[0];
   return (
     <div className="grid g-12" data-tour="app-usage">
-      <div className="span-12"><Alert tone="warning" title={t('apps.simTitle')}>{t('apps.simBody')}</Alert></div>
-      <Card className="span-7" title={t('apps.title')} subtitle={t('apps.period', { from: fmt.date(fc.cycleStart), to: fmt.date(ANCHOR - D) })} actions={<SimTag />}>
+      <Card className="span-7" title={t('apps.title')} subtitle={t('apps.period', { from: fmt.date(fc.cycleStart), to: fmt.date(ANCHOR - D) })} actions={<Tag tone="sim" icon={<FlaskConical size={12} aria-hidden />} title={t('apps.simBody')}>{t('apps.needsApproval')}</Tag>}>
         <ul className="applist">{apps.map((x) => <AppRow key={x.appKey} x={x} total={total} />)}</ul>
       </Card>
       <div className="span-5 stack">
-        <Card title={t('apps.byCategory')} actions={<SimTag short />}>
+        <Card title={t('apps.byCategory')}>
           <Donut size={150} data={cats.map(([k, v], i) => ({ key: k, label: t(`appcat.${k}` as StringKey), value: Math.round(v), color: `var(--ts-chart-series-${(i % 6) + 1})` }))} center={fmt.gb(Math.round(total))} sub={t('apps.thisCycle')} />
         </Card>
         <Card title={t('apps.insight')}>
@@ -375,8 +374,7 @@ function OffersTab({ id }: { id: string }) {
   ];
   return (
     <div className="stack">
-      <Alert tone="warning" title={t('mkt.unverifiedTitle')}>{t('mkt.unverifiedBody')}</Alert>
-      <Card title={t('off.compare')} subtitle={t('off.need', { gb: fmt.gb(Math.round(need)) })} pad={false}>
+      <Card title={t('off.compare')} subtitle={t('off.need', { gb: fmt.gb(Math.round(need)) })} actions={<IllustrativePrices />} pad={false}>
         <div className="cmp-scroll">
           <div className="cmp-grid" style={{ gridTemplateColumns: `140px repeat(${cols.length}, minmax(150px, 1fr))` }}>
             <div className="cmp-h" />

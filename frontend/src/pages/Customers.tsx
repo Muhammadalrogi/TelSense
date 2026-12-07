@@ -5,7 +5,7 @@ import { useDemo } from '../store/demo';
 import { customerById, DATA, HERO_ID } from '../store/seed';
 import { planById, PLANS, REGIONS, regionById } from '../store/reference';
 import type { RegionId, SegmentCode } from '../store/types';
-import { Button, Card, cx, EmptyState, Num, PageHeader, SearchField, Select, Tag } from '../components/ui';
+import { Button, Card, cx, EmptyState, Num, PageHeader, SearchField, Select } from '../components/ui';
 import { RecStatus, RecTypeChip, RiskTag, SegmentBadge } from '../components/ui/status';
 import { SEGMENTS } from '../services/analytics';
 import { CustomerCell, Pager, PlanCell, UsageBar, useScope } from './common';
@@ -123,7 +123,7 @@ export function Customers() {
         )}
         <Pager page={page} pages={pages} onPage={setPage} total={rows.length} />
       </Card>
-      <p className="small muted"><Tag tone="sim">{t('sim.synthetic')}</Tag> {t('cust.note')}</p>
+      <p className="small muted">{t('cust.note')}</p>
     </div>
   );
 }

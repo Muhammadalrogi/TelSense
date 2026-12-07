@@ -43,7 +43,7 @@ export function Settings() {
       )}
       {tab === 'policy' && (
         <Card title={t('set.policy')} actions={<Prov kind="proposed" />}>
-          <Alert tone="warning" title={t('set.policyWarnTitle')}>{t('set.policyWarn')}</Alert>
+          <Alert tone="neutral" title={t('set.policyWarnTitle')}>{t('set.policyWarn')}</Alert>
           <div className="grid g-12" style={{ marginBlockStart: 16 }}>
             <div className="span-4">{num('upgradeFitRatio', 0.05)}</div>
             <div className="span-4">{num('downgradeFitRatio', 0.05)}</div>

@@ -549,6 +549,8 @@ export const STRINGS = {
 
   /* ---------- market ---------- */
   'mkt.sub': ['مقارنة الباقات الداخلية بالعروض العامة لـ stc وموبايلي وزين والمشغلين الافتراضيين', 'Compare internal plans with public offers from stc, Mobily, Zain and MVNOs'],
+  'mkt.illustrative': ['أسعار توضيحية', 'Illustrative prices'],
+  'apps.needsApproval': ['يتطلب موافقات تنظيمية', 'Needs regulatory approval'],
   'mkt.unverifiedTitle': ['أسعار توضيحية غير مُتحقق منها', 'Illustrative, unverified pricing'],
   'mkt.unverifiedBody': ['أسماء العروض وأسعارها اصطناعية لأغراض العرض، ولا تمثل عروضاً حالية فعلية. لم يُربط أي مصدر عام بعد، ولا يوجد تاريخ تحقق.', 'Offer names and prices are synthetic for demonstration and do not represent actual current offers. No public source is connected yet and nothing has a verification date.'],
   'mkt.notVerified': ['غير مُتحقق', 'Not verified'],
@@ -813,6 +815,14 @@ export const STRINGS = {
   'activity.policy_changed': ['عُدّلت قيم سياسة التصنيف', 'Segmentation policy values changed'],
 
   /* ---------- guided tour ---------- */
+  'demo.note': ['البيانات توضيحية لأغراض العرض — نموذج أولي للواجهة دون ربط بأنظمة المشغل أو بيانات عملاء حقيقية.', 'Illustrative data for demonstration — a front-end prototype with no operator integrations or real customer data.'],
+  'welcome.kicker': ['منصة ذكاء احتياجات العملاء لمشغلي الاتصالات', 'Customer-needs intelligence for telecom operators'],
+  'welcome.title': ['اعرف ما يحتاجه كل عميل قبل أن يطلبه', 'Know what each customer needs before they ask'],
+  'welcome.body': ['تتنبأ TelSense باستهلاك كل عميل، وتصنّف ملاءمة باقته، وتقارنها بعروض السوق، ثم تقترح إجراءً مفسَّراً يعتمده الموظف قبل أن يصل للعميل.', 'TelSense forecasts each customer’s usage, classifies plan fit, compares it with market offers, then proposes an explained action that an employee approves before it reaches the customer.'],
+  'welcome.start': ['ابدأ العرض', 'Start the walkthrough'],
+  'welcome.startHint': ['جولة موجّهة · قرابة 3 دقائق', 'Guided tour · about 3 minutes'],
+  'welcome.skip': ['استكشف بنفسي', 'Explore on my own'],
+  'welcome.restartHint': ['يمكنك إعادة الجولة في أي وقت من أيقونة البوصلة أعلى الشاشة.', 'You can restart the tour anytime from the compass icon at the top.'],
   'tour.start': ['ابدأ الجولة', 'Start tour'],
   'tour.restart': ['إعادة الجولة', 'Restart tour'],
   'tour.resetDemo': ['إعادة ضبط العرض', 'Reset demo'],
@@ -837,7 +847,7 @@ export const STRINGS = {
   'tour.c360.title': ['ملف العميل 360°', 'Customer 360°'],
   'tour.c360.body': ['كل ما نعرفه في مكان واحد: المنطقة، مدة الاشتراك، الموافقات، ورحلته بين المشغلين — انتقل من زين قبل أكثر من عامين.', 'Everything in one place: region, tenure, consent, and the provider journey — he ported in from Zain over two years ago.'],
   'tour.apps.title': ['استخدام التطبيقات', 'Application usage'],
-  'tour.apps.body': ['أين يذهب الاستهلاك؟ يوتيوب ونتفليكس يقودان النمو. لاحظ التنبيه: هذه البيانات محاكاة بالكامل لأنها تتطلب تصنيفاً شبكياً وموافقات قانونية.', 'Where does the data go? YouTube and Netflix drive the growth. Note the banner: this data is fully simulated because it needs network classification and legal approval.'],
+  'tour.apps.body': ['أين يذهب الاستهلاك؟ يوتيوب ونتفليكس يقودان النمو. تطبيقها فعلياً يتطلب تصنيفاً شبكياً وموافقات تنظيمية، ولهذا وسمناها بوضوح.', 'Where does the data go? YouTube and Netflix drive the growth. Doing this for real needs network classification and regulatory approval, which is why it is clearly tagged.'],
   'tour.forecast.title': ['التنبؤ بالاستهلاك', 'Usage forecast'],
   'tour.forecast.body': ['الخط المتصل استهلاك فعلي، والمتقطع متوقع مع نطاق ثقة. يتجاوز الخط سعة الباقة وتظهر علامة النفاد قبل التجديد بأيام.', 'The solid line is actual usage, the dashed line the forecast with a confidence band. It crosses the allowance and the depletion marker appears days before renewal.'],
   'tour.stages.title': ['المراحل الثلاث', 'The three AI stages'],
@@ -855,7 +865,7 @@ export const STRINGS = {
   'tour.geo.title': ['الرؤى الجغرافية', 'Regional insights'],
   'tour.geo.body': ['سبعة مؤشرات عبر 13 منطقة، مُطبَّعة بعدد العملاء ومطبوعة على الخريطة. إنها بيانات عملاء، وليست تغطية شبكة.', 'Seven indicators across 13 regions, normalised by customer count and printed on the map. This is customer data, not network coverage.'],
   'tour.reports.title': ['التقارير والأثر', 'Reports & impact'],
-  'tour.reports.body': ['كل رقم يذكر مصدره: مُقاس، محاكاة، تقديري، أو مقترح. هكذا نعرض الأثر دون ادعاء نتائج غير مثبتة. شكراً لمتابعتك!', 'Every figure states its provenance: measured, simulated, estimated or proposed. That’s how we show impact without claiming unproven results. Thanks for following along!'],
+  'tour.reports.body': ['كل رقم يذكر مصدره: مُقاس، تقديري، أو مقترح. هكذا نعرض الأثر دون ادعاء نتائج غير مثبتة. شكراً لمتابعتك!', 'Every figure states its provenance: measured, estimated or proposed. That’s how we show impact without claiming unproven results. Thanks for following along!'],
   /* ---------- operator ROI (commercial feasibility) ---------- */
   'roi.title': ['العائد على المشغّل', 'Operator ROI'],
   'roi.sub': ['كم يكسب المشغّل من TelSense مقابل تكلفتها؟ حرّك الافتراضات وشاهد النتيجة مباشرة.', 'What does the operator gain from TelSense versus what it costs? Move the assumptions and see the result live.'],
