@@ -192,7 +192,9 @@ def _persist(
     db.add_all(alert_row_from_model(a) for a in result.alerts)
 
 
-SEED_CREATED_BY = "system-seed"  # created_by of the boot/reset seed import (services.seed)
+SEED_CREATED_BY = (
+    "system-seed"  # created_by of the boot/reset seed import (services.seed)
+)
 
 
 def llm_client(policy: Policy) -> LLMClient | None:
@@ -221,19 +223,36 @@ def run_import(
     catalog = _upsert_catalog(db, parsed.catalog)
     db.commit()
     llm = None
-    if job is None or job.created_by != SEED_CREATED_BY:  # never spend the free quota on the seed
+    if (
+        job is None or job.created_by != SEED_CREATED_BY
+    ):  # never spend the free quota on the seed
         client = llm_client(policy)
         if client is not None:
-            llm = LLMSession(client, policy.llm.max_calls_per_import, policy.llm.timeout_s)
+            llm = LLMSession(
+                client,
+                policy.llm.max_calls_per_import,
+                policy.llm.timeout_s,
+                policy.llm.extract_max_tokens,
+                policy.llm.rewrite_max_tokens,
+            )
+            log.info(
+                "import %s: hosted model %s, up to %s calls",
+                import_id,
+                client.model,
+                llm.remaining,
+            )
 
     for i, bundle in enumerate(parsed.bundles, start=1):
         try:
+            # Pure computation (and any model calls) first, outside the DB transaction, so slow
+            # network calls never hold the database write lock.
+            started = utcnow()
+            result = run_customer(bundle, catalog, policy, as_of, llm=llm)
+            finished = utcnow()
             with db.begin_nested():
                 customer = _upsert_customer(db, bundle, import_id)
                 _expire_open_items(db, bundle.customer_id)
-                started = utcnow()
-                result = run_customer(bundle, catalog, policy, as_of, llm=llm)
-                _persist(db, customer, result, import_id, started, utcnow())
+                _persist(db, customer, result, import_id, started, finished)
             stats.customers_imported += 1
             if result.analysis is not None:
                 stats.customers_analyzed += 1
@@ -253,8 +272,8 @@ def run_import(
         if job is not None:
             job.customers_imported = stats.customers_imported
             job.customers_analyzed = stats.customers_analyzed
-        if i % COMMIT_EVERY == 0:
-            db.commit()  # lets GET /imports/{id} show progress
+        if llm is not None or i % COMMIT_EVERY == 0:
+            db.commit()  # progress for GET /imports/{id}; per customer while a model is in use
 
     db.commit()
     return stats

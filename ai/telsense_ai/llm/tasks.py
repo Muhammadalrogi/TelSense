@@ -24,7 +24,11 @@ _SYSTEM = (
 
 _FENCE = re.compile(r"\{.*\}", re.DOTALL)
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
-_ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩٫", "0123456789.")
+_ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٫", "01234567890123456789.")
+_THOUSANDS = re.compile(r"(?<=\d)[,٬](?=\d{3}(?!\d))")
+_ISO_DATE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})")
+# Offer claims the facts never support; rejected in customer messages unless the template says it.
+_SMS_DENY = ("free", "unlimited", "guarantee", "مجان", "غير محدود", "مضمون")
 
 
 def _json(text: str) -> dict | None:
@@ -40,7 +44,21 @@ def _json(text: str) -> dict | None:
 
 def numbers_in(text: str) -> set[float]:
     """Every number in `text` (Western or Arabic-Indic digits) as a float."""
-    return {float(n.replace(",", ".")) for n in _NUMBER.findall(text.translate(_ARABIC_DIGITS))}
+    text = _THOUSANDS.sub("", text.translate(_ARABIC_DIGITS))
+    return {float(n.replace(",", ".")) for n in _NUMBER.findall(text)}
+
+
+def _fact_numbers(facts: dict) -> set[float]:
+    """Numbers the model may use: numeric facts and the parts of ISO dates — never digits inside ids."""
+    out: set[float] = set()
+    for value in facts.values():
+        if isinstance(value, bool) or value is None:
+            continue
+        if isinstance(value, int | float):
+            out.add(float(value))
+        elif m := _ISO_DATE.match(str(value)):
+            out |= {float(x) for x in m.groups()}
+    return out
 
 
 def extract_with_llm(session: LLMSession, masked_text: str) -> tuple[list[str], str, list[str]] | None:
@@ -52,7 +70,7 @@ def extract_with_llm(session: LLMSession, masked_text: str) -> tuple[list[str], 
         'Answer as {"needs": [...], "sentiment": "...", "topics": [...]}.\n'
         f"Comment: {masked_text}"
     )
-    result = session.call(_SYSTEM, user, max_tokens=150)
+    result = session.call(_SYSTEM, user, max_tokens=session.extract_max_tokens)
     data = _json(result.text) if result else None
     if not data or data.get("sentiment") not in SENTIMENTS:
         return None
@@ -62,7 +80,12 @@ def extract_with_llm(session: LLMSession, masked_text: str) -> tuple[list[str], 
 
 
 def _rewrite(
-    session: LLMSession, task: str, facts: dict, template: L10n, max_chars: int | None
+    session: LLMSession,
+    task: str,
+    facts: dict,
+    template: L10n,
+    max_chars: int | None,
+    deny_claims: bool = False,
 ) -> L10n | None:
     limit = f" Each language at most {max_chars} characters." if max_chars else ""
     user = (
@@ -71,7 +94,7 @@ def _rewrite(
         f"Current template text: {json.dumps(template.model_dump(), ensure_ascii=False)}\n"
         'Answer as {"ar": "...", "en": "..."}.'
     )
-    result = session.call(_SYSTEM, user, max_tokens=300)
+    result = session.call(_SYSTEM, user, max_tokens=session.rewrite_max_tokens)
     data = _json(result.text) if result else None
     if not data:
         return None
@@ -81,9 +104,14 @@ def _rewrite(
     ar, en = ar.strip(), en.strip()
     if max_chars and (len(ar) > max_chars or len(en) > max_chars):
         return None
-    allowed = numbers_in(json.dumps(facts, default=str)) | numbers_in(template.ar + " " + template.en)
+    template_text = template.ar + " " + template.en
+    allowed = _fact_numbers(facts) | numbers_in(template_text)
     if not (numbers_in(ar) | numbers_in(en)) <= allowed:
         return None
+    if deny_claims:
+        said, ours = (ar + " " + en).lower(), template_text.lower()
+        if any(w in said and w not in ours for w in _SMS_DENY):
+            return None
     return L10n(ar=ar, en=en)
 
 
@@ -106,4 +134,5 @@ def rewrite_notification(
         facts,
         template,
         max_chars,
+        deny_claims=True,
     )

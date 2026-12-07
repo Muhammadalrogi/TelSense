@@ -3,15 +3,15 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
-import pytest
-
 import profiles
+import pytest
+from test_s3 import PLANS, _analysis, _offer
+
 from telsense_ai.alerts import generate_alerts
 from telsense_ai.config import load_policy
 from telsense_ai.models import Catalog, SegmentCode
 from telsense_ai.s2.analyze import analyze
 from telsense_ai.s3.optimize import optimize
-from test_s3 import PLANS, _analysis, _offer
 
 AS_OF = date(2026, 12, 7)
 

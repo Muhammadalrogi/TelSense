@@ -1,19 +1,21 @@
 """Stage 03 — recommended notification timing (§12). Day offsets come from policy.notifications."""
 from __future__ import annotations
 
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta
 
 from telsense_ai.config import Policy
 from telsense_ai.models import (
     CustomerAnalysis,
     CustomerProfile,
     NotificationTrigger,
-    RecommendationType as RT,
     RecommendedTiming,
     SegmentCode,
 )
+from telsense_ai.models import (
+    RecommendationType as RT,
+)
 
-SEND_TIME = time(8, 0, tzinfo=timezone.utc)  # #16: notifications go out at 08:00 UTC
+SEND_TIME = time(8, 0, tzinfo=UTC)  # #16: notifications go out at 08:00 UTC
 
 
 def _at(d: date, as_of: date) -> datetime:

@@ -1,7 +1,7 @@
 """Stage 03 — turn scored candidates into explainable recommendations (§8.3, §10)."""
 from __future__ import annotations
 
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta
 
 from telsense_ai.config import Policy
 from telsense_ai.ids import new_id
@@ -13,8 +13,10 @@ from telsense_ai.models import (
     L10n,
     PersonalizedOffer,
     Recommendation,
-    RecommendationType as RT,
     SegmentCode,
+)
+from telsense_ai.models import (
+    RecommendationType as RT,
 )
 from telsense_ai.s3.candidates import Candidate, generate_candidates, shortfall_gb
 from telsense_ai.s3.competitors import OfferComparison, compare_offers
@@ -22,7 +24,7 @@ from telsense_ai.s3.scoring import ScoredAction, estimate_action
 from telsense_ai.s3.timing import recommend_timing
 from telsense_ai.texts import render
 
-CREATED_AT_TIME = time(9, 30, tzinfo=timezone.utc)  # deterministic, same as Stage 02
+CREATED_AT_TIME = time(9, 30, tzinfo=UTC)  # deterministic, same as Stage 02
 MAX_ALTERNATIVES = 2
 MAX_REASONS = 3
 NO_OFFER_TYPES = {RT.no_action, RT.keep_plan}

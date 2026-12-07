@@ -78,11 +78,41 @@ def test_user_import_respects_budget(db_session, fake_client, parsed, monkeypatc
     assert fake_client.calls == 2
 
 
-def test_llm_off_in_tests_even_with_live_config(monkeypatch):
-    for v in ("LLM_MODE", "LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"):
-        monkeypatch.delenv(v, raising=False)
+def test_no_open_transaction_during_model_calls(db_session, parsed, monkeypatch):
+    """Review #1: network calls must not hold the DB write lock."""
+    seen = []
+
+    class TxCheckingClient(CountingClient):
+        def complete(self, system, user, *, max_tokens, timeout_s):
+            seen.append(db_session.in_transaction())
+            return super().complete(
+                system, user, max_tokens=max_tokens, timeout_s=timeout_s
+            )
+
+    monkeypatch.setattr(orchestrator, "llm_client", lambda policy: TxCheckingClient())
+    job = start_import_job(db_session, parsed, "USR-0001")
+    run_import(db_session, parsed, job.id, date(2026, 12, 7), load_policy())
+    assert seen and not any(seen)
+
+
+def test_live_config_in_dotenv_is_ignored_by_tests(tmp_path, monkeypatch):
+    """Review #5: a real backend/.env with LLM_MODE=live must not switch the model on in tests."""
+    from app.settings import get_settings
+
+    (tmp_path / ".env").write_text(
+        "LLM_MODE=live\nLLM_BASE_URL=https://example.invalid/v1\nLLM_MODEL=x\nLLM_API_KEY=dummy\n",
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(tmp_path)
+    get_settings.cache_clear()
+    assert get_settings().llm_api_key == "dummy"  # the temp .env was really read
+    assert orchestrator.llm_client(load_policy()) is None
+
+
+def test_health_reports_effective_llm_mode(client, monkeypatch):
+    """Review #4: health says live only when a client can actually be built."""
+    monkeypatch.setenv("LLM_MODE", "live")  # but no URL/key/model
     from app.settings import get_settings
 
     get_settings.cache_clear()
-    assert orchestrator.llm_client(load_policy()) is None
-    get_settings.cache_clear()
+    assert client.get("/api/health").json()["llmMode"] == "off"

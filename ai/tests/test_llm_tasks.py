@@ -109,3 +109,30 @@ def test_notification_too_long_none():
 def test_notification_ok():
     out = json.dumps({"ar": "أضف 30 جيجا", "en": "Add 30 GB"})
     assert rewrite_notification(session(out), {"gb": 30}, TEMPLATE) == L10n(ar="أضف 30 جيجا", en="Add 30 GB")
+
+
+def test_thousands_separator_not_decimal():
+    """Review #3: '1,000' is one thousand, not 1.0."""
+    assert numbers_in("Pay 1,000 SAR") == {1000.0}
+    assert numbers_in("السعر ١٬٠٠٠ ريال") == {1000.0}
+
+
+def test_ids_do_not_whitelist_numbers():
+    """Review #3: digits inside plan ids must not allow '200 GB'."""
+    out = json.dumps({"ar": "باقة 200 جيجا", "en": "Get 200 GB"})
+    assert rewrite_notification(session(out), {"targetPlanId": "PLN-200", "gb": 30}, TEMPLATE) is None
+
+
+def test_date_components_still_allowed():
+    out = json.dumps({"ar": "العرض حتى 21 ديسمبر", "en": "Offer valid until 21 December"})
+    facts = {"gb": 30, "validUntil": "2026-12-21"}
+    assert rewrite_notification(session(out), facts, TEMPLATE) is not None
+
+
+def test_sms_rejects_free_unlimited_claims():
+    """Review #3: claims in words that the facts don't support."""
+    for text in (
+        {"ar": "انترنت غير محدود مجانا", "en": "Add 30 GB"},
+        {"ar": "أضف 30 جيجا", "en": "FREE unlimited data"},
+    ):
+        assert rewrite_notification(session(json.dumps(text)), {"gb": 30}, TEMPLATE) is None

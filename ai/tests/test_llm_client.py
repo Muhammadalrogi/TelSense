@@ -120,3 +120,41 @@ def test_get_client_from_explicit_env():
     env = {"LLM_MODE": "live", "LLM_BASE_URL": "https://x/v1", "LLM_API_KEY": "k", "LLM_MODEL": "m2"}
     assert get_client(load_policy(), env=env).model == "m2"
     assert get_client(load_policy(), env={**env, "LLM_MODE": "off"}) is None
+
+
+def test_circuit_breaker_after_two_failures():
+    """Review #2: a slow/down provider must not cost the whole budget in timeouts."""
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        raise httpx.ReadTimeout("slow", request=request)
+
+    session = LLMSession(_client(handler), budget=10)
+    for _ in range(5):
+        assert session.call("s", "u") is None
+    assert len(calls) == 2 and session.remaining == 0
+
+
+def test_success_resets_failure_count():
+    responses = [httpx.Response(500), _ok(), httpx.Response(500), _ok()]
+    session = LLMSession(_client(lambda r: responses.pop(0)), budget=10)
+    results = [session.call("s", "u") for _ in range(4)]
+    assert [r is not None for r in results] == [False, True, False, True]
+
+
+def test_first_failure_logged_as_warning(caplog):
+    """Review #4: a wrong model id or key must be visible in the logs."""
+    session = LLMSession(_client(lambda r: httpx.Response(404, json={"error": "model not found"})), budget=3)
+    with caplog.at_level("WARNING", logger="telsense.llm"):
+        session.call("s", "u")
+    assert any("404" in r.getMessage() and r.levelname == "WARNING" for r in caplog.records)
+    assert not any(
+        "Bearer" in r.getMessage() or " k" in r.getMessage().split(":")[-1] for r in caplog.records
+    )
+
+
+def test_max_tokens_from_policy():
+    """Review #6: completion budget is configurable (reasoning models spend tokens thinking)."""
+    p = load_policy()
+    assert p.llm.extract_max_tokens >= 300 and p.llm.rewrite_max_tokens >= 500

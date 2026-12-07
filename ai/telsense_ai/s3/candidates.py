@@ -15,9 +15,11 @@ from telsense_ai.models import (
     CustomerAnalysis,
     CustomerProfile,
     L10n,
-    RecommendationType as RT,
     SegmentCode,
     TelecomPlan,
+)
+from telsense_ai.models import (
+    RecommendationType as RT,
 )
 from telsense_ai.s3.competitors import OfferComparison
 from telsense_ai.texts import render

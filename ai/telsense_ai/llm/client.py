@@ -67,7 +67,12 @@ class OpenAICompatClient:
         }
         for attempt in (1, 2):
             try:
-                resp = self._http.post(self._url, json=body, headers=self._headers, timeout=timeout_s)
+                resp = self._http.post(
+                    self._url,
+                    json=body,
+                    headers=self._headers,
+                    timeout=httpx.Timeout(timeout_s, connect=3.0),
+                )
             except httpx.HTTPError as exc:
                 raise LLMError(f"request failed: {type(exc).__name__}") from exc
             if resp.status_code == 429 and attempt == 1:
@@ -76,7 +81,7 @@ class OpenAICompatClient:
                     time.sleep(wait)
                     continue
             if resp.status_code != 200:
-                raise LLMError(f"HTTP {resp.status_code}")
+                raise LLMError(f"HTTP {resp.status_code}: {resp.text[:200]}")  # provider error, never the key
             try:
                 data = resp.json()
                 text = data["choices"][0]["message"]["content"] or ""
@@ -112,11 +117,24 @@ def get_client(policy: Policy, env: Mapping[str, str | None] | None = None) -> L
 class LLMSession:
     """A client plus a call budget and the results used so far (for stage token accounting)."""
 
-    def __init__(self, client: LLMClient, budget: int, timeout_s: float = 8.0):
+    MAX_CONSECUTIVE_FAILURES = 2  # then stop calling: a slow/down provider must not stall the import
+
+    def __init__(
+        self,
+        client: LLMClient,
+        budget: int,
+        timeout_s: float = 8.0,
+        extract_max_tokens: int = 400,
+        rewrite_max_tokens: int = 700,
+    ):
         self.client = client
         self.remaining = budget
         self.timeout_s = timeout_s
+        self.extract_max_tokens = extract_max_tokens
+        self.rewrite_max_tokens = rewrite_max_tokens
         self.used: list[LLMResult] = []
+        self._failures = 0
+        self._warned = False
 
     def call(self, system: str, user: str, max_tokens: int = 400) -> LLMResult | None:
         if self.remaining <= 0:
@@ -125,8 +143,14 @@ class LLMSession:
         try:
             result = self.client.complete(system, user, max_tokens=max_tokens, timeout_s=self.timeout_s)
         except LLMError as exc:
-            log.info("LLM call failed (%s); falling back", exc)
+            self._failures += 1
+            if not self._warned:  # visible once per import: wrong model id, bad key, provider down
+                log.warning("LLM call to %s failed (%s); using rules/templates", self.client.model, exc)
+                self._warned = True
+            if self._failures >= self.MAX_CONSECUTIVE_FAILURES:
+                self.remaining = 0
             return None
+        self._failures = 0
         self.used.append(result)
         return result
 

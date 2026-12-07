@@ -81,6 +81,8 @@ class Llm(_Section):
     max_calls_per_import: int = 25
     timeout_s: float = 8.0
     max_retry_after_s: float = 5.0
+    extract_max_tokens: int = 400  # reasoning models spend completion tokens thinking
+    rewrite_max_tokens: int = 700
 
 
 class Policy(_Section):
