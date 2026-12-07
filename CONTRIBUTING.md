@@ -46,7 +46,8 @@ Keep your branch current with `git pull --rebase origin develop` (or merge `deve
 - At least **one teammate review** before merging. Squash-merge is preferred.
 - The frontend must build: `cd frontend && npm run build`.
 - UI changes: attach a screenshot (Arabic RTL + one other mode, e.g. dark or English).
-- API changes: update [docs/API_CONTRACT.md](docs/API_CONTRACT.md) in the same PR and tag both sides (frontend + backend).
+- API or data-contract changes: keep them consistent with [docs/TELSENSE_MASTER_CONTEXT.md](docs/TELSENSE_MASTER_CONTEXT.md) (§16), update the relevant contract document in the same PR, and tag both sides (frontend + backend). `docs/API_CONTRACT.md` is the historical V1 proposal.
+- Product-scope changes: update the Master Context first; other documents must not silently contradict it.
 
 ## Commits
 

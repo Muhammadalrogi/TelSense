@@ -1,5 +1,8 @@
 # Architecture
 
+> ⚠️ **V1 — HISTORICAL / SUPERSEDED.** This describes the architecture of the previous implementation (customer feedback → action plans → tasks), which is what `frontend/` currently runs. The proposed V2 architecture is in [TELSENSE_MASTER_CONTEXT.md §15](TELSENSE_MASTER_CONTEXT.md). Kept for reference until the frontend is migrated; see [DOCS_AUDIT.md](DOCS_AUDIT.md).
+
+
 ## Today (mock)
 
 ```

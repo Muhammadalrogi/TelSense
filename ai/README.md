@@ -1,5 +1,8 @@
 # ai/
 
+> ⚠️ **V1 pipeline description (superseded).** The table below describes the V1 feedback-analysis stages. The V2 stages are: **01 Data Collection & Preparation · 02 Customer Needs Analysis & Segmentation · 03 Market Intelligence & Offer Optimization** — see [docs/TELSENSE_MASTER_CONTEXT.md §8](../docs/TELSENSE_MASTER_CONTEXT.md). Model and framework are pending the AI team's decision.
+
+
 Reserved for the TelSense AI pipeline and data processing — owned by the AI & Backend team.
 
 Agreed pipeline design (implementation details are the team's call):

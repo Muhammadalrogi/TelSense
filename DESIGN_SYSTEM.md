@@ -9,6 +9,7 @@
 > - Brand colours: purple `#4C1571`, midnight `#060C36`, lilac `#DAB9F1`, mint `#A4E5CF`; fonts IBM Plex Sans Arabic / IBM Plex Sans / IBM Plex Mono.
 > - Change tokens only in `design-system/tokens.json`, regenerate with `node design-system/source/build-tokens.mjs`, and get team approval in the PR. The frontend picks them up via `npm run tokens:sync`.
 > - UI must work in Arabic (RTL) and English (LTR), light and dark.
+> - **Product scope note (2026-12-07):** the identity and tokens below remain valid for TelSense V2. Component specs tied to the V1 feedback workflow (ticket/plan/task statuses, sources, customer portal) are historical; V2 components (segment badges, recommendation cards, forecast charts, alerts) will be added later using the same tokens. Product reference: [docs/TELSENSE_MASTER_CONTEXT.md](docs/TELSENSE_MASTER_CONTEXT.md).
 
 Items marked **🟡 Provisional** need team approval before high-fidelity prototyping. Everything else follows the approved brand or the approved IA.
 

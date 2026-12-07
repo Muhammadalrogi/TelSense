@@ -1,30 +1,37 @@
-# CLAUDE.md — guidance for AI coding assistants
+# CLAUDE.md — guidance for Claude Code
 
-TelSense: telecom customer feedback → multi-stage AI analysis → human-approved action plans → tasks → customer updates. Arabic-first (RTL) with English. See README.md for scope.
+Follow [AGENTS.md](AGENTS.md); it applies to Claude Code too. Read, in order: [README.md](README.md) → [docs/TELSENSE_MASTER_CONTEXT.md](docs/TELSENSE_MASTER_CONTEXT.md) (**canonical V2 product and technical reference, English**; Arabic version with identical content: [docs/TELSENSE_MASTER_CONTEXT_AR.md](docs/TELSENSE_MASTER_CONTEXT_AR.md)) → [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) → approved architecture/API docs for your area.
 
-## Layout
-- `frontend/` — React 18 + TypeScript + Vite. Deployed on Vercel with root directory `frontend/` (`frontend/vercel.json`). Mock data only, persisted in `localStorage`.
-- `backend/`, `ai/` — owned by the AI & Backend team. Do not implement backend or AI features unless the requesting member owns that area.
-- `design-system/tokens.json` is the single source of truth for tokens; `tokens.css` is generated. `frontend/scripts/sync-tokens.mjs` copies both into `frontend/src/design/` before dev/build.
-- `docs/API_CONTRACT.md` — proposed API (pending approval). Keep it in sync with any API change.
+## Product in one paragraph
+
+TelSense V2 (proposed, under team review) is an internal B2B customer-needs intelligence platform for telecom providers: unify customer data → forecast usage and detect sudden changes → classify plan fit (A Upgrade Required · B Optimal Plan · C Downgrade Opportunity · Insufficient Data) → compare internal plans and public competitor offers → recommend an explainable, personalized action and notification for employee approval. Track 01 — Customer Needs Analysis, Challenges 1.1 and 1.2.
+
+## Current code = V1
+
+- `frontend/` — React 18 + TypeScript + Vite; V1 concept (customer feedback → three-stage AI → action plans → tasks), simulated data in `localStorage`, no backend. Deployed at https://telsense-prototype.vercel.app (Vercel root directory `frontend/`).
+- State `src/store/demo.tsx`, types `src/store/types.ts`, seed `src/store/seed.ts`, reference data `src/store/reference.ts`, strings `src/i18n/strings.ts`.
+- `docs/ARCHITECTURE.md` and `docs/API_CONTRACT.md` describe V1 and are historical.
+- `backend/`, `ai/` — empty placeholders owned by the AI & Backend team.
 
 ## Commands
+
 ```bash
 cd frontend && npm install
 npm run dev        # :5173
-npm run build      # tokens sync + tsc -b + vite build (must pass before any PR)
+npm run build      # tokens sync + tsc -b + vite build (must pass)
 npm run typecheck
 ```
 
-## Frontend conventions
-- State: `src/store/demo.tsx` (context + reducer actions such as SUBMIT, APPROVE_PLAN, ASSIGN_TASKS); types in `src/store/types.ts`; seed data in `src/store/seed.ts`; models/prices/regions in `src/store/reference.ts`.
-- Text: all UI strings go through `src/i18n/strings.ts` (`[ar, en]`) and `t()`; data text uses `L10n` `{ar, en}`.
-- Styling: CSS custom properties from tokens only (`--ts-*`); no hard-coded colours. Use logical properties (`margin-inline-start`, etc.) so RTL/LTR both work.
-- Numbers: Western digits in both languages (see `makeFormatters`).
-- Routing: hash routes `#/<role>/<page>/<id>`.
+## Conventions
 
-## Rules
-- Do not redesign UI, alter the logo (`frontend/public/brand/`), brand colours or fonts without team approval.
-- Never commit secrets; add new variables to `.env.example` with placeholders.
-- Branch from `develop`, open PRs into `develop`; never push to `main` directly.
-- Do not present simulated integrations or estimated savings as verified.
+- All UI text through `t()` with `[ar, en]` strings; data text as `{ ar, en }`.
+- CSS custom properties from tokens only (`--ts-*`); logical properties for RTL/LTR; Western digits.
+- Hash routes `#/<role>/<page>/<id>`.
+
+## Hard rules
+
+- Do not invent or assume approval of backend framework, database, AI provider/model, endpoints, thresholds or optimization weights.
+- Do not implement backend/AI features unless the requesting member owns that area.
+- Do not redesign the UI or change the logo, brand colours, fonts or tokens without team approval.
+- Never commit secrets. Branch from `develop`, PR into `develop`; never push to `main`.
+- Never present simulated integrations or estimated savings as verified.
