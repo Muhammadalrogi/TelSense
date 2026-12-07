@@ -13,7 +13,7 @@
   Team <b>Knights</b> · Telecom Hackathon · <b>Track 01 — Customer Needs Analysis</b>
 </p>
 
-> **Status:** TelSense **V2** is a *proposed* product direction under team review. None of the V2 features below are implemented yet. The deployed app is the **previous implementation (V1)** — see [Implementation status](#implementation-status).
+> **Status:** TelSense **V2** is a *proposed* product direction under team review. The deployed app is a **V2 frontend prototype with simulated data only** — there is no backend, AI model or live integration yet. See [Implementation status](#implementation-status).
 
 ## Track alignment
 
@@ -59,7 +59,7 @@ Internal telecom staff only — **Admin** (organization-wide monitoring, policie
 ## Repository structure
 
 ```
-frontend/        React + TypeScript + Vite app (currently the V1 implementation; deployed to Vercel)
+frontend/        React + TypeScript + Vite app (V2 frontend prototype, simulated data; deployed to Vercel)
 backend/         Backend API — to be built by the AI & Backend team
 ai/              AI pipeline — to be built by the AI & Backend team
 docs/            Master context (V2), architecture, API contracts, IA & user flows, pitch
@@ -109,8 +109,9 @@ npm run build      # tokens sync + type-check + production build
 
 | | Status |
 |---|---|
-| **V1** — customer-feedback → AI analysis → action plans → tasks | ✅ Implemented in `frontend/` with simulated data, no backend. Live: **https://telsense-prototype.vercel.app** (previous implementation) |
-| **V2** — customer needs intelligence (this README) | 🟡 Documentation and scope under team review; UI, backend and AI not started |
+| **V1** — customer-feedback → AI analysis → action plans → tasks | ⏹ Superseded. Last V1 build: `main@e22c172` (rollback reference) |
+| **V2 frontend** — all 11 sections, Customer 360°, approval flow, notifications preview, map, reports, guided tour, AR/EN, light/dark, responsive | ✅ Prototype with deterministic **synthetic** data and a mock engine. Live: **https://telsense-prototype.vercel.app** |
+| **V2 backend & AI** | 🟡 Not started — owned by the AI & Backend team; framework, database, model and endpoints are pending decisions |
 
 ## Brand
 

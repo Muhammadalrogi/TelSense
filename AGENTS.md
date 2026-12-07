@@ -14,7 +14,7 @@ Applies to every AI assistant working in this repository (Claude Code, ChatGPT, 
 - The Master Context wins. If another document contradicts it, do not silently follow the other document — point out the conflict.
 - Any change to the Master Context must be made in **both** `TELSENSE_MASTER_CONTEXT.md` (English) and `TELSENSE_MASTER_CONTEXT_AR.md` (Arabic) in the same PR, keeping requirements, diagrams, data contracts and pending decisions identical.
 - **Never treat a pending decision as approved.** Backend framework, database, AI model/provider, API endpoints, thresholds and optimization weights are pending (❓) until the team approves them. Ask, or implement behind a clearly labelled assumption that is easy to change.
-- **Do not claim V2 features are implemented.** The current `frontend/` app is V1 (customer feedback → action plans → tasks) with simulated data.
+- **Do not claim V2 features are production-ready.** The current `frontend/` app is a V2 **frontend prototype** with synthetic data, a mock engine and simulated integrations; no backend or AI exists yet.
 - Keep scope to Track 01 — Customer Needs Analysis (Challenges 1.1 and 1.2 first). Out of scope: ticket-management platform, complaint task management as the main workflow, standalone customer portal, loyalty programme, billing replacement, access to private app content.
 - Do not assign individual responsibilities to team members; the four AI & Backend members distribute work themselves.
 - Preserve the visual identity: logo in `frontend/public/brand/` as-is; tokens only via `design-system/tokens.json`; Arabic RTL + English LTR; light + dark.

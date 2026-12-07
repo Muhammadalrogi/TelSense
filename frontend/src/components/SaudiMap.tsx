@@ -1,8 +1,7 @@
-import { useMemo, useState, type KeyboardEvent } from 'react';
+import { useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useI18n } from '../i18n';
 import { regionById } from '../store/reference';
 import type { RegionId } from '../store/types';
-import type { Dominance } from '../lib/metrics';
 import { Num } from './ui';
 
 /*
@@ -55,84 +54,56 @@ function centroid(pts: P[]): P {
   return [cx / (6 * a), cy / (6 * a)];
 }
 
-export interface RegionDatum { id: RegionId; value: number; dominance: Dominance; complaints: number; suggestions: number; total: number; recent?: number }
+export interface RegionDatum { id: RegionId; value: number; display: string; n: number }
 
-export const DOM_FILL: Record<Dominance, string> = {
-  complaint: 'var(--ts-status-error-fg)',
-  suggestion: 'var(--ts-status-success-fg)',
-  balanced: 'var(--ts-chart-series-3)',
-};
-
-export function SaudiMap({ data, mode, selected, onSelect, height }: { data: RegionDatum[]; mode: 'dominance' | 'volume'; selected?: RegionId | null; onSelect: (id: RegionId | null) => void; height?: number }) {
-  const { L, t, fmt } = useI18n();
+/**
+ * Choropleth of the 13 regions. Values are shown as text on every region (never colour alone),
+ * and the 5-step sequential ramp uses the brand chart tokens. Shows customer analytics — not network coverage.
+ */
+export function SaudiMap({ data, selected, onSelect, height, tip, label }: {
+  data: RegionDatum[]; selected?: RegionId | null; onSelect: (id: RegionId | null) => void; height?: number; tip?: (id: RegionId) => ReactNode; label: string;
+}) {
+  const { L } = useI18n();
   const [hover, setHover] = useState<RegionId | null>(null);
   const shapes = useMemo(() => (Object.keys(POLY) as RegionId[]).map((id) => {
     const pts = POLY[id].map((k) => proj(V[k]));
     return { id, d: `M${pts.map((p) => p.map((n) => n.toFixed(1)).join(',')).join('L')}Z`, c: LABEL_AT[id] ? proj(LABEL_AT[id]!) : centroid(pts) };
   }), []);
   const byId = Object.fromEntries(data.map((d) => [d.id, d])) as Record<RegionId, RegionDatum>;
-  const maxV = Math.max(1, ...data.map((d) => d.value));
-  const seq = (v: number) => {
-    const i = Math.min(5, Math.max(1, Math.ceil((v / maxV) * 5)));
-    return `var(--ts-chart-seq-${i})`;
-  };
-  const opacity = (d: RegionDatum) => 0.42 + 0.58 * (d.total / Math.max(1, ...data.map((x) => x.total)));
-  const h = hover ? byId[hover] : null;
-
+  const vals = data.map((d) => d.value);
+  const min = Math.min(...vals); const max = Math.max(...vals);
+  const cls = (v: number) => (max - min < 1e-9 ? 3 : Math.min(5, Math.max(1, Math.ceil(((v - min) / (max - min)) * 5) || 1)));
   const onKey = (e: KeyboardEvent, id: RegionId) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(selected === id ? null : id); } };
-
+  const h = hover ?? null;
   return (
     <div className="map chart" style={{ position: 'relative' }}>
-      <svg viewBox={`-6 -6 ${W + 12} ${Hh + 12}`} style={{ maxBlockSize: height }} role="group" aria-label={t('regions.mapLabel')}>
-        <defs>
-          <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <line x1="0" y1="0" x2="0" y2="6" stroke="var(--ts-bg-surface)" strokeWidth="1.6" strokeOpacity=".55" />
-          </pattern>
-          <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse">
-            <circle cx="3.5" cy="3.5" r="1.1" fill="var(--ts-bg-surface)" fillOpacity=".6" />
-          </pattern>
-        </defs>
+      <svg viewBox={`-6 -6 ${W + 12} ${Hh + 12}`} style={{ maxBlockSize: height }} role="group" aria-label={label}>
         {shapes.map((s) => {
           const d = byId[s.id];
-          const fill = mode === 'dominance' ? DOM_FILL[d.dominance] : seq(d.value);
+          const k = cls(d.value);
           return (
-            <g key={s.id}>
-              <path d={s.d} className={`region${selected === s.id ? ' sel' : ''}`} fill={fill} fillOpacity={mode === 'dominance' ? opacity(d) : 1}
-                tabIndex={0} role="button" aria-pressed={selected === s.id}
-                aria-label={`${L(regionById[s.id].name)}: ${t(`dom.${d.dominance}` as 'dom.complaint')} — ${t('common.complaints')} ${d.complaints}, ${t('common.suggestions')} ${d.suggestions}`}
-                onMouseEnter={() => setHover(s.id)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(s.id)} onBlur={() => setHover(null)}
-                onClick={() => onSelect(selected === s.id ? null : s.id)} onKeyDown={(e) => onKey(e, s.id)} />
-              {mode === 'dominance' && d.dominance === 'balanced' && <path d={s.d} fill="url(#hatch)" pointerEvents="none" />}
-              {mode === 'dominance' && d.dominance === 'suggestion' && <path d={s.d} fill="url(#dots)" pointerEvents="none" />}
-            </g>
+            <path key={s.id} d={s.d} className={`region${selected === s.id ? ' sel' : ''}`} fill={`var(--ts-chart-seq-${k})`}
+              tabIndex={0} role="button" aria-pressed={selected === s.id} aria-label={`${L(regionById[s.id].name)}: ${d.display}`}
+              onMouseEnter={() => setHover(s.id)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(s.id)} onBlur={() => setHover(null)}
+              onClick={() => onSelect(selected === s.id ? null : s.id)} onKeyDown={(e) => onKey(e, s.id)} />
           );
         })}
         {shapes.map((s) => {
           const d = byId[s.id];
           const small = s.id === 'bahah' || s.id === 'jazan';
           return (
-            <g key={`l-${s.id}`}>
-              {!small && <text className="rlabel" x={s.c[0]} y={s.c[1]} textAnchor="middle">{L(regionById[s.id].name)}</text>}
-              {!small && <text className="rlabel sm" x={s.c[0]} y={s.c[1] + 14} textAnchor="middle">{d.total}</text>}
-              {(d.recent ?? 0) >= 3 && (
-                <g className="marker" transform={`translate(${s.c[0] + (small ? 0 : 30)},${s.c[1] - (small ? 4 : 18)})`}>
-                  <circle r="8" fill="var(--ts-bg-surface)" stroke="var(--ts-status-warning-fg)" strokeWidth="1.5" />
-                  <text y="3.5" textAnchor="middle" style={{ fill: 'var(--ts-status-warning-fg)', fontWeight: 700, fontSize: 11 }}>!</text>
-                </g>
-              )}
+            <g key={`l-${s.id}`} pointerEvents="none">
+              {!small && <text className="rlabel" x={s.c[0]} y={s.c[1] - 2} textAnchor="middle">{L(regionById[s.id].name)}</text>}
+              <text className={`rlabel ${small ? 'sm' : 'val'}`} x={s.c[0]} y={s.c[1] + (small ? 4 : 13)} textAnchor="middle">{d.display}</text>
             </g>
           );
         })}
       </svg>
-      {h && (
-        <div className="chart-tip" style={{ insetBlockStart: 8, insetInlineStart: 8 }}>
-          <div className="strong" style={{ marginBlockEnd: 4 }}>{L(regionById[h.id].name)}</div>
-          <div className="row"><span>{t('common.complaints')}</span><Num className="strong">{h.complaints}</Num></div>
-          <div className="row"><span>{t('common.suggestions')}</span><Num className="strong">{h.suggestions}</Num></div>
-          <div className="row"><span>{t('regions.complaintShare')}</span><Num className="strong">{fmt.pct(h.complaints / Math.max(1, h.complaints + h.suggestions))}</Num></div>
-          <div className="small muted" style={{ marginBlockStart: 4 }}>{t(`dom.${h.dominance}` as 'dom.complaint')}</div>
-        </div>
-      )}
+      {h && tip && <div className="chart-tip" style={{ insetBlockStart: 8, insetInlineStart: 8 }}><div className="strong" style={{ marginBlockEnd: 4 }}>{L(regionById[h].name)}</div>{tip(h)}</div>}
+      <div className="ramp" style={{ marginBlockStart: 8 }} aria-hidden>
+        <div className="ramp-sw">{[1, 2, 3, 4, 5].map((i) => <i key={i} style={{ background: `var(--ts-chart-seq-${i})` }} />)}</div>
+        <div className="ramp-l" style={{ inlineSize: 170 }}><Num>{data.find((d) => d.value === min)?.display ?? ''}</Num><Num>{data.find((d) => d.value === max)?.display ?? ''}</Num></div>
+      </div>
     </div>
   );
 }
