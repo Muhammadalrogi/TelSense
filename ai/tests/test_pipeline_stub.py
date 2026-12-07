@@ -50,16 +50,17 @@ def test_insufficient_data_skips_s3(monkeypatch, minimal_bundle, minimal_catalog
 def test_prepare_stub_maps_bundle(minimal_bundle, minimal_catalog):
     p = prepare(minimal_bundle, minimal_catalog, load_policy(), AS_OF)
     assert p.region_id == RegionId.riyadh
-    assert abs(p.usage_daily[0].data_gb - 6000 / 1024) < 1e-9
+    assert abs(p.usage_daily[0].data_gb - 6000 / 1024) < 1e-3  # rounded to 3 dp (A1)
     assert p.subscription.cycle_start == date(2026, 11, 21) and p.subscription.renewal_date == date(
         2026, 12, 21
     )
     assert p.subscription.data_allowance_gb == 150.0 and p.subscription.monthly_price_sar == 300.0
 
 
-def test_unknown_region_falls_back_to_riyadh(minimal_bundle, minimal_catalog):
-    b = minimal_bundle.model_copy(update={"region": "Atlantis"})
-    assert prepare(b, minimal_catalog, load_policy(), AS_OF).region_id == RegionId.riyadh
+def test_unknown_region_fails_s1_without_raising(minimal_bundle, minimal_catalog):
+    b = minimal_bundle.model_copy(update={"region": "Atlantis"})  # the reader rejects these rows (A1)
+    r = run_customer(b, minimal_catalog, load_policy(), AS_OF)
+    assert r.status == "failed" and r.stages[0].status == "failed" and "Atlantis" in r.stages[0].error
 
 
 def test_unknown_plan_fails_s1_without_raising(minimal_bundle, minimal_catalog):
@@ -83,4 +84,4 @@ def test_result_serialises_to_camel_json(minimal_bundle, minimal_catalog):
         by_alias=True, mode="json"
     )
     assert data["stages"][0]["durationMs"] >= 0 and data["profile"]["regionId"] == "riyadh"
-    assert data["analysis"]["forecast"]["depletionDate"] == "2026-12-16"  # 150 GB at ~5.86 GB/day
+    assert "depletionDate" in data["analysis"]["forecast"]  # value owned by S2 (A2)
