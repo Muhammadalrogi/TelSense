@@ -1,0 +1,17 @@
+{
+  "id": "IMP-2B196BB6",
+  "status": "running",
+  "filesReceived": [
+    "addons.csv",
+    "billing.csv",
+    "competitor_offers.csv"
+  ],
+  "rowsTotal": 218,
+  "rowsRejected": 0,
+  "errors": [],
+  "customersImported": 0,
+  "customersAnalyzed": 0,
+  "startedAt": "2026-12-07T14:32:22.129515Z",
+  "finishedAt": null,
+  "createdBy": "USR-0001"
+}

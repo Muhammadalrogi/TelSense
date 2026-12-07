@@ -1,3 +1,5 @@
+> V1 historical — see [API_CONTRACT_V2.md](API_CONTRACT_V2.md).
+
 # TelSense API Contract
 
 > ⚠️ **V1 — HISTORICAL.** This proposal mirrors the V1 mock data model (tickets, runs, plans, tasks). It was never approved or implemented and does **not** reflect the V2 scope. Proposed V2 entities and data contracts are in [TELSENSE_MASTER_CONTEXT.md §16](TELSENSE_MASTER_CONTEXT.md) and remain **pending team approval**. An approved V2 contract should be written as a new file (e.g. `docs/API_CONTRACT_V2.md`) rather than overwriting this one.

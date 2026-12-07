@@ -1,0 +1,46 @@
+{
+  "id": "REC-F8FB1278",
+  "customerId": "CUS-000245",
+  "analysisId": "ANL-74B6359F",
+  "type": "keep_plan",
+  "offer": null,
+  "offerId": null,
+  "alternatives": [],
+  "reasons": [
+    {
+      "ar": "خيار مرجعي: بدون تغيير في الباقة أو السعر",
+      "en": "Baseline option: no change to plan or price"
+    }
+  ],
+  "estimatedCustomerBenefit": {
+    "monthlySavingSar": null,
+    "extraDataGb": null,
+    "description": {
+      "ar": "لا تغيير للعميل",
+      "en": "No change for the customer"
+    }
+  },
+  "estimatedBusinessImpact": {
+    "monthlyRevenueDeltaSar": 0.0,
+    "offerCostSar": 0.0,
+    "retentionValueNote": {
+      "ar": "أثر تقديري على الاحتفاظ لخيار «الإبقاء على الباقة» — تقدير وليس نتيجة مقيسة",
+      "en": "Estimated retention effect of 'keep plan' — an estimate, not a measured result"
+    },
+    "isEstimate": true
+  },
+  "recommendedTiming": {
+    "action": "employee_reviewed",
+    "sendAt": null
+  },
+  "notificationDraft": null,
+  "score": 0.0,
+  "approvalValueSar": 0.0,
+  "status": "escalated",
+  "outcome": "none",
+  "decidedBy": "USR-0002",
+  "decidedAt": "2026-12-07T14:32:21.923568Z",
+  "createdAt": "2026-12-07T09:30:00Z",
+  "customerRegionId": "makkah",
+  "segment": "downgrade_opportunity"
+}

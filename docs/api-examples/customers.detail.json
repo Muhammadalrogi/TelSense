@@ -1,0 +1,460 @@
+{
+  "customer": {
+    "id": "CUS-000123",
+    "regionId": "riyadh",
+    "regionName": {
+      "ar": "الرياض",
+      "en": "Riyadh"
+    },
+    "city": "Riyadh",
+    "tenureMonths": 26,
+    "currentProvider": "self",
+    "previousProvider": null,
+    "portedIn": false,
+    "preferredLanguage": "ar",
+    "consent": {
+      "sms": true,
+      "email": true,
+      "appPush": false
+    },
+    "isSynthetic": true
+  },
+  "subscription": {
+    "planId": "PLN-150",
+    "dataAllowanceGb": 150.0,
+    "monthlyPriceSar": 300.0,
+    "cycleStartDay": 21,
+    "cycleStart": "2026-11-21",
+    "renewalDate": "2026-12-21",
+    "planName": {
+      "ar": "بيانات 150",
+      "en": "Data 150"
+    }
+  },
+  "remainingGb": 53.95,
+  "forecast": {
+    "cycleStart": "2026-11-21",
+    "cycleEnd": "2026-12-21",
+    "usedToDateGb": 96.05,
+    "dailyRateGb": 6.07,
+    "predictedCycleUsageGb": 180.98,
+    "predictedNextCycleUsageGb": 174.42,
+    "depletionDate": "2026-12-15",
+    "method": "weighted_daily_rate_v0",
+    "confidence": 0.98
+  },
+  "analysis": {
+    "id": "ANL-C3E14ABE",
+    "customerId": "CUS-000123",
+    "runId": "RUN-3E8D82F3",
+    "segment": "upgrade_required",
+    "forecast": {
+      "cycleStart": "2026-11-21",
+      "cycleEnd": "2026-12-21",
+      "usedToDateGb": 96.05,
+      "dailyRateGb": 6.07,
+      "predictedCycleUsageGb": 180.98,
+      "predictedNextCycleUsageGb": 174.42,
+      "depletionDate": "2026-12-15",
+      "method": "weighted_daily_rate_v0",
+      "confidence": 0.98
+    },
+    "detectedChanges": [],
+    "planSuitability": {
+      "fitRatio": 1.21,
+      "assessment": {
+        "ar": "الاستهلاك المتوقع يتجاوز سعة الباقة بنحو 31 GB",
+        "en": "Predicted usage exceeds the allowance by about 31 GB"
+      }
+    },
+    "churnIndicators": [
+      {
+        "signal": "depletion_frustration",
+        "evidence": {
+          "ar": "مؤشر محتمل لخطر الانتقال: شكوى من نفاد البيانات مع باقة غير كافية",
+          "en": "Possible churn indicator: complaint about running out of data while the plan is insufficient"
+        }
+      }
+    ],
+    "churnRiskScore": 0.3,
+    "evidence": [
+      {
+        "ar": "الاستهلاك المتوقع 180.98 GB مقابل سعة 150.0 GB (نسبة الملاءمة 1.21)",
+        "en": "Predicted usage 180.98 GB vs 150.0 GB allowance (fit 1.21)"
+      },
+      {
+        "ar": "يُتوقع نفاد البيانات في 2026-12-15، قبل التجديد في 2026-12-21 بـ 6 أيام",
+        "en": "Data expected to run out on 2026-12-15, 6 days before renewal on 2026-12-21"
+      },
+      {
+        "ar": "شراء إضافات بيانات في 2 من آخر 3 دورات فوترة",
+        "en": "Bought data add-ons in 2 of the last 3 billing cycles"
+      }
+    ],
+    "explanation": {
+      "ar": "يُتوقع نفاد البيانات قبل التجديد بـ 6 أيام (2026-12-15)",
+      "en": "Data is expected to run out 6 days before renewal (2026-12-15)"
+    },
+    "confidence": 0.98,
+    "createdAt": "2026-12-07T09:30:00Z"
+  },
+  "feedback": [
+    {
+      "feedbackId": "FDB-000001",
+      "type": "complaint",
+      "textMasked": "الباقة تخلص قبل نهاية الشهر وأضطر أشتري إضافات",
+      "receivedAt": "2026-11-28T18:05:00Z",
+      "needs": [
+        "more_data"
+      ],
+      "sentiment": "negative",
+      "topics": [
+        "allowance",
+        "addons"
+      ],
+      "extractionMethod": "rules-v0"
+    }
+  ],
+  "billing": [
+    {
+      "cycleStart": "2026-08-21",
+      "cycleEnd": "2026-09-20",
+      "planChargeSar": 300.0,
+      "addonChargeSar": 0.0,
+      "addons": [],
+      "totalSar": 300.0
+    },
+    {
+      "cycleStart": "2026-09-21",
+      "cycleEnd": "2026-10-20",
+      "planChargeSar": 300.0,
+      "addonChargeSar": 30.0,
+      "addons": [
+        {
+          "name": "10GB",
+          "dataGb": 10.0,
+          "priceSar": 30.0,
+          "purchasedAt": "2026-10-17"
+        }
+      ],
+      "totalSar": 330.0
+    },
+    {
+      "cycleStart": "2026-10-21",
+      "cycleEnd": "2026-11-20",
+      "planChargeSar": 300.0,
+      "addonChargeSar": 30.0,
+      "addons": [
+        {
+          "name": "10GB",
+          "dataGb": 10.0,
+          "priceSar": 30.0,
+          "purchasedAt": "2026-11-15"
+        }
+      ],
+      "totalSar": 330.0
+    }
+  ],
+  "recommendations": [
+    {
+      "id": "REC-DF3D9CF2",
+      "customerId": "CUS-000123",
+      "analysisId": "ANL-C3E14ABE",
+      "type": "personalized_addon",
+      "offer": {
+        "id": "OFR-C060003A",
+        "customerId": "CUS-000123",
+        "basePlanId": "PLN-150",
+        "targetPlanId": null,
+        "discountPct": null,
+        "extraDataGb": 30.0,
+        "benefit": null,
+        "priceSar": 30.0,
+        "validUntil": "2026-12-21",
+        "requiresCustomerConsent": true
+      },
+      "offerId": "OFR-C060003A",
+      "alternatives": [],
+      "reasons": [
+        {
+          "ar": "العجز المتوقع 30 GB فقط، والإضافة أوفر للعميل من الترقية",
+          "en": "Expected shortfall is only 30 GB; an add-on is cheaper than upgrading"
+        },
+        {
+          "ar": "توفير تقديري للعميل 45.0 ريال/شهر",
+          "en": "Estimated customer saving of 45.0 SAR/month"
+        },
+        {
+          "ar": "توجد مؤشرات محتملة لخطر الانتقال (الدرجة 0.3)",
+          "en": "Possible churn-risk indicators present (score 0.3)"
+        }
+      ],
+      "estimatedCustomerBenefit": {
+        "monthlySavingSar": 45.0,
+        "extraDataGb": 30.0,
+        "description": {
+          "ar": "30 GB إضافية تجنّب نفاد البيانات قبل التجديد",
+          "en": "30 GB extra data, avoiding running out before renewal"
+        }
+      },
+      "estimatedBusinessImpact": {
+        "monthlyRevenueDeltaSar": 30.0,
+        "offerCostSar": 6.0,
+        "retentionValueNote": {
+          "ar": "أثر تقديري على الاحتفاظ لخيار «إضافة بيانات مخصّصة» — تقدير وليس نتيجة مقيسة",
+          "en": "Estimated retention effect of 'personalized addon' — an estimate, not a measured result"
+        },
+        "isEstimate": true
+      },
+      "recommendedTiming": {
+        "action": "mid_cycle",
+        "sendAt": "2026-12-12T08:00:00Z"
+      },
+      "notificationDraft": null,
+      "score": 81.0,
+      "approvalValueSar": 6.0,
+      "status": "pending",
+      "outcome": "none",
+      "decidedBy": null,
+      "decidedAt": null,
+      "createdAt": "2026-12-07T09:30:00Z"
+    },
+    {
+      "id": "REC-8CE3DDEB",
+      "customerId": "CUS-000123",
+      "analysisId": "ANL-C3E14ABE",
+      "type": "upgrade_plan",
+      "offer": {
+        "id": "OFR-3C6BDEE9",
+        "customerId": "CUS-000123",
+        "basePlanId": "PLN-150",
+        "targetPlanId": "PLN-200",
+        "discountPct": null,
+        "extraDataGb": null,
+        "benefit": null,
+        "priceSar": null,
+        "validUntil": "2026-12-21",
+        "requiresCustomerConsent": true
+      },
+      "offerId": "OFR-3C6BDEE9",
+      "alternatives": [
+        {
+          "type": "personalized_addon",
+          "offerId": "OFR-C060003A",
+          "summary": {
+            "ar": "إضافة 30 GB بسعر 30 ريال حتى التجديد",
+            "en": "Add 30 GB for 30 SAR until renewal"
+          },
+          "score": 81.0
+        },
+        {
+          "type": "temporary_promotion",
+          "offerId": "OFR-558EB2A5",
+          "summary": {
+            "ar": "خصم ترويجي 10% لدورة واحدة",
+            "en": "10% promotional discount for one cycle"
+          },
+          "score": 33.0
+        }
+      ],
+      "reasons": [
+        {
+          "ar": "بيانات 200 تغطي الاحتياج المتوقع للدورة القادمة 174 GB",
+          "en": "Data 200 covers the expected next-cycle need of 174 GB"
+        },
+        {
+          "ar": "توفير تقديري للعميل 40.0 ريال/شهر",
+          "en": "Estimated customer saving of 40.0 SAR/month"
+        },
+        {
+          "ar": "توجد مؤشرات محتملة لخطر الانتقال (الدرجة 0.3)",
+          "en": "Possible churn-risk indicators present (score 0.3)"
+        }
+      ],
+      "estimatedCustomerBenefit": {
+        "monthlySavingSar": 40.0,
+        "extraDataGb": null,
+        "description": {
+          "ar": "توفير تقديري 40.0 ريال/شهر",
+          "en": "Estimated saving of 40.0 SAR/month"
+        }
+      },
+      "estimatedBusinessImpact": {
+        "monthlyRevenueDeltaSar": 50.0,
+        "offerCostSar": 0.0,
+        "retentionValueNote": {
+          "ar": "أثر تقديري على الاحتفاظ لخيار «ترقية الباقة» — تقدير وليس نتيجة مقيسة",
+          "en": "Estimated retention effect of 'upgrade plan' — an estimate, not a measured result"
+        },
+        "isEstimate": true
+      },
+      "recommendedTiming": {
+        "action": "mid_cycle",
+        "sendAt": "2026-12-12T08:00:00Z"
+      },
+      "notificationDraft": {
+        "ar": "استهلاكك في ازدياد. باقة PLN-200 تمنحك بيانات أكثر بـ 350 ريال شهرياً حتى لا ينفد رصيدك قبل التجديد.",
+        "en": "Your usage is growing. Plan PLN-200 gives you more data for 350 SAR a month, so you don't run out before renewal."
+      },
+      "score": 92.0,
+      "approvalValueSar": 0.0,
+      "status": "pending",
+      "outcome": "none",
+      "decidedBy": null,
+      "decidedAt": null,
+      "createdAt": "2026-12-07T09:30:00Z"
+    },
+    {
+      "id": "REC-40DF918B",
+      "customerId": "CUS-000123",
+      "analysisId": "ANL-C3E14ABE",
+      "type": "keep_plan",
+      "offer": null,
+      "offerId": null,
+      "alternatives": [],
+      "reasons": [
+        {
+          "ar": "خيار مرجعي: بدون تغيير في الباقة أو السعر",
+          "en": "Baseline option: no change to plan or price"
+        }
+      ],
+      "estimatedCustomerBenefit": {
+        "monthlySavingSar": null,
+        "extraDataGb": null,
+        "description": {
+          "ar": "لا تغيير للعميل",
+          "en": "No change for the customer"
+        }
+      },
+      "estimatedBusinessImpact": {
+        "monthlyRevenueDeltaSar": 0.0,
+        "offerCostSar": 0.0,
+        "retentionValueNote": {
+          "ar": "أثر تقديري على الاحتفاظ لخيار «الإبقاء على الباقة» — تقدير وليس نتيجة مقيسة",
+          "en": "Estimated retention effect of 'keep plan' — an estimate, not a measured result"
+        },
+        "isEstimate": true
+      },
+      "recommendedTiming": {
+        "action": "employee_reviewed",
+        "sendAt": null
+      },
+      "notificationDraft": null,
+      "score": 0.0,
+      "approvalValueSar": 0.0,
+      "status": "pending",
+      "outcome": "none",
+      "decidedBy": null,
+      "decidedAt": null,
+      "createdAt": "2026-12-07T09:30:00Z"
+    }
+  ],
+  "alerts": [
+    {
+      "id": "ALR-DB1C8286",
+      "customerId": "CUS-000123",
+      "type": "offer_available",
+      "severity": "low",
+      "reason": {
+        "ar": "يتوفر عرض مخصّص جاهز للمراجعة: بيانات 200 تغطي الاحتياج المتوقع للدورة القادمة 174 GB",
+        "en": "A personalized offer is ready for review: Data 200 covers the expected next-cycle need of 174 GB"
+      },
+      "evidence": [
+        {
+          "metric": "recommendationType",
+          "value": "upgrade_plan",
+          "unit": "type"
+        },
+        {
+          "metric": "score",
+          "value": 92.0,
+          "unit": "score"
+        }
+      ],
+      "status": "open",
+      "createdAt": "2026-12-07T09:30:00Z",
+      "recommendationId": "REC-8CE3DDEB"
+    },
+    {
+      "id": "ALR-BA9A0819",
+      "customerId": "CUS-000123",
+      "type": "negative_feedback_price_fit",
+      "severity": "medium",
+      "reason": {
+        "ar": "تشير ملاحظات حديثة إلى عدم رضا عن سعة البيانات",
+        "en": "Recent feedback shows dissatisfaction with the data allowance"
+      },
+      "evidence": [
+        {
+          "metric": "feedbackId",
+          "value": "FDB-000001",
+          "unit": "id"
+        },
+        {
+          "metric": "topics",
+          "value": "allowance, addons",
+          "unit": "list"
+        }
+      ],
+      "status": "open",
+      "createdAt": "2026-12-07T09:30:00Z",
+      "recommendationId": null
+    },
+    {
+      "id": "ALR-B0D54AC7",
+      "customerId": "CUS-000123",
+      "type": "data_depletion_risk",
+      "severity": "high",
+      "reason": {
+        "ar": "يُتوقع نفاد البيانات في 2026-12-15 قبل التجديد في 2026-12-21",
+        "en": "Data expected to run out on 2026-12-15, before renewal on 2026-12-21"
+      },
+      "evidence": [
+        {
+          "metric": "dailyRate",
+          "value": 6.07,
+          "unit": "GB/day"
+        },
+        {
+          "metric": "remaining",
+          "value": 53.95,
+          "unit": "GB"
+        },
+        {
+          "metric": "depletionDate",
+          "value": "2026-12-15",
+          "unit": "date"
+        }
+      ],
+      "status": "open",
+      "createdAt": "2026-12-07T09:30:00Z",
+      "recommendationId": "REC-8CE3DDEB"
+    }
+  ],
+  "notifications": [],
+  "marketComparison": [
+    {
+      "offerId": "OFR-C-0042",
+      "provider": "mvno_other",
+      "planName": "Sample — 120GB",
+      "monthlyPriceSar": 75.0,
+      "dataAllowanceGb": 120.0,
+      "pricePerGbSar": 0.62,
+      "betterForCustomer": false,
+      "sourceUrl": "https://example.com/synthetic/OFR-C-0042",
+      "lastVerifiedAt": "2026-12-01T09:00:00Z"
+    },
+    {
+      "offerId": "OFR-C-0043",
+      "provider": "zain",
+      "planName": "Sample — 200GB + roaming",
+      "monthlyPriceSar": 320.0,
+      "dataAllowanceGb": 200.0,
+      "pricePerGbSar": 1.6,
+      "betterForCustomer": false,
+      "sourceUrl": "https://example.com/synthetic/OFR-C-0043",
+      "lastVerifiedAt": "2026-12-01T09:00:00Z"
+    }
+  ],
+  "policyStatus": "proposed"
+}

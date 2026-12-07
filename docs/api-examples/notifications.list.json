@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "id": "NTF-1D871FA3",
+      "customerId": "CUS-000123",
+      "recommendationId": "REC-DF3D9CF2",
+      "channel": "sms",
+      "trigger": "mid_cycle",
+      "language": "ar",
+      "message": "استهلاكك هذا الشهر أعلى من المعتاد. أضف 30 GB بسعر خاص 30 ريال حتى تاريخ التجديد.",
+      "status": "sent",
+      "scheduledFor": "2026-12-12T08:00:00Z",
+      "sentAt": "2026-12-07T14:32:21.998056Z",
+      "deliveredAt": null,
+      "respondedAt": null,
+      "isSimulated": true
+    }
+  ],
+  "total": 1,
+  "page": 1,
+  "pageSize": 20
+}

@@ -1,0 +1,9 @@
+{
+  "error": {
+    "code": "import_format_error",
+    "message": {
+      "ar": "الملف الإلزامي subscriptions.csv غير موجود (subscriptions.csv)",
+      "en": "required file subscriptions.csv is missing (subscriptions.csv)"
+    }
+  }
+}

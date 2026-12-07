@@ -1,0 +1,42 @@
+{
+  "items": [
+    {
+      "id": "OFR-C-0042",
+      "provider": "mvno_other",
+      "planName": "Sample — 120GB",
+      "monthlyPriceSar": 75.0,
+      "dataAllowanceGb": 120.0,
+      "benefits": [
+        "Free social media"
+      ],
+      "eligibility": "New lines and port-in",
+      "validUntil": "2026-12-31",
+      "sourceUrl": "https://example.com/synthetic/OFR-C-0042",
+      "lastVerifiedAt": "2026-12-01T09:00:00Z",
+      "isSynthetic": true,
+      "pricePerGbSar": 0.62,
+      "isExpired": false
+    },
+    {
+      "id": "OFR-C-0043",
+      "provider": "zain",
+      "planName": "Sample — 200GB + roaming",
+      "monthlyPriceSar": 320.0,
+      "dataAllowanceGb": 200.0,
+      "benefits": [
+        "10 GB roaming",
+        "Free streaming app"
+      ],
+      "eligibility": "Port-in only",
+      "validUntil": "2027-01-15",
+      "sourceUrl": "https://example.com/synthetic/OFR-C-0043",
+      "lastVerifiedAt": "2026-12-01T09:00:00Z",
+      "isSynthetic": true,
+      "pricePerGbSar": 1.6,
+      "isExpired": false
+    }
+  ],
+  "total": 2,
+  "page": 1,
+  "pageSize": 20
+}

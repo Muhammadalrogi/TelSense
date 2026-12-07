@@ -1,0 +1,9 @@
+{
+  "error": {
+    "code": "invalid_transition",
+    "message": {
+      "ar": "لا يمكن تغيير حالة the recommendation من 'approved' إلى 'approved'.",
+      "en": "Cannot change the recommendation from 'approved' to 'approved'."
+    }
+  }
+}

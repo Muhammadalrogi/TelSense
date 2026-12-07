@@ -1,0 +1,9 @@
+{
+  "error": {
+    "code": "forbidden",
+    "message": {
+      "ar": "ليست لديك صلاحية لهذا الإجراء.",
+      "en": "You do not have permission for this action."
+    }
+  }
+}

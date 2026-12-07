@@ -1,0 +1,61 @@
+{
+  "items": [
+    {
+      "id": "CUS-000123",
+      "regionId": "riyadh",
+      "city": "Riyadh",
+      "planId": "PLN-150",
+      "planName": {
+        "ar": "بيانات 150",
+        "en": "Data 150"
+      },
+      "monthlyPriceSar": 300.0,
+      "segment": "upgrade_required",
+      "fitRatio": 1.21,
+      "depletionDate": "2026-12-15",
+      "churnRiskScore": 0.3,
+      "openAlerts": 4,
+      "pendingRecommendation": true,
+      "isSynthetic": true
+    },
+    {
+      "id": "CUS-000245",
+      "regionId": "makkah",
+      "city": "Jeddah",
+      "planId": "PLN-100",
+      "planName": {
+        "ar": "بيانات 100",
+        "en": "Data 100"
+      },
+      "monthlyPriceSar": 200.0,
+      "segment": "downgrade_opportunity",
+      "fitRatio": 0.21,
+      "depletionDate": null,
+      "churnRiskScore": 0.0,
+      "openAlerts": 3,
+      "pendingRecommendation": true,
+      "isSynthetic": true
+    },
+    {
+      "id": "CUS-000404",
+      "regionId": "qassim",
+      "city": "Buraydah",
+      "planId": "PLN-025",
+      "planName": {
+        "ar": "بيانات 25",
+        "en": "Data 25"
+      },
+      "monthlyPriceSar": 75.0,
+      "segment": "insufficient_data",
+      "fitRatio": 0.73,
+      "depletionDate": null,
+      "churnRiskScore": 0.3,
+      "openAlerts": 0,
+      "pendingRecommendation": false,
+      "isSynthetic": true
+    }
+  ],
+  "total": 3,
+  "page": 1,
+  "pageSize": 20
+}

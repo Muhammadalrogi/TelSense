@@ -1,0 +1,66 @@
+{
+  "id": "REC-DF3D9CF2",
+  "customerId": "CUS-000123",
+  "analysisId": "ANL-C3E14ABE",
+  "type": "personalized_addon",
+  "offer": {
+    "id": "OFR-C060003A",
+    "customerId": "CUS-000123",
+    "basePlanId": "PLN-150",
+    "targetPlanId": null,
+    "discountPct": null,
+    "extraDataGb": 30.0,
+    "benefit": null,
+    "priceSar": 30.0,
+    "validUntil": "2026-12-21",
+    "requiresCustomerConsent": true
+  },
+  "offerId": "OFR-C060003A",
+  "alternatives": [],
+  "reasons": [
+    {
+      "ar": "العجز المتوقع 30 GB فقط، والإضافة أوفر للعميل من الترقية",
+      "en": "Expected shortfall is only 30 GB; an add-on is cheaper than upgrading"
+    },
+    {
+      "ar": "توفير تقديري للعميل 45.0 ريال/شهر",
+      "en": "Estimated customer saving of 45.0 SAR/month"
+    },
+    {
+      "ar": "توجد مؤشرات محتملة لخطر الانتقال (الدرجة 0.3)",
+      "en": "Possible churn-risk indicators present (score 0.3)"
+    }
+  ],
+  "estimatedCustomerBenefit": {
+    "monthlySavingSar": 45.0,
+    "extraDataGb": 30.0,
+    "description": {
+      "ar": "30 GB إضافية تجنّب نفاد البيانات قبل التجديد",
+      "en": "30 GB extra data, avoiding running out before renewal"
+    }
+  },
+  "estimatedBusinessImpact": {
+    "monthlyRevenueDeltaSar": 30.0,
+    "offerCostSar": 6.0,
+    "retentionValueNote": {
+      "ar": "أثر تقديري على الاحتفاظ لخيار «إضافة بيانات مخصّصة» — تقدير وليس نتيجة مقيسة",
+      "en": "Estimated retention effect of 'personalized addon' — an estimate, not a measured result"
+    },
+    "isEstimate": true
+  },
+  "recommendedTiming": {
+    "action": "mid_cycle",
+    "sendAt": "2026-12-12T08:00:00Z"
+  },
+  "notificationDraft": null,
+  "score": 81.0,
+  "approvalValueSar": 6.0,
+  "status": "pending",
+  "outcome": "none",
+  "decidedBy": null,
+  "decidedAt": null,
+  "createdAt": "2026-12-07T09:30:00Z",
+  "customerRegionId": "riyadh",
+  "segment": "upgrade_required",
+  "history": []
+}

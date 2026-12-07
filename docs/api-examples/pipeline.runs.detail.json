@@ -1,0 +1,47 @@
+{
+  "id": "RUN-2BEC7355",
+  "customerId": "CUS-000404",
+  "importId": "IMP-95530E82",
+  "status": "success",
+  "stages": [
+    {
+      "stage": "s1_preparation",
+      "status": "success",
+      "model": "rules-v0",
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "costUsd": 0.0,
+      "durationMs": 0,
+      "error": null,
+      "skipReason": null
+    },
+    {
+      "stage": "s2_needs_analysis",
+      "status": "success",
+      "model": "template-v0",
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "costUsd": 0.0,
+      "durationMs": 0,
+      "error": null,
+      "skipReason": null
+    },
+    {
+      "stage": "s3_offer_optimization",
+      "status": "skipped",
+      "model": "template-v0",
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "costUsd": 0.0,
+      "durationMs": 0,
+      "error": null,
+      "skipReason": "insufficient_data"
+    }
+  ],
+  "startedAt": "2026-12-07T14:32:21.424971Z",
+  "finishedAt": "2026-12-07T14:32:21.426978Z",
+  "totalDurationMs": 0,
+  "totalTokens": 0,
+  "totalCostUsd": 0.0,
+  "customerSegment": "insufficient_data"
+}

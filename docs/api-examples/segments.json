@@ -1,0 +1,48 @@
+{
+  "items": [
+    {
+      "segment": "upgrade_required",
+      "count": 1,
+      "pct": 33.3,
+      "avgFitRatio": 1.21,
+      "topRegions": [
+        {
+          "regionId": "riyadh",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "segment": "optimal_plan",
+      "count": 0,
+      "pct": 0.0,
+      "avgFitRatio": null,
+      "topRegions": []
+    },
+    {
+      "segment": "downgrade_opportunity",
+      "count": 1,
+      "pct": 33.3,
+      "avgFitRatio": 0.21,
+      "topRegions": [
+        {
+          "regionId": "makkah",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "segment": "insufficient_data",
+      "count": 1,
+      "pct": 33.3,
+      "avgFitRatio": 0.73,
+      "topRegions": [
+        {
+          "regionId": "qassim",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "policyStatus": "proposed"
+}

@@ -1,0 +1,6 @@
+{
+  "id": "USR-0001",
+  "name": "Demo Admin",
+  "role": "admin",
+  "approvalLimitSar": null
+}

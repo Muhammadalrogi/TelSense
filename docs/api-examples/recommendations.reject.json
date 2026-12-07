@@ -1,0 +1,61 @@
+{
+  "id": "REC-78E35EA8",
+  "customerId": "CUS-000245",
+  "analysisId": "ANL-74B6359F",
+  "type": "discount_current_plan",
+  "offer": {
+    "id": "OFR-AACE86EE",
+    "customerId": "CUS-000245",
+    "basePlanId": "PLN-100",
+    "targetPlanId": null,
+    "discountPct": 20.0,
+    "extraDataGb": null,
+    "benefit": null,
+    "priceSar": null,
+    "validUntil": "2026-12-21",
+    "requiresCustomerConsent": true
+  },
+  "offerId": "OFR-AACE86EE",
+  "alternatives": [],
+  "reasons": [
+    {
+      "ar": "توفير تقديري للعميل 40.0 ريال/شهر",
+      "en": "Estimated customer saving of 40.0 SAR/month"
+    },
+    {
+      "ar": "تغير تقديري في الإيراد -40.0 ريال/شهر",
+      "en": "Estimated revenue change of -40.0 SAR/month"
+    }
+  ],
+  "estimatedCustomerBenefit": {
+    "monthlySavingSar": 40.0,
+    "extraDataGb": null,
+    "description": {
+      "ar": "توفير تقديري 40.0 ريال/شهر",
+      "en": "Estimated saving of 40.0 SAR/month"
+    }
+  },
+  "estimatedBusinessImpact": {
+    "monthlyRevenueDeltaSar": -40.0,
+    "offerCostSar": 0.0,
+    "retentionValueNote": {
+      "ar": "أثر تقديري على الاحتفاظ لخيار «خصم على الباقة الحالية» — تقدير وليس نتيجة مقيسة",
+      "en": "Estimated retention effect of 'discount current plan' — an estimate, not a measured result"
+    },
+    "isEstimate": true
+  },
+  "recommendedTiming": {
+    "action": "pre_renewal",
+    "sendAt": "2026-12-29T08:00:00Z"
+  },
+  "notificationDraft": null,
+  "score": 20.0,
+  "approvalValueSar": 40.0,
+  "status": "rejected",
+  "outcome": "none",
+  "decidedBy": "USR-0001",
+  "decidedAt": "2026-12-07T14:32:21.906525Z",
+  "createdAt": "2026-12-07T09:30:00Z",
+  "customerRegionId": "makkah",
+  "segment": "downgrade_opportunity"
+}
