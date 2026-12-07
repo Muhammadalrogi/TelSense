@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { ArrowRight, Compass, Sparkles } from 'lucide-react';
+import { ArrowRight, Compass, HandCoins, Sparkles } from 'lucide-react';
 import { useI18n, type StringKey } from '../i18n';
 import { useDemo } from '../store/demo';
 import { customerById, DATA } from '../store/seed';
@@ -11,6 +11,7 @@ import { Donut, HBars, LineChart } from '../components/charts';
 import { ActivityFeed, Kpi } from '../components/Widgets';
 import { ACTIONABLE } from '../services/engine';
 import { dailyUsage, portfolio, regionStats, segmentCounts, SEGMENTS } from '../services/analytics';
+import { monthImpact } from '../services/roi';
 import { useTour } from '../tour/TourContext';
 import { CustomerCell, Prov } from './common';
 
@@ -26,6 +27,7 @@ export function Overview() {
     .sort((a, b) => ({ high: 0, medium: 1, low: 2 }[a.priority] - { high: 0, medium: 1, low: 2 }[b.priority]) || (view.analyses[b.customerId].fitRatio ?? 0) - (view.analyses[a.customerId].fitRatio ?? 0)).slice(0, 6);
   const alertTypes = Object.entries(view.alertList.filter((a) => a.status === 'open' || a.status === 'in_review').reduce((m, a) => { m[a.type] = (m[a.type] ?? 0) + 1; return m; }, {} as Record<string, number>)).sort((a, b) => b[1] - a[1]);
   const regions = regionStats(view, state).sort((a, b) => b.segPct.upgrade_required - a.segPct.upgrade_required).slice(0, 6);
+  const impact = monthImpact(view);
   const lastRun = state.runs.find((r) => r.scope === 'batch' && r.status === 'success');
   return (
     <div className="stack">
@@ -52,6 +54,14 @@ export function Overview() {
         <Kpi label={t('ov.k.pending')} value={fmt.num(k.pending)} foot={t('ov.k.pendingFoot', { n: k.approved })} />
         <Kpi label={t('ov.k.revenue')} value={fmt.sarSigned(k.revenueDelta)} est foot={t('ov.k.revenueFoot')} />
       </div>
+
+      <Card title={t('ov.impact.title')} actions={<><Prov kind="estimated" /><button className="link small row gap-1" onClick={() => nav({ page: 'roi' })}><HandCoins size={14} aria-hidden />{t('ov.impact.link')}</button></>} pad={false}>
+        <div className="kpis kpis-inline" style={{ borderBlockEnd: 0, padding: '0 20px 14px' }}>
+          <Kpi label={t('ov.impact.approved')} value={fmt.num(impact.approved)} />
+          <Kpi label={t('ov.impact.atRisk')} value={fmt.num(impact.atRisk)} />
+          <Kpi label={t('ov.impact.revenue')} value={fmt.sarSigned(impact.revenue)} est />
+        </div>
+      </Card>
 
       <div className="grid g-12">
         <Card className="span-4" title={t('ov.segments')} actions={<button className="link small" onClick={() => nav({ page: 'segments' })}>{t('common.details')}</button>} tour="segment-donut">
