@@ -108,7 +108,7 @@ function WelcomeScreen({ onStart, onSkip }: { onStart: (mode: TourMode) => void;
         </div>
         <div className="welcome-quick">
           <Button variant="secondary" size="sm" iconStart={<Sparkles size={16} aria-hidden />} onClick={() => onStart('quick')}>{t('tour.quick')}</Button>
-          <span className="small muted">{t('tour.quickSub', { n: stepsFor('quick').length })}</span>
+          <span className="small muted">{t('tour.quickSub', { n: stepsFor('quick').length })} — {t('tour.quickDesc')}</span>
         </div>
         <p className="welcome-foot small muted"><FlaskConical size={14} aria-hidden />{t('demo.note')} {t('welcome.restartHint')}</p>
       </div>
@@ -258,8 +258,8 @@ function TourOverlay({ steps, mode, step, setStep, onClose }: { steps: Step[]; m
           )}
           {step === 0 && (
             <div className="tour-modes" role="group" aria-label={t('tour.start')}>
-              <button type="button" className="tour-mode" onClick={() => go(1, 'full')}><strong>{t('tour.full')}</strong><span>{t('tour.fullSub', { n: stepsFor('full').length })}</span></button>
-              <button type="button" className="tour-mode" onClick={() => go(1, 'quick')}><strong>{t('tour.quick')}</strong><span>{t('tour.quickSub', { n: stepsFor('quick').length })}</span></button>
+              <button type="button" className="tour-mode" onClick={() => go(1, 'full')}><strong>{t('tour.full')}</strong><span>{t('tour.fullSub', { n: stepsFor('full').length })}</span><span className="tour-mode-desc">{t('tour.fullDesc')}</span></button>
+              <button type="button" className="tour-mode" onClick={() => go(1, 'quick')}><strong>{t('tour.quick')}</strong><span>{t('tour.quickSub', { n: stepsFor('quick').length })}</span><span className="tour-mode-desc">{t('tour.quickDesc')}</span></button>
             </div>
           )}
           {step === 0 && heroRec(c).status !== 'pending' && (
