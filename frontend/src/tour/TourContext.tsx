@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, Check, CircleCheck, Compass, FlaskConical, Languages, MousePointerClick, Play, RotateCcw, X } from 'lucide-react';
+import { STRINGS } from '../i18n/strings';
 import { useI18n, type StringKey } from '../i18n';
 import { HERO_ID, useDemo, type View } from '../store/demo';
 import type { DemoState, Route } from '../store/types';
@@ -34,6 +35,7 @@ export const STEPS: Step[] = [
   { id: 'c360', route: () => ({ role: 'admin', page: 'customers', id: HERO_ID }), target: '[data-tour="c360-header"]' },
   { id: 'apps', route: () => ({ role: 'admin', page: 'customers', id: HERO_ID, tab: 'apps' }), target: '[data-tour="app-usage"]' },
   { id: 'forecast', route: () => ({ role: 'admin', page: 'customers', id: HERO_ID, tab: 'usage' }), target: '[data-tour="forecast-chart"]' },
+  { id: 'compare', route: () => ({ role: 'admin', page: 'customers', id: HERO_ID, tab: 'offers' }), target: '[data-tour="offer-compare"]', quickOnly: true },
   { id: 'stages', route: () => ({ role: 'admin', page: 'customers', id: HERO_ID, tab: 'analysis' }), target: '[data-tour="ai-stages"]' },
   { id: 'market', route: () => ({ role: 'admin', page: 'market' }), target: '[data-tour="market-compare"]' },
   { id: 'rec', route: reviewRoute, target: '[data-tour="rv-evidence"]' },
@@ -46,7 +48,8 @@ export const STEPS: Step[] = [
 ];
 
 /** Quick demo (judge mode): the shortest path from AI insight to a modified, approved and delivered offer. */
-const QUICK = ['welcome', 'aiInsights', 'glance', 'forecast', 'rec', 'modify', 'approve', 'send', 'status'];
+// quick demo: skips what telecom CRMs already have (360 view, segments, dashboards, campaigns) and shows only what is different
+const QUICK = ['welcome', 'forecast', 'compare', 'rec', 'modify', 'approve', 'send'];
 export const stepsFor = (mode: TourMode) => (mode === 'quick' ? STEPS.filter((x) => QUICK.includes(x.id)) : STEPS.filter((x) => !x.quickOnly));
 const STEPS_ALL_INDEX: Record<string, number> = Object.fromEntries(STEPS.map((x, i) => [x.id, i]));
 
@@ -245,7 +248,7 @@ function TourOverlay({ steps, mode, step, setStep, onClose }: { steps: Step[]; m
   // move focus to the popover on every step so keyboard and screen-reader users start from the explanation
   useEffect(() => { popRef.current?.focus({ preventScroll: true }); }, [step]);
   const last = step === STEPS.length - 1;
-  const k = (suffix: string) => `tour.${s.id}.${suffix}` as StringKey;
+  const k = (suffix: string) => { const q = `tour.${s.id}.q.${suffix}`; return (mode === 'quick' && q in STRINGS ? q : `tour.${s.id}.${suffix}`) as StringKey; };
   const pad = 6;
 
   return createPortal(

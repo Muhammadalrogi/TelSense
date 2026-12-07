@@ -1,5 +1,5 @@
 import {
-  createContext, useCallback, useContext, useEffect, useId, useRef, useState,
+  createContext, forwardRef, useCallback, useContext, useEffect, useId, useRef, useState,
   type ButtonHTMLAttributes, type ReactNode, type InputHTMLAttributes, type TextareaHTMLAttributes, type SelectHTMLAttributes,
 } from 'react';
 import { createPortal } from 'react-dom';
@@ -17,17 +17,17 @@ export function Num({ children, className }: { children: ReactNode; className?: 
 }
 
 type BtnVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'danger-outline';
-export function Button({ variant = 'secondary', size = 'md', iconStart, iconEnd, loading, className, children, ...rest }:
-  ButtonHTMLAttributes<HTMLButtonElement> & { variant?: BtnVariant; size?: 'sm' | 'md' | 'lg'; iconStart?: ReactNode; iconEnd?: ReactNode; loading?: boolean }) {
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: BtnVariant; size?: 'sm' | 'md' | 'lg'; iconStart?: ReactNode; iconEnd?: ReactNode; loading?: boolean };
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({ variant = 'secondary', size = 'md', iconStart, iconEnd, loading, className, children, ...rest }, ref) {
   return (
-    <button type="button" {...rest} className={cx('btn', `btn-${variant}`, `btn-${size}`, loading && 'is-loading', className)}
+    <button ref={ref} type="button" {...rest} className={cx('btn', `btn-${variant}`, `btn-${size}`, loading && 'is-loading', className)}
       aria-busy={loading || undefined} disabled={rest.disabled || loading}>
       {loading ? <LoaderCircle className="spin" size={16} aria-hidden /> : iconStart}
       {children && <span>{children}</span>}
       {!loading && iconEnd}
     </button>
   );
-}
+});
 
 export function IconButton({ label, children, variant = 'ghost', size = 'md', className, ...rest }:
   ButtonHTMLAttributes<HTMLButtonElement> & { label: string; variant?: 'ghost' | 'secondary' | 'primary'; size?: 'sm' | 'md' }) {

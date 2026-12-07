@@ -6,7 +6,7 @@ import { PERSONAS, regionById } from '../store/reference';
 import { Button, Card, Num, PageHeader } from '../components/ui';
 import { NotifStatusPill, RecTypeChip, SegmentBadge, SeverityPill } from '../components/ui/status';
 import { DecisionButtons, useDecision } from '../components/Decision';
-import { ActivityFeed, Kpi } from '../components/Widgets';
+import { Kpi } from '../components/Widgets';
 import { ACTIONABLE } from '../services/engine';
 import { CustomerCell, useScope } from './common';
 import { AiInsights, RoleIntro } from '../components/AiInsights';
@@ -25,13 +25,13 @@ export function EmployeeHome() {
     <div className="stack">
       <PageHeader title={t('nav.home')} subtitle={`${L(PERSONAS.employee.name)} · ${t('emp.sub', { regions: PERSONAS.employee.regions.map((r) => L(regionById[r].name)).join(' · ') })}`} />
       <RoleIntro role="employee" />
-      <AiInsights scope={scope} role="employee" />
       <div className="kpis" data-tour="kpis">
         <Kpi label={t('emp.k.pending')} value={fmt.num(pending.length)} foot={t('emp.k.high', { n: pending.filter((r) => r.priority === 'high').length })} />
         <Kpi label={t('emp.k.alerts')} value={fmt.num(alerts.length)} />
         <Kpi label={t('emp.k.today')} value={fmt.num(today)} />
         <Kpi label={t('emp.k.limit')} value={fmt.sar(PERSONAS.employee.approvalLimitSar)} foot={t('emp.k.limitFoot')} />
       </div>
+      <AiInsights scope={scope} role="employee" />
       <div className="grid g-12">
         <Card className="span-8" title={t('emp.queue')} subtitle={t('emp.queueSub')} actions={<button className="link small" onClick={() => nav({ page: 'recommendations' })}>{t('common.viewAll')}</button>} pad={false}>
           <div className="rec-list">
@@ -61,7 +61,6 @@ export function EmployeeHome() {
               <div key={n.id} className="li"><span className="col grow" style={{ alignItems: 'flex-start' }}><span className="small strong">{L(customerById[n.customerId].name)}</span><span className="small muted"><Num>{fmt.dateTime(n.scheduledFor ?? 0)}</Num></span></span><NotifStatusPill status={n.status} /></div>
             ))}{upcoming.length === 0 && <p className="small muted" style={{ padding: '0 20px 16px' }}>{t('nt.noUpcoming')}</p>}</div>
           </Card>
-          <Card title={t('ov.activity')} pad={false}><ActivityFeed items={state.activity} limit={5} empty={t('ov.activityEmpty')} /></Card>
         </div>
       </div>
       <Button variant="ghost" iconEnd={<ArrowRight size={16} className="flip-rtl" />} onClick={() => nav({ page: 'customers', id: HERO_ID })} style={{ alignSelf: 'flex-start' }}>{t('emp.example')}</Button>

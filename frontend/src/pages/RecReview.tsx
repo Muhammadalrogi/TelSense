@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowLeft, ArrowUpRight, Ban, BadgeCheck, CalendarClock, Check, CircleAlert, CircleSlash, FileSearch, Info, MessageSquareText, RotateCw, Send, ShieldCheck, TriangleAlert, Undo2, UserRound,
+  ArrowLeft, ArrowUpRight, Ban, BadgeCheck, PencilLine, CalendarClock, Check, CircleAlert, CircleSlash, FileSearch, Info, MessageSquareText, RotateCw, Send, ShieldCheck, TriangleAlert, Undo2, UserRound,
 } from 'lucide-react';
 import { useI18n, type StringKey } from '../i18n';
 import { snapshotForUndo, useDemo } from '../store/demo';
@@ -51,12 +51,12 @@ export function RecReview({ rec }: { rec: Recommendation }) {
       />
 
       {/* who is who: removes the sender/receiver ambiguity */}
-      <section className="card rv-roles" aria-label={t('rv.roles')} data-tour="rv-roles">
-        <div className="rv-role"><span className="rv-role-k">{t('rv.role.origin')}</span><span className="rv-role-v"><StageBadge n={3} />{t('rv.role.originV')}</span></div>
-        <div className="rv-role"><span className="rv-role-k">{t('rv.role.reviewer')}</span><span className="rv-role-v">{L(reviewer.name)}<span className="muted small">· {L(reviewer.title)}</span></span></div>
-        <div className="rv-role"><span className="rv-role-k">{t('rv.role.approver')}</span><span className="rv-role-v">{decider ? L(decider.name) : rec.requiresEscalation ? t('rv.role.approverAdmin') : t('rv.role.approverReviewer')}</span></div>
-        <div className="rv-role"><span className="rv-role-k">{t('rv.role.recipient')}</span><span className="rv-role-v">{L(c.name)}<span className="muted small">· {t('rv.role.recipientV')}</span></span></div>
-      </section>
+      <p className="rv-roles small" aria-label={t('rv.roles')} data-tour="rv-roles">
+        <span className="rv-role"><StageBadge n={3} /><span className="muted">{t('rv.role.origin')}:</span> {t('rv.role.originV')}</span>
+        <span className="rv-role"><span className="muted">{t('rv.role.reviewer')}:</span> {L(reviewer.name)}</span>
+        <span className="rv-role"><span className="muted">{t('rv.role.approver')}:</span> {decider ? L(decider.name) : rec.requiresEscalation ? t('rv.role.approverAdmin') : t('rv.role.approverReviewer')}</span>
+        <span className="rv-role"><span className="muted">{t('rv.role.recipient')}:</span> {L(c.name)}</span>
+      </p>
 
       <ol className="rv-steps" aria-label={t('rv.progress')}>
         {(['evidence', 'decide', 'deliver', 'track'] as const).map((k, i) => (
@@ -128,8 +128,9 @@ function Decide({ rec }: { rec: Recommendation }) {
   const ai = view.aiRecs[rec.customerId];
   const choices = useMemo(() => [ai.option, ...ai.alternatives.filter((o) => o.type !== 'keep_plan')], [ai]);
   const [pick, setPick] = useState(0);
+  const [editing, setEditing] = useState(false);
   const [d, setD] = useState<OfferDraft>(() => draftOf(rec.option));
-  useEffect(() => { setD(draftOf(rec.option)); setPick(0); }, [rec.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setD(draftOf(rec.option)); setPick(0); setEditing(false); }, [rec.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const decided = rec.status !== 'pending' && rec.status !== 'escalated';
   const adminTurn = rec.status === 'escalated' && state.route.role === 'admin';
@@ -166,6 +167,7 @@ function Decide({ rec }: { rec: Recommendation }) {
 
   // guided tour: "Do it for me" runs the same handlers a person would use
   const demoEdit = () => {
+    setEditing(true);
     if (kind === 'plan') set({ discountPct: 10, durationMonths: 3 });
     else if (kind === 'addon') set({ extraDataGb: ADDON_SIZES.find((g) => g > (d.extraDataGb ?? 0)) ?? RULES.maxExtraGb });
     else if (kind === 'discount') set({ discountPct: Math.min(RULES.maxDiscountPct, d.discountPct + 5) });
@@ -184,7 +186,14 @@ function Decide({ rec }: { rec: Recommendation }) {
       actions={<RecStatus status={rec.status} />}>
       <div className="rv-dec">
         <div className="stack">
-          {editable && (
+          {editable && !editing && (
+            <div className="rv-final">
+              <div className="row gap-2 wrap"><RecTypeChip type={rec.type} /><span className="tag tag-brand">{t('rv.dec.aiPick')}</span></div>
+              <p className="rv-offer">{L(final.summary)}</p>
+              <div><Button iconStart={<PencilLine size={16} />} onClick={() => setEditing(true)} data-tour="rv-edit">{t('rv.dec.edit')}</Button></div>
+            </div>
+          )}
+          {editable && editing && (
             <div>
               <div className="field-label">{t('rv.dec.startFrom')}</div>
               <div className="rv-choices" role="radiogroup" aria-label={t('rv.dec.startFrom')}>
@@ -201,7 +210,7 @@ function Decide({ rec }: { rec: Recommendation }) {
             </div>
           )}
 
-          {editable ? (
+          {editable ? (editing && (
             <div className="rv-fields" data-tour="rv-fields">
               {kind === 'plan' && (
                 <Field label={t('rv.f.plan')} htmlFor="rv-plan">
@@ -243,7 +252,7 @@ function Decide({ rec }: { rec: Recommendation }) {
                 ))}
               </fieldset>
             </div>
-          ) : (
+          )) : (
             <div className="rv-final">
               <div className="row gap-2 wrap"><RecTypeChip type={rec.type} />{rec.option.edited && <Tag>{t('rv.edited')}</Tag>}</div>
               <p className="strong">{L(rec.option.summary)}</p>
@@ -269,7 +278,7 @@ function Decide({ rec }: { rec: Recommendation }) {
           {editable && <>
             <Button variant="ghost" iconStart={<CircleSlash size={16} />} onClick={() => dec.open(rec, 'no_action')}>{t('dec.noAction')}</Button>
             <Button variant="danger-outline" iconStart={<Ban size={16} />} onClick={() => dec.open(rec, 'reject')}>{t('dec.reject')}</Button>
-            {isModified && <Button iconStart={<Undo2 size={16} />} onClick={() => choose(0)}>{t('rv.resetAi')}</Button>}
+            {isModified && <Button iconStart={<Undo2 size={16} />} onClick={() => { choose(0); setEditing(false); }}>{t('rv.resetAi')}</Button>}
             <Button variant="primary" disabled={blocking} iconStart={mustEscalate ? <ArrowUpRight size={16} /> : <BadgeCheck size={16} />} onClick={approve} data-tour="rv-approve">
               {mustEscalate ? t('dec.escalate') : isModified ? t('rv.approveModified') : t('rv.approveOriginal')}
             </Button>
@@ -290,8 +299,10 @@ function Compare({ aiOpt, finalOpt, qAi, q, showFinal }: { aiOpt: OfferOption; f
     { k: t('rv.c.saving'), ai: fmt.sarSigned(qAi.customerSavingSar), me: fmt.sarSigned(q.customerSavingSar), tip: t('rv.c.savingTip') },
     { k: t('rv.c.capacity'), ai: `${cap(qAi)} / ${fmt.gb(qAi.predictedGb)}`, me: `${cap(q)} / ${fmt.gb(q.predictedGb)}`, tip: t('rv.c.capacityTip') },
     { k: t('rv.c.revenue'), ai: fmt.sarSigned(qAi.revenueDeltaSar), me: fmt.sarSigned(q.revenueDeltaSar) },
-    { k: t('rv.c.cost'), ai: fmt.sar(qAi.offerCostSar), me: fmt.sar(q.offerCostSar) },
-    { k: t('rv.c.duration', { n: q.durationMonths }), ai: fmt.sarSigned(qAi.revenueOverDurationSar), me: fmt.sarSigned(q.revenueOverDurationSar) },
+    ...(showFinal ? [
+      { k: t('rv.c.cost'), ai: fmt.sar(qAi.offerCostSar), me: fmt.sar(q.offerCostSar) },
+      { k: t('rv.c.duration', { n: q.durationMonths }), ai: fmt.sarSigned(qAi.revenueOverDurationSar), me: fmt.sarSigned(q.revenueOverDurationSar) },
+    ] : []),
   ];
   return (
     <div className="rv-compare" data-tour="rv-compare">

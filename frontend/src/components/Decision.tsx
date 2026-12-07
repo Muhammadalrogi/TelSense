@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Ban, CalendarClock, Check, CircleSlash, Eye, PencilLine, Send, TriangleAlert } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Ban, CalendarClock, Check, CircleSlash, Eye, MoreHorizontal, PencilLine, Send, TriangleAlert } from 'lucide-react';
+import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from './ui/shadcn/popover';
 import { useI18n, type StringKey } from '../i18n';
 import { STRINGS } from '../i18n/strings';
 import { snapshotForUndo, useDemo, type Decision } from '../store/demo';
@@ -242,17 +243,21 @@ export function DecisionButtons({ rec, open, compact, onDetails }: { rec: Recomm
       </div>
     );
   }
+  // progressive disclosure: the two common decisions are visible; the rest sit behind "More actions"
   return (
-    <div className={cx('col gap-2 dec-btns', compact && 'dec-btns-compact')} data-tour="rec-actions">
-      <div className="row gap-2 wrap">
-        <Button variant="primary" size={size} iconStart={<PencilLine size={16} />} onClick={review} data-tour="review-btn">{t('sr.review')}</Button>
-        <Button size={size} iconStart={<Check size={16} />} onClick={() => open(rec, 'approve')} data-tour="approve-btn">{t('dec.quickApprove')}</Button>
-      </div>
-      <div className="row gap-2 wrap dec-btns-secondary" role="group" aria-label={t('dec.moreActions')}>
-        <Button size={size} variant="ghost" iconStart={<Eye size={16} />} onClick={() => open(rec, 'preview')} data-tour="preview-btn">{t('dec.preview')}</Button>
-        <Button size={size} variant="ghost" iconStart={<CircleSlash size={16} />} onClick={() => open(rec, 'no_action')}>{t('dec.noAction')}</Button>
-        <Button size={size} variant="danger-outline" iconStart={<Ban size={16} />} onClick={() => open(rec, 'reject')}>{t('dec.reject')}</Button>
-      </div>
+    <div className={cx('row gap-2 wrap dec-btns', compact && 'dec-btns-compact')} data-tour="rec-actions">
+      <Button variant="primary" size={size} iconStart={<PencilLine size={16} />} onClick={review} data-tour="review-btn">{t('sr.review')}</Button>
+      <Button size={size} iconStart={<Check size={16} />} onClick={() => open(rec, 'approve')} data-tour="approve-btn">{t('dec.quickApprove')}</Button>
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button size={size} variant="ghost" iconStart={<MoreHorizontal size={16} />} aria-label={t('dec.moreActions')}>{compact ? null : t('dec.moreActions')}</Button>
+        </PopoverTrigger>
+        <PopoverContent className="dec-more" align="end">
+          <PopoverClose asChild><button type="button" className="dec-more-i" onClick={() => open(rec, 'preview')} data-tour="preview-btn"><Eye size={16} aria-hidden />{t('dec.preview')}</button></PopoverClose>
+          <PopoverClose asChild><button type="button" className="dec-more-i" onClick={() => open(rec, 'no_action')}><CircleSlash size={16} aria-hidden />{t('dec.noAction')}</button></PopoverClose>
+          <PopoverClose asChild><button type="button" className="dec-more-i dec-more-danger" onClick={() => open(rec, 'reject')}><Ban size={16} aria-hidden />{t('dec.reject')}</button></PopoverClose>
+        </PopoverContent>
+      </Popover>
     </div>
   );
 }

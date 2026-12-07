@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Compass, HandCoins } from 'lucide-react';
+import { ArrowRight, Compass, HandCoins } from 'lucide-react';
 import { useI18n, type StringKey } from '../i18n';
 import { useDemo } from '../store/demo';
 import { customerById } from '../store/seed';
@@ -37,7 +37,17 @@ export function Overview() {
         actions={<Button iconStart={<Compass size={16} />} onClick={() => tour.start()}>{t('tour.start')}</Button>} />
 
       <RoleIntro role="admin" />
-      <AiInsights scope={allIds} role="admin" />
+      <section className="hero" data-tour="hero">
+        <div className="grow">
+          <h2>{t('ov.heroTitle', { n: k.pending, d: k.depSoon })}</h2>
+          <p>{t('ov.heroBody')}</p>
+        </div>
+        <div className="row gap-2 wrap">
+          <Button className="btn-highlight" iconEnd={<ArrowRight size={16} className="flip-rtl" />} onClick={() => nav({ page: 'recommendations' })}>{t('ov.reviewQueue')}</Button>
+          <Button className="btn-onbrand" onClick={() => nav({ page: 'customers', id: 'CUS-000123' })}>{t('ov.openExample')}</Button>
+        </div>
+        <div className="hero-geo" aria-hidden><i className="sq" /><i className="sq2" /><i className="ln" style={{ right: 40, top: 0 }} /><i className="ln" style={{ right: 150, top: 30 }} /></div>
+      </section>
 
       <div className="kpis" data-tour="kpis">
         <Kpi label={t('ov.k.analyzed')} value={fmt.num(k.analyzed)} foot={<Prov kind="simulated" />} />
@@ -47,6 +57,8 @@ export function Overview() {
         <Kpi label={t('ov.k.pending')} value={fmt.num(k.pending)} foot={t('ov.k.pendingFoot', { n: k.approved })} />
         <Kpi label={t('ov.k.revenue')} value={fmt.sarSigned(k.revenueDelta)} est foot={t('ov.k.revenueFoot')} />
       </div>
+
+      <AiInsights scope={allIds} role="admin" />
 
       <Card title={t('ov.impact.title')} actions={<><Prov kind="estimated" /><button className="link small row gap-1" onClick={() => nav({ page: 'roi' })}><HandCoins size={14} aria-hidden />{t('ov.impact.link')}</button></>} pad={false}>
         <div className="kpis kpis-inline" style={{ borderBlockEnd: 0, padding: '0 20px 14px' }}>

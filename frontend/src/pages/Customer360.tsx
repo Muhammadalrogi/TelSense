@@ -353,21 +353,20 @@ function AnalysisTab({ id }: { id: string }) {
   return (
     <div className="grid g-12">
       <Card className="span-12" title={<><Workflow size={16} aria-hidden />{t('an.title')}</>} subtitle={t('an.sub')} actions={<button className="link small" onClick={() => nav({ page: 'pipelines', id: run?.id })}>{t('an.openPipeline')}</button>} tour="ai-stages">
-        <div className="mini-flow">
+        <ol className="sflow">
           {stages.map((s, i) => (
-            <div key={s.key} className="mini-node">
-              <div className="row gap-2"><StageBadge n={s.n} /><strong className="small">{t(`stage.${s.key}` as StringKey)}</strong><span className="end" /><AiChip status={run && run.customerId === id ? run.stages[i].status : 'success'} compact /></div>
-              <span className="small muted">{s.llm ? t('an.llm') : t('an.rules')}</span>
-              <ul className="small">{s.out.slice(0, 3).map((o, k) => <li key={k}>{o}</li>)}</ul>
-              <ArrowRight size={18} className="flip-rtl mini-arrow" aria-hidden />
-            </div>
+            <li key={s.key} className="sflow-n">
+              <div className="sflow-h"><StageBadge n={s.n} /><strong>{t(`stage.${s.key}` as StringKey)}</strong></div>
+              <div className="row gap-2 wrap sflow-meta"><AiChip status={run && run.customerId === id ? run.stages[i].status : 'success'} compact /><span className="small muted">{s.llm ? t('an.llm') : t('an.rules')}</span></div>
+              <ul className="sflow-out">{s.out.slice(0, 2).map((o, k) => <li key={k}>{o}</li>)}</ul>
+            </li>
           ))}
-          <div className="mini-node mini-node-ops">
-            <div className="row gap-2"><StageBadge n={4} /><strong className="small">{t('stage.s4')}</strong><span className="end" />{s4n ? <NotifStatusPill status={s4n.status} /> : <span className="small muted">{t('wf.s.waiting')}</span>}</div>
-            <span className="small muted">{t('stage.s4.sub')}</span>
-            <ul className="small">{(['out1', 'out2', 'out3'] as const).map((k) => <li key={k}>{t(`stage.s4.${k}` as StringKey)}</li>)}</ul>
-          </div>
-        </div>
+          <li className="sflow-n sflow-ops">
+            <div className="sflow-h"><StageBadge n={4} /><strong>{t('stage.s4')}</strong></div>
+            <div className="row gap-2 wrap sflow-meta">{s4n ? <NotifStatusPill status={s4n.status} /> : <span className="small muted">{t('wf.s.waiting')}</span>}<span className="small muted">{t('stage.s4.sub')}</span></div>
+            <ul className="sflow-out">{(['out1', 'out2'] as const).map((k) => <li key={k}>{t(`stage.s4.${k}` as StringKey)}</li>)}</ul>
+          </li>
+        </ol>
       </Card>
       <Card className="span-6" title={t('an.evidence')}>
         <ul className="evlist">{a.evidence.map((e, i) => <li key={i}><CircleDot size={12} aria-hidden />{L(e)}</li>)}</ul>
@@ -406,7 +405,7 @@ function OffersTab({ id }: { id: string }) {
   ];
   return (
     <div className="stack">
-      <Card title={t('off.compare')} subtitle={t('off.need', { gb: fmt.gb(Math.round(need)) })} actions={<IllustrativePrices />} pad={false}>
+      <Card title={t('off.compare')} subtitle={t('off.need', { gb: fmt.gb(Math.round(need)) })} actions={<IllustrativePrices />} pad={false} tour="offer-compare">
         <div className="cmp-scroll" tabIndex={0} role="region" aria-label={t('off.compare')}>
           <div className="cmp-grid" style={{ gridTemplateColumns: `140px repeat(${cols.length}, minmax(150px, 1fr))` }}>
             <div className="cmp-h" />
