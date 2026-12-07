@@ -78,7 +78,7 @@ def test_user_import_respects_budget(db_session, fake_client, parsed, monkeypatc
     assert fake_client.calls == 2
 
 
-def test_llm_off_by_default_without_env(monkeypatch):
+def test_llm_off_in_tests_even_with_live_config(monkeypatch):
     for v in ("LLM_MODE", "LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"):
         monkeypatch.delenv(v, raising=False)
     from app.settings import get_settings

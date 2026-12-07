@@ -2,6 +2,17 @@ import pytest
 from fastapi.testclient import TestClient
 
 
+@pytest.fixture(autouse=True)
+def _no_live_llm(monkeypatch):
+    """Tests never call a real model, even if backend/.env sets LLM_MODE=live (env beats .env)."""
+    from app.settings import get_settings
+
+    monkeypatch.setenv("LLM_MODE", "off")
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
 @pytest.fixture
 def app(tmp_path, monkeypatch):
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{(tmp_path / 'test.db').as_posix()}")
