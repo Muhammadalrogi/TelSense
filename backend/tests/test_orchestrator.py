@@ -1,5 +1,8 @@
 from datetime import date
 
+from telsense_ai.config import load_policy
+from telsense_ai.s1.reader import read_import
+
 from app.services.orchestrator import finish_import_job, run_import, start_import_job
 from app.tables import (
     AlertRow,
@@ -12,8 +15,7 @@ from app.tables import (
     RecommendationRow,
     alert_row_from_model,
 )
-from telsense_ai.config import load_policy
-from tests.conftest import make_bundle, make_parsed
+from tests.conftest import SAMPLE_IMPORT_DIR, make_bundle, make_parsed
 
 AS_OF = date(2026, 12, 7)
 
@@ -69,12 +71,16 @@ def test_forecast_fields_copied_to_customer(db_session, sample_parsed):
     assert c.depletion_date is not None  # 6 GB/day on 150 GB runs out before renewal
 
 
-def test_reimport_no_duplicates_and_expires_old(db_session, sample_parsed):
-    for _ in range(2):
-        _import(db_session, sample_parsed)
-    assert db_session.query(CustomerRow).count() == 3
-    per_run = 1  # the A0 stub creates one recommendation per customer
+def test_reimport_no_duplicates_and_expires_old(db_session):
+    # Real C1 samples: CUS-000123 gets recommendations from the real stages (the fake
+    # bundles in `sample_parsed` have no billing/subscription detail → insufficient_data).
+    parsed = read_import(SAMPLE_IMPORT_DIR)
+    _import(db_session, parsed)
     q = db_session.query(RecommendationRow).filter_by(customer_id="CUS-000123")
+    per_run = q.filter_by(status="pending").count()
+    assert per_run >= 1
+    _import(db_session, parsed)
+    assert db_session.query(CustomerRow).count() == 3
     assert q.filter_by(status="pending").count() <= per_run
     assert q.filter_by(status="expired").count() >= 1
     expired = q.filter_by(status="expired").first()

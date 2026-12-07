@@ -1,9 +1,10 @@
 import time
 
 import pytest
+from telsense_ai.config import load_policy
+
 from app.services import seed
 from app.tables import CustomerRow, PlanRow, RecommendationRow, UserRow
-from telsense_ai.config import load_policy
 
 
 @pytest.fixture
@@ -55,16 +56,17 @@ def test_reset_demo(db_session, seed_source):
     )
 
 
-def test_reset_endpoint(client, seed_source):
-    r = client.post("/api/admin/demo/reset")
+def test_reset_endpoint(client, seed_source, admin_headers):
+    r = client.post("/api/admin/demo/reset", headers=admin_headers)
     assert r.status_code == 200 and r.json()["customers"] == 3
 
 
 def test_boot_seeds_when_enabled(tmp_path, monkeypatch, sample_parsed):
+    from fastapi.testclient import TestClient
+
     from app import db
     from app.main import create_app
     from app.settings import get_settings
-    from fastapi.testclient import TestClient
 
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{(tmp_path / 'boot.db').as_posix()}")
     monkeypatch.setenv("SEED_ON_BOOT", "true")
