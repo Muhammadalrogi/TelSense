@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { ArrowRight, Compass, HandCoins, Sparkles } from 'lucide-react';
 import { useI18n, type StringKey } from '../i18n';
 import { useDemo } from '../store/demo';
-import { customerById, DATA } from '../store/seed';
+import { customerById } from '../store/seed';
 import { regionById } from '../store/reference';
 import type { AlertType } from '../store/types';
 import { Button, Card, Num, PageHeader } from '../components/ui';
@@ -110,7 +110,6 @@ export function Overview() {
           <ActivityFeed items={state.activity} limit={6} empty={t('ov.activityEmpty')} />
         </Card>
       </div>
-      <p className="small muted">{t('ov.footer', { n: DATA.customers.length })}</p>
     </div>
   );
 }

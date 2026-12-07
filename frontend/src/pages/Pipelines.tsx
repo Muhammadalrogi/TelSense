@@ -4,7 +4,7 @@ import { useI18n, type StringKey } from '../i18n';
 import { useDemo } from '../store/demo';
 import { customerById, DATA, HERO_ID } from '../store/seed';
 import type { PipelineRun, PipelineStage, RunStatus } from '../store/types';
-import { Alert, Button, Card, cx, Drawer, Num, PageHeader, Select, Tag } from '../components/ui';
+import { Alert, Button, Card, cx, Drawer, Num, PageHeader, Select } from '../components/ui';
 import { AiChip, RunStrip, StageBadge } from '../components/ui/status';
 import { InfoNote } from '../components/Widgets';
 import { CustomerCell, Prov } from './common';
@@ -64,7 +64,7 @@ export function Pipelines({ id }: { id?: string }) {
 
       <Card title={run ? <span className="row gap-2 wrap">{t('pl.canvas')} · <Num className="mono">{run.id}</Num><AiChip status={run.status} /></span> : t('pl.canvas')}
         subtitle={run?.customerId ? <span className="row gap-2">{t('pl.forCustomer')} <button className="link" onClick={() => nav({ page: 'customers', id: run.customerId! })}>{L(customerById[run.customerId].name)}</button></span> : run ? t('pl.batchOf', { n: run.batchSize ?? 0 }) : ''}
-        actions={<Tag tone="sim">{t('sim.short')}</Tag>} tour="flow">
+        tour="flow">
         <div className="pcanvas">
           <Node nid="sources" title={t('pl.n.sources')} sub={t('pl.n.sourcesSub')} icon={<Database size={16} />} tone="io">
             <span className="pnode-chips">{(['crm', 'usage', 'billing', 'feedback', 'apps', 'market'] as const).map((k) => <span key={k} className={cx('chip-mini', k === 'apps' && 'sim')}>{t(`src.${k}.short` as StringKey)}</span>)}</span>

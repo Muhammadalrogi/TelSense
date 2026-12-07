@@ -2,7 +2,7 @@ import { CreditCard, Database, FlaskConical, Headphones, Layers, MessageSquare, 
 import { useI18n, type StringKey } from '../i18n';
 import { useDemo } from '../store/demo';
 import type { DataSource } from '../store/types';
-import { Alert, Button, Card, cx, Num, PageHeader, ProgressBar, Switch, Tag, useToast } from '../components/ui';
+import { Button, Card, cx, Num, PageHeader, ProgressBar, Switch, Tag, useToast } from '../components/ui';
 import { Prov } from './common';
 
 const ICON: Record<DataSource['id'], typeof Database> = { crm: Users, usage: Smartphone, billing: CreditCard, plans: Layers, feedback: MessageSquare, calls: Headphones, apps: FlaskConical, market: Radar };
@@ -16,7 +16,6 @@ export function Sources() {
   return (
     <div className="stack">
       <PageHeader title={t('nav.sources')} subtitle={t('ds.sub')} actions={manage ? <Button iconStart={<RefreshCw size={16} />} onClick={() => { state.sources.filter((s) => s.enabled).forEach((s) => dispatch({ type: 'SYNC', id: s.id, now: Date.now() })); toast({ tone: 'info', title: t('ds.syncAll') }); }}>{t('ds.syncAll')}</Button> : null} />
-      <Alert tone="neutral" title={t('ds.simTitle')}>{t('ds.simBody')}</Alert>
       <div className="src-grid" data-tour="sources">
         {state.sources.map((s) => {
           const Ic = ICON[s.id];
