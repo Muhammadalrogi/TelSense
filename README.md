@@ -97,7 +97,8 @@ npm run build      # tokens sync + type-check + production build
 
 | Document | Purpose |
 |---|---|
-| [docs/TELSENSE_MASTER_CONTEXT.md](docs/TELSENSE_MASTER_CONTEXT.md) | **Canonical V2 product reference** (Arabic) — scope, AI stages, segmentation, offers, IA, user flows, data contracts, MVP, open decisions |
+| [docs/TELSENSE_MASTER_CONTEXT.md](docs/TELSENSE_MASTER_CONTEXT.md) | **Canonical V2 product & technical reference (English, primary)** — scope, AI stages, segmentation, offers, IA, user flows, data contracts, MVP, open decisions |
+| [docs/TELSENSE_MASTER_CONTEXT_AR.md](docs/TELSENSE_MASTER_CONTEXT_AR.md) | Arabic version of the master context — identical content; the English version prevails if they differ |
 | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | Design system, tokens, brand rules |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Branches, PRs, deployments |
 | [AGENTS.md](AGENTS.md) · [CLAUDE.md](CLAUDE.md) | Rules for AI coding assistants |

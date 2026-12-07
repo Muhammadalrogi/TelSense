@@ -1,6 +1,6 @@
 # CLAUDE.md — guidance for Claude Code
 
-Follow [AGENTS.md](AGENTS.md); it applies to Claude Code too. Read, in order: [README.md](README.md) → [docs/TELSENSE_MASTER_CONTEXT.md](docs/TELSENSE_MASTER_CONTEXT.md) (**canonical V2 product reference**) → [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) → approved architecture/API docs for your area.
+Follow [AGENTS.md](AGENTS.md); it applies to Claude Code too. Read, in order: [README.md](README.md) → [docs/TELSENSE_MASTER_CONTEXT.md](docs/TELSENSE_MASTER_CONTEXT.md) (**canonical V2 product and technical reference, English**; Arabic version with identical content: [docs/TELSENSE_MASTER_CONTEXT_AR.md](docs/TELSENSE_MASTER_CONTEXT_AR.md)) → [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) → approved architecture/API docs for your area.
 
 ## Product in one paragraph
 

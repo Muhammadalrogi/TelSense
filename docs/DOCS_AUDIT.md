@@ -7,7 +7,8 @@ Historical documents were **labelled, not overwritten**.
 | File | Status after this audit | Conflict with V2 | Future revision needed |
 |---|---|---|---|
 | `README.md` | ✅ Rewritten for V2 | — | Update implementation status as V2 is built |
-| `docs/TELSENSE_MASTER_CONTEXT.md` | ✅ New — canonical | — | Update after team review; bump version |
+| `docs/TELSENSE_MASTER_CONTEXT.md` | ✅ New — canonical (English, primary technical reference) | — | Update after team review; bump version |
+| `docs/TELSENSE_MASTER_CONTEXT_AR.md` | ✅ New — Arabic version, identical content | — | Must be updated in the same PR as the English version |
 | `AGENTS.md` | ✅ New | — | — |
 | `CLAUDE.md` | ✅ Rewritten (points to AGENTS + Master Context) | — | Update "Current code = V1" once V2 lands |
 | `CONTRIBUTING.md` | ✅ Minor update (contract & scope rules) | API-change rule pointed only to V1 contract | — |

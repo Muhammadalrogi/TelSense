@@ -1,197 +1,198 @@
 # TelSense — Master Project Context (V2)
 
-> **هذه الوثيقة هي المرجع المعتمد (canonical) لمنتج TelSense.**
-> أي وثيقة أخرى في المستودع يجب ألّا تتعارض معها بصمت. عند وجود تعارض، تُعدّ هذه الوثيقة هي المرجع، ويُفتح نقاش لتحديث الوثيقة الأخرى.
+> **This document is the canonical source of truth for the TelSense product** — for developers and AI coding assistants alike.
+> No other document in the repository may silently contradict it. If a conflict exists, this document wins and a discussion is opened to update the other document.
 >
-> | البند | القيمة |
+> An Arabic translation with identical content is maintained at [TELSENSE_MASTER_CONTEXT_AR.md](TELSENSE_MASTER_CONTEXT_AR.md). **Both files must be updated together in the same PR.** If they ever diverge, this English version prevails until the Arabic version is corrected.
+>
+> | Item | Value |
 > |---|---|
-> | الإصدار | **2.0.0-draft** |
-> | الحالة | **مسودة للمراجعة من الفريق** (Proposed — pending team review) |
-> | التاريخ | 2026-12-07 |
-> | الفريق | Knights |
-> | المسار | Track 01 — Customer Needs Analysis |
-> | اللغة | العربية مع المصطلحات والمعرّفات التقنية بالإنجليزية |
+> | Version | **2.0.0-draft** |
+> | Status | **Draft for team review** (Proposed — pending team review) |
+> | Date | 2026-12-07 |
+> | Team | Knights |
+> | Track | Track 01 — Customer Needs Analysis |
+> | Language | English (canonical). Arabic translation: `TELSENSE_MASTER_CONTEXT_AR.md` |
 
 ---
 
-## 0. كيف تقرأ هذه الوثيقة
+## 0. How to read this document
 
-هذه الوثيقة مكتوبة لتكون **مستقلة بالكامل**: أي عضو جديد في الفريق أو أي مساعد برمجي بالذكاء الاصطناعي (Claude Code, ChatGPT, Cursor, Codex…) يجب أن يفهم المشروع كاملاً من قراءتها فقط، دون الحاجة لأي محادثات سابقة.
+This document is written to be **fully self-contained**: any new team member or AI coding assistant (Claude Code, ChatGPT, Cursor, Codex…) must be able to understand the whole project from this document alone, without access to any previous conversations.
 
-### 0.1 رموز الحالة المستخدمة
+### 0.1 Status markers
 
-| الرمز | المعنى |
+| Marker | Meaning |
 |---|---|
-| ✅ **V1 Implemented** | موجود فعلاً في التطبيق الحالي (الإصدار الأول) |
-| 🟡 **Proposed** | جزء من نطاق V2 المقترح، لم يُنفّذ بعد، ينتظر مراجعة الفريق |
-| 🔬 **Requires Validation** | فكرة مقبولة مبدئياً لكنها تحتاج تحققاً تقنياً أو قانونياً أو تجارياً قبل الالتزام بها |
-| ⛔ **Out of Scope** | خارج النطاق الحالي صراحةً |
-| ❓ **Pending Decision** | قرار تقني أو تجاري لم يُتخذ بعد — **لا يجوز افتراضه** |
+| ✅ **V1 Implemented** | Actually exists in the current application (first version) |
+| 🟡 **Proposed** | Part of the proposed V2 scope; not implemented yet; awaiting team review |
+| 🔬 **Requires Validation** | Accepted in principle, but needs technical, legal or business validation before any commitment |
+| ⛔ **Out of Scope** | Explicitly outside the current scope |
+| ❓ **Pending Decision** | A technical or business decision that has not been made — **must not be assumed** |
 
-### 0.2 قواعد لمساعدي الذكاء الاصطناعي
+### 0.2 Rules for AI assistants
 
-1. لا تفترض أن أي ميزة V2 منفّذة؛ حالة التنفيذ موضّحة في [القسم 22](#22-حالة-التنفيذ-implementation-status).
-2. لا تختر إطار عمل backend أو قاعدة بيانات أو مزوّد نماذج أو endpoints نهائية؛ كلها ❓ حتى يعتمدها الفريق.
-3. لا تُسند مسؤوليات فردية جديدة لأعضاء الفريق.
-4. لا تغيّر الهوية البصرية (الشعار، الألوان، الخطوط، الـ tokens).
-5. فرّق دائماً بين **قيمة مقيسة** و**قيمة تقديرية** و**مثال افتراضي**.
-
----
-
-## 1. الملخص التنفيذي
-
-**TelSense** منصة داخلية (B2B) لمزوّدي خدمات الاتصالات، تعمل كنظام **ذكاء احتياجات العملاء ودعم القرار** (Customer Needs Intelligence & Decision Support).
-
-تساعد المنصة شركة الاتصالات على:
-
-- فهم الاحتياج **الفعلي** لكل عميل من بيانات الاستخدام والفوترة والملف الشخصي والملاحظات.
-- **التنبؤ** بالتغيرات في الاستهلاك قبل حدوثها (مثل نفاد الباقة قبل التجديد أو قفزة مفاجئة في الاستهلاك).
-- **تقييم ملاءمة الباقة الحالية** وتصنيف العميل: يحتاج ترقية / باقته مناسبة / فرصة لتخفيض الباقة.
-- **تحليل عروض السوق** (المنافسين) المتاحة علناً ومقارنتها.
-- **التوصية بإجراء مخصّص وقابل للتفسير** يوازن بين رضا العميل وربحية الشركة، مع توقيت مناسب وإشعار مخصّص.
-
-> **المبدأ الأساسي:** الباقة أو العرض المناسب، للعميل المناسب، في الوقت المناسب.
-> *The right plan or offer, for the right customer, at the right time.*
+1. Do not assume any V2 feature is implemented; implementation status is stated in [Section 22](#22-implementation-status).
+2. Do not choose a backend framework, database, model provider or final endpoints; all are ❓ until the team approves them.
+3. Do not assign new individual responsibilities to team members.
+4. Do not change the visual identity (logo, colours, fonts, tokens).
+5. Always distinguish between a **measured value**, an **estimated value** and a **hypothetical example**.
 
 ---
 
-## 2. مواءمة المسار (Hackathon Track Alignment)
+## 1. Executive summary
 
-**المسار المسجّل:** Track 01 — Customer Needs Analysis
+**TelSense** is an internal (B2B) platform for telecom service providers that works as a **Customer Needs Intelligence & Decision Support** system.
 
-| التحدي | العنوان | موقع TelSense |
+The platform helps a telecom company to:
+
+- Understand each customer's **actual** need from usage, billing, profile and feedback data.
+- **Forecast** consumption changes before they happen (e.g. the plan running out before renewal, or a sudden spike in usage).
+- **Assess the fit of the current plan** and classify the customer: needs an upgrade / plan is optimal / downgrade opportunity.
+- **Analyse publicly available market (competitor) offers** and compare them.
+- **Recommend a personalized, explainable action** that balances customer satisfaction and company profitability, with appropriate timing and a personalized notification.
+
+> **Core principle:** The right plan or offer, for the right customer, at the right time.
+
+---
+
+## 2. Hackathon track alignment
+
+**Registered track:** Track 01 — Customer Needs Analysis
+
+| Challenge | Title | TelSense position |
 |---|---|---|
-| **1.1** | Choosing the Right Plan — اختيار الباقة المناسبة | **تركيز أساسي**: تقييم ملاءمة الباقة، التقسيم A/B/C، تحسين الباقات والعروض |
-| **1.2** | Predicting Sudden Changes in Usage — التنبؤ بالتغيرات المفاجئة في الاستخدام | **تركيز أساسي**: التنبؤ بالاستهلاك، تاريخ نفاد البيانات، كشف التغيرات المفاجئة، التنبيهات الاستباقية |
-| **1.3** | Making Coverage Maps Clear and Useful — خرائط تغطية واضحة ومفيدة | **دعم ثانوي**: الخريطة الإقليمية تعرض توزيع **احتياجات العملاء** حسب المنطقة — **وليست** قياساً للتغطية الشبكية |
+| **1.1** | Choosing the Right Plan | **Primary focus**: plan-fit assessment, A/B/C segmentation, plan and offer optimization |
+| **1.2** | Predicting Sudden Changes in Usage | **Primary focus**: usage forecasting, data depletion date, sudden-change detection, proactive alerts |
+| **1.3** | Making Coverage Maps Clear and Useful | **Secondary support**: the regional map shows the distribution of **customer needs** by region — it is **not** a measurement of network coverage |
 
-**تحسين خدمة العملاء والولاء** نتائج ثانوية لفهم احتياجات العملاء، **وليست** وحدات مستقلة في المنتج ولا مسارات هاكاثون منفصلة.
-
----
-
-## 3. المشكلة
-
-1. **باقات لا تطابق الاحتياج:** عملاء يدفعون مقابل سعة لا يستخدمونها (هدر وعدم رضا)، وعملاء ينفد رصيدهم قبل التجديد (إحباط وشراء متكرر لإضافات).
-2. **ردّ فعل متأخر:** الشركات تكتشف تغير احتياج العميل بعد حدوثه (شكوى، إلغاء، انتقال لمنافس) بدلاً من توقعه.
-3. **بيانات متفرقة:** الاستخدام، الفوترة، الملف الشخصي، الملاحظات، وعروض السوق في أنظمة مختلفة دون صورة موحّدة للعميل.
-4. **عروض عامة غير مخصّصة:** الحملات تستهدف شرائح واسعة، وغالباً تدفع نحو الباقات الأغلى بدلاً من الأنسب.
-5. **غياب التفسير:** حتى عند وجود نماذج تحليلية، لا يفهم الموظف **لماذا** صدرت التوصية، فيصعب الوثوق بها أو شرحها للعميل.
-
-## 4. الرؤية والحل
-
-**الرؤية:** أن تفهم شركة الاتصالات احتياج كل عميل بدقة، وأن تتصرف بشكل استباقي وقابل للتفسير قبل أن يتحول الاحتياج غير الملبّى إلى عدم رضا أو انتقال.
-
-**الحل:** منصة تجمع بيانات العميل، وتحللها عبر **ثلاث مراحل** (تجهيز البيانات ← تحليل الاحتياج والتقسيم ← ذكاء السوق وتحسين العرض)، ثم تُنتج **توصية مخصّصة** يراجعها الموظف ويعتمدها، مع **إشعار مخصّص** في التوقيت المناسب، ومتابعة النتيجة.
-
-## 5. الابتكار الأساسي
-
-1. **تحسين ذكي للعرض وليس بيع الأغلى:** المحرّك يبحث عن أنسب مزيج من الباقة والسعر والخصم والبيانات الإضافية والمزايا، وقد يوصي **بتخفيض** الباقة أو **عدم اتخاذ أي إجراء**.
-2. **استباقية مبنية على التنبؤ:** تنبيه قبل نفاد البيانات أو قبل التجديد، وليس بعد الشكوى.
-3. **قابلية التفسير:** كل تصنيف وتوصية وتنبيه يأتي مع الأدلة والسبب ومستوى الثقة (حيثما كان موثوقاً).
-4. **موازنة مزدوجة:** كل توصية تعرض **فائدة العميل التقديرية** و**الأثر التجاري التقديري** معاً.
-5. **معمارية ثلاثية المراحل فعّالة التكلفة:** الكود الحتمي (deterministic) للعمليات البسيطة، والذكاء الاصطناعي حيث يضيف قيمة فعلية.
-6. **الإنسان في الحلقة:** الموظف يعتمد أو يعدّل أو يرفض؛ لا تغيير للباقة دون تفويض العميل.
+**Customer service improvement and loyalty** are secondary outcomes of understanding customer needs; they are **not** standalone product modules and not separate hackathon tracks.
 
 ---
 
-## 6. المستخدمون والأدوار (Target Users)
+## 3. Problem
 
-المنصة **داخلية للمؤسسة (B2B)**. لا توجد بوابة عملاء منفصلة في النطاق الحالي ⛔؛ العميل يتفاعل بشكل غير مباشر عبر العروض والإشعارات أو قنوات الشركة الحالية.
+1. **Plans that do not match the need:** customers pay for capacity they do not use (waste and dissatisfaction), while others run out before renewal (frustration and repeated add-on purchases).
+2. **Late reaction:** companies discover a change in customer need after it has happened (complaint, cancellation, switch to a competitor) instead of anticipating it.
+3. **Fragmented data:** usage, billing, profile, feedback and market offers live in different systems with no unified view of the customer.
+4. **Generic, non-personalized offers:** campaigns target broad segments and often push towards more expensive plans rather than the most suitable one.
+5. **Lack of explanation:** even where analytical models exist, the employee does not understand **why** a recommendation was made, which makes it hard to trust or to explain to the customer.
 
-### 6.1 Admin — المدير
+## 4. Vision and solution
 
-- مراقبة احتياجات العملاء على مستوى المؤسسة.
-- عرض التقسيم والتحليلات المجمّعة.
-- مراقبة الاتجاهات الجغرافية.
-- مراجعة توصيات الباقات وتنبيهات العملاء.
-- مراقبة أداء معالجة الذكاء الاصطناعي.
-- مراجعة الأثر التجاري والمؤشرات المالية.
-- إدارة الموظفين والصلاحيات وسياسات التوصية والإشعار.
+**Vision:** a telecom company that understands each customer's need accurately and acts proactively and explainably before an unmet need turns into dissatisfaction or churn.
 
-### 6.2 Employee — الموظف
+**Solution:** a platform that unifies customer data, analyses it through **three stages** (data preparation → needs analysis and segmentation → market intelligence and offer optimization), and then produces a **personalized recommendation** that an employee reviews and approves, with a **personalized notification** at the right time and follow-up of the outcome.
 
-- البحث عن ملفات العملاء ومراجعتها.
-- فهم استخدام العميل واحتياجاته.
-- مراجعة توصيات الذكاء الاصطناعي المخصّصة.
-- مراجعة عروض المنافسين ومؤشرات خطر الانتقال.
-- اعتماد أو تعديل العروض المقترحة **حسب صلاحياته**.
-- إرسال الإشعارات المخصّصة أو جدولتها.
-- متابعة نتائج التوصيات.
+## 5. Core innovation
 
-### 6.3 مصفوفة الصلاحيات (🟡 مقترحة)
+1. **Smart offer optimization, not upselling:** the engine looks for the most suitable combination of plan, price, discount, extra data and benefits, and may recommend a **downgrade** or **no action at all**.
+2. **Forecast-driven proactivity:** alert before data runs out or before renewal, not after a complaint.
+3. **Explainability:** every classification, recommendation and alert comes with evidence, a reason and a confidence level (where reliable).
+4. **Dual balance:** every recommendation shows the **estimated customer benefit** and the **estimated business impact** together.
+5. **Cost-efficient three-stage architecture:** deterministic code for simple operations, AI only where it adds real value.
+6. **Human in the loop:** the employee approves, modifies or rejects; no plan change without customer authorization.
 
-| الإجراء | Admin | Employee |
+---
+
+## 6. Target users and roles
+
+The platform is **internal to the enterprise (B2B)**. There is no separate customer portal in the current scope ⛔; the customer interacts indirectly through offers and notifications or through the company's existing channels.
+
+### 6.1 Admin
+
+- Monitor customer needs at enterprise level.
+- View segmentation and aggregated analytics.
+- Monitor geographic trends.
+- Review plan recommendations and customer alerts.
+- Monitor AI processing performance.
+- Review business impact and financial indicators.
+- Manage employees, permissions, and recommendation and notification policies.
+
+### 6.2 Employee
+
+- Search and review customer profiles.
+- Understand customer usage and needs.
+- Review personalized AI recommendations.
+- Review competitor offers and churn-risk indicators.
+- Approve or modify proposed offers **within their permissions**.
+- Send or schedule personalized notifications.
+- Track recommendation outcomes.
+
+### 6.3 Permissions matrix (🟡 proposed)
+
+| Action | Admin | Employee |
 |---|:-:|:-:|
-| عرض لوحة المؤسسة والتقارير المالية | ✅ | جزئي (حسب الصلاحية) |
-| البحث في العملاء وعرض Customer 360° | ✅ | ✅ |
-| اعتماد توصية ضمن حدود السياسة | ✅ | ✅ (حتى حدّ خصم/قيمة محدد) |
-| اعتماد توصية تتجاوز حدود السياسة | ✅ | ❌ (تُصعَّد للمدير) |
-| جدولة/إرسال إشعار | ✅ | ✅ |
-| تفعيل الإشعارات التلقائية | ✅ | ❌ |
-| إدارة المستخدمين والصلاحيات والسياسات | ✅ | ❌ |
-| تعديل بيانات عروض السوق | ✅ | ❌ |
+| View enterprise dashboard and financial reports | ✅ | Partial (per permission) |
+| Search customers and view Customer 360° | ✅ | ✅ |
+| Approve a recommendation within policy limits | ✅ | ✅ (up to a defined discount/value limit) |
+| Approve a recommendation exceeding policy limits | ✅ | ❌ (escalated to Admin) |
+| Schedule/send a notification | ✅ | ✅ |
+| Enable automatic notifications | ✅ | ❌ |
+| Manage users, permissions and policies | ✅ | ❌ |
+| Edit market offer data | ✅ | ❌ |
 
 ---
 
-## 7. مصادر البيانات (🟡 مقترحة)
+## 7. Data sources (🟡 proposed)
 
-> **مبدأ عام:** نستخدم فقط البيانات **المسموح بها نظاماً والمتاحة تقنياً** لدى شركة الاتصالات. في الهاكاثون نستخدم **بيانات اصطناعية (synthetic) موسومة بوضوح** لأي بيانات غير متاحة.
+> **General principle:** we use only data that is **legally permitted and technically available** to the telecom company. In the hackathon we use **clearly labelled synthetic data** for anything not available.
 
-### 7.1 بيانات الملف الشخصي (Customer Profile Data)
+### 7.1 Customer profile data
 
-| الحقل | ملاحظات |
+| Field | Notes |
 |---|---|
-| Customer ID | معرّف داخلي، لا يُعرض رقم الهاتف كاملاً في الواجهات |
-| المنطقة والمدينة | `regionId`, `city` |
-| سجل الاشتراك | تاريخ البدء، الباقات السابقة |
-| مدة الاشتراك (tenure) | بالأشهر |
-| المزوّد الحالي | عادةً الشركة نفسها |
-| المزوّد السابق | 🔬 فقط إن كان متاحاً (مثلاً من نقل الرقم) |
-| سجل نقل الرقم (number portability) | 🔬 حيثما كان متاحاً نظاماً |
-| استبيان الانضمام (onboarding survey) | الاحتياجات المعلنة |
-| الخدمات المفضلة والاحتياجات المعلنة | |
-| سجل تغيير الباقات | |
+| Customer ID | Internal identifier; the full phone number is never shown in the UI |
+| Region and city | `regionId`, `city` |
+| Subscription history | Start date, previous plans |
+| Tenure | In months |
+| Current provider | Usually the company itself |
+| Previous provider | 🔬 Only if available (e.g. from number porting) |
+| Number portability history | 🔬 Where legally available |
+| Onboarding survey | Declared needs |
+| Preferred services and declared needs | |
+| Plan change history | |
 
-### 7.2 بيانات الاستخدام (Usage Data)
+### 7.2 Usage data
 
-- استهلاك البيانات يومياً وأسبوعياً وشهرياً (بالـ GB/MB).
-- استهلاك المكالمات (دقائق) والرسائل.
-- الاتجاهات والحالات الشاذة (anomalies).
-- فترات الذروة.
-- نشاط التجوال (roaming).
-- الاستهلاك حسب التطبيق أو فئة التطبيق — 🔬 **حيثما كان متاحاً تقنياً ومسموحاً نظاماً**. أمثلة: TikTok, YouTube, Snapchat, Instagram, الألعاب، البث (streaming)، تطبيقات أخرى.
-- أنماط الاستخدام التاريخية.
+- Daily, weekly and monthly data consumption (GB/MB).
+- Voice (minutes) and SMS usage.
+- Trends and anomalies.
+- Peak periods.
+- Roaming activity.
+- Usage by application or application category — 🔬 **where technically available and legally permitted**. Examples: TikTok, YouTube, Snapchat, Instagram, gaming, streaming, other apps.
+- Historical usage patterns.
 
-> ⚠️ **حدود مهمة:**
-> - رؤية الاستهلاك على مستوى التطبيق تعتمد على ما يسمح به النظام وما هو متاح تقنياً (مثلاً تصنيف حجم الحركة حسب الفئة)، **ولا تعني أبداً الوصول إلى محتوى التطبيقات الخاص**.
-> - **لا نفترض** الوصول إلى سجل استخدام العميل لدى مزوّد سابق.
+> ⚠️ **Important limits:**
+> - Application-level usage visibility depends on what is legally permitted and technically available (e.g. traffic-volume classification by category), and **never means access to private application content**.
+> - We **do not assume** access to a customer's usage history with a previous provider.
 
-### 7.3 بيانات الباقة والفوترة (Plan & Billing Data)
+### 7.3 Plan and billing data
 
-- الباقة الحالية، سعر الاشتراك الشهري، سعة البيانات المضمّنة، الرصيد المتبقي.
-- دورة الفوترة وتاريخ التجديد.
-- الفواتير التاريخية.
-- مشتريات الإضافات (add-ons).
-- الباقات والعروض المتاحة داخلياً.
+- Current plan, monthly subscription price, included data allowance, remaining balance.
+- Billing cycle and renewal date.
+- Historical invoices.
+- Add-on purchases.
+- Internally available plans and offers.
 
-### 7.4 ملاحظات العملاء (Customer Feedback)
+### 7.4 Customer feedback
 
-- الشكاوى، الاقتراحات، الاستبيانات، نصوص مكالمات خدمة العملاء، الملاحظات العامة.
+- Complaints, suggestions, surveys, customer-service call transcripts, general feedback.
 
-> الملاحظات أصبحت **مدخلاً إضافياً لفهم الاحتياج** (مثلاً: شكوى من السعر أو من نفاد البيانات)، **ولم تعد مسار العمل الأساسي** للمنتج كما كانت في V1.
+> Feedback is now an **additional input for understanding need** (e.g. a complaint about price or about running out of data), and is **no longer the primary workflow** of the product as it was in V1.
 
-### 7.5 ذكاء السوق (Market Intelligence)
+### 7.5 Market intelligence
 
-- باقات المنافسين، الأسعار والعروض المنشورة علناً، الحملات الترويجية، سعات البيانات، مزايا الباقات، شروط الأهلية، تواريخ صلاحية العروض، تغيرات السوق ذات الصلة.
-- مزوّدون محتملون: **STC, Mobily, Zain**، ومشغلو الشبكات الافتراضية (**MVNOs**).
+- Competitor plans, publicly published prices and offers, promotional campaigns, data allowances, plan benefits, eligibility conditions, offer validity dates, relevant market changes.
+- Potential providers: **STC, Mobily, Zain**, and mobile virtual network operators (**MVNOs**).
 
-> ⚠️ نستخدم فقط مصادر **عامة موثّقة أو مصرّح بها**. **لا نفترض** أي وصول إلى بيانات عملاء المنافسين. كل عرض منافس يجب أن يحمل **مصدراً وتاريخ آخر تحديث**.
+> ⚠️ We use only **verified public or authorized** sources. We **do not assume** any access to competitors' customer data. Every competitor offer must carry a **source and last-updated date**.
 
 ---
 
-## 8. معمارية الذكاء الاصطناعي — ثلاث مراحل (🟡 مقترحة)
+## 8. AI architecture — three stages (🟡 proposed)
 
-يقترح الفريق حالياً استخدام **نموذج ذكاء اصطناعي رئيسي واحد** ضمن معمارية معالجة من ثلاث مراحل. **اختيار النموذج وإطار العمل واستراتيجية التنفيذ النهائية ❓ متروك لفريق الذكاء الاصطناعي.**
+The team currently proposes using **one main AI model** within a three-stage processing architecture. **The final choice of model, framework and implementation strategy ❓ is left to the AI team.**
 
 ```mermaid
 flowchart LR
@@ -213,237 +214,237 @@ flowchart LR
   S1 -->|Unified CustomerProfile| S2 -->|CustomerAnalysis| S3 -->|Recommendation| H[Employee review]
 ```
 
-### 8.1 Stage 01 — جمع البيانات وتجهيزها (Data Collection & Preparation)
+### 8.1 Stage 01 — Data Collection & Preparation
 
-**الهدف:** جمع البيانات المتعلقة بالعميل والتحقق منها وتجهيزها وتوحيدها.
+**Goal:** collect, validate, prepare and unify customer-related data.
 
-**المسؤوليات:**
-- استيعاب ملفات العملاء (ingest).
-- جمع بيانات الاستخدام والفوترة.
-- معالجة الشكاوى والاقتراحات والاستبيانات.
-- استخراج المعلومات ذات الصلة من النصوص غير المهيكلة (مثلاً: «الباقة تخلص قبل نهاية الشهر» ← `need: more_data`, `sentiment: negative`).
-- تنظيف البيانات وتوحيد صيغها (normalization) — الوحدات، التواريخ، المناطق.
-- تحديد البيانات الناقصة أو غير المتسقة.
-- حماية البيانات الحساسة (masking/pseudonymization).
-- توليد سجلات عملاء مهيكلة.
+**Responsibilities:**
+- Ingest customer profiles.
+- Collect usage and billing data.
+- Process complaints, suggestions and surveys.
+- Extract relevant information from unstructured text (e.g. "my plan runs out before the end of the month" → `need: more_data`, `sentiment: negative`).
+- Clean and normalize data — units, dates, regions.
+- Identify missing or inconsistent data.
+- Protect sensitive data (masking/pseudonymization).
+- Generate structured customer records.
 
-**المخرج:** ملف عميل موحّد ومهيكل جاهز للتحليل (`CustomerProfile` + مؤشرات جودة البيانات).
+**Output:** a unified, structured customer profile ready for analysis (`CustomerProfile` + data-quality indicators).
 
-**مبدأ التنفيذ:** استخدام البرمجيات التقليدية وETL والقواعد (rules) أولاً، والذكاء الاصطناعي فقط عند الحاجة (مثل فهم النص الحر). **لا يُستخدم LLM لعمليات بسيطة** يمكن تنفيذها بكود حتمي بكفاءة أعلى (التجميع، تحويل الوحدات، حساب المتوسطات، التحقق من الصيغ).
+**Implementation principle:** use conventional software, ETL and rules first, and AI only where needed (e.g. understanding free text). **No LLM is used for simple operations** that deterministic code performs more efficiently (aggregation, unit conversion, averages, format validation).
 
-### 8.2 Stage 02 — تحليل احتياجات العميل وتقسيمه (Customer Needs Analysis & Segmentation)
+### 8.2 Stage 02 — Customer Needs Analysis & Segmentation
 
-**الهدف:** فهم احتياج العميل الفعلي والمتوقع.
+**Goal:** understand the customer's actual and expected need.
 
-**المسؤوليات:**
-- تحليل الاستهلاك التاريخي وحساب الاستهلاك الحالي.
-- التنبؤ باستهلاك نهاية الدورة الحالية.
-- تقدير تاريخ نفاد البيانات.
-- التنبؤ باستهلاك دورة الفوترة القادمة.
-- كشف التغيرات المفاجئة في الاستخدام.
-- تحديد الاحتياجات المتكررة.
-- تحليل أنماط الاستخدام حسب التطبيق/الخدمة (حيثما كان متاحاً).
-- تقييم ملاءمة الباقة الحالية.
-- تحديد مؤشرات الانتقال أو المغادرة **فقط عند وجود أدلة كافية**.
+**Responsibilities:**
+- Analyse historical consumption and compute current consumption.
+- Forecast end-of-current-cycle consumption.
+- Estimate the data depletion date.
+- Forecast next billing cycle consumption.
+- Detect sudden usage changes.
+- Identify recurring needs.
+- Analyse usage patterns by application/service (where available).
+- Assess the suitability of the current plan.
+- Identify switching or churn indicators **only when there is sufficient evidence**.
 
-**المخرجات:** شريحة العميل، توقع الاستخدام، التغيرات المكتشفة، تقييم ملاءمة الباقة، الأدلة الداعمة، شرح التحليل، والثقة/عدم اليقين حيثما كان موثوقاً.
+**Outputs:** customer segment, usage forecast, detected changes, plan-suitability assessment, supporting evidence, analysis explanation, and confidence/uncertainty where reliable.
 
-> ملاحظة: معظم حسابات هذه المرحلة (المتوسطات، الإسقاط الخطي، كشف الانحراف الإحصائي) **حتمية**؛ دور النموذج هو دمج الأدلة وتوليد الشرح، وربما التنبؤ المتقدم إن قرر فريق الذكاء الاصطناعي ذلك ❓.
+> Note: most computations in this stage (averages, linear projection, statistical deviation detection) are **deterministic**; the model's role is to combine evidence and generate the explanation, and possibly advanced forecasting if the AI team decides so ❓.
 
-### 8.3 Stage 03 — ذكاء السوق وتحسين العرض المخصّص (Market Intelligence & Personalized Offer Optimization)
+### 8.3 Stage 03 — Market Intelligence & Personalized Offer Optimization
 
-**الهدف:** تحديد الإجراء الأنسب لكل عميل بدمج تحليل الاحتياج مع الباقات المتاحة وعروض السوق وسياسات الشركة.
+**Goal:** determine the most suitable action for each customer by combining the needs analysis with available plans, market offers and company policies.
 
-**المسؤوليات:**
-- مقارنة الباقة الحالية بالباقات الداخلية المتاحة.
-- مقارنة عروض المنافسين ذات الصلة.
-- تقييم السعر والسعة والمزايا والأهلية.
-- تحديد العروض المخصّصة المناسبة.
-- الموازنة بين رضا العميل وربحية الشركة.
-- التوصية بالإجراء والتوقيت المناسبين.
-- توليد توصية قابلة للتفسير.
-- توليد إشعار مخصّص (عربي/إنجليزي) عند الحاجة.
+**Responsibilities:**
+- Compare the current plan with available internal plans.
+- Compare relevant competitor offers.
+- Evaluate price, allowance, benefits and eligibility.
+- Identify suitable personalized offers.
+- Balance customer satisfaction with company profitability.
+- Recommend the appropriate action and timing.
+- Generate an explainable recommendation.
+- Generate a personalized notification (Arabic/English) when needed.
 
-**أنواع التوصيات الممكنة** (`RecommendationType`):
+**Possible recommendation types** (`RecommendationType`):
 
-| القيمة | المعنى |
+| Value | Meaning |
 |---|---|
-| `upgrade_plan` | ترقية الباقة |
-| `downgrade_plan` | تخفيض الباقة |
-| `keep_plan` | الإبقاء على الباقة الحالية |
-| `discount_current_plan` | خصم على الباقة الحالية |
-| `temporary_promotion` | عرض ترويجي مؤقت |
-| `extra_data` | بيانات إضافية |
-| `personalized_addon` | إضافة بيانات مخصّصة |
-| `roaming_benefit` | مزايا تجوال |
-| `service_benefit` | مزايا خدمية ذات صلة |
-| `competitive_match` | مجاراة/مواجهة عرض منافس جذاب عندما يكون ذلك مبرراً تجارياً |
-| `no_action` | لا إجراء — العميل راضٍ والباقة مناسبة |
+| `upgrade_plan` | Upgrade the plan |
+| `downgrade_plan` | Downgrade the plan |
+| `keep_plan` | Keep the current plan |
+| `discount_current_plan` | Discount on the current plan |
+| `temporary_promotion` | Temporary promotional offer |
+| `extra_data` | Extra data |
+| `personalized_addon` | Personalized data add-on |
+| `roaming_benefit` | Roaming benefits |
+| `service_benefit` | Relevant service benefits |
+| `competitive_match` | Match/counter an attractive competitor offer when commercially justified |
+| `no_action` | No action — the customer is satisfied and the plan fits |
 
-> **مهم:** «الباقة مناسبة» لا تعني بالضرورة «لا إجراء». قد يحصل عميل في الشريحة B على خصم موجّه أو ميزة ذات صلة مع بقائه على الباقة نفسها.
+> **Important:** "the plan fits" does not necessarily mean "no action". A segment B customer may receive a targeted discount or a relevant benefit while staying on the same plan.
 
-**المخرج:** توصية مهيكلة وقابلة للتفسير تتضمن: الإجراء المقترح، الأسباب الداعمة، الفائدة التقديرية للعميل، الأثر التجاري التقديري، والتوقيت الموصى به.
+**Output:** a structured, explainable recommendation including: the proposed action, supporting reasons, estimated customer benefit, estimated business impact, and the recommended timing.
 
 ---
 
-## 9. تقسيم العملاء (Customer Segmentation)
+## 9. Customer segmentation
 
-### 9.1 الشرائح
+### 9.1 Segments
 
-| الرمز | الشريحة | التعريف |
+| Code | Segment | Definition |
 |---|---|---|
-| `upgrade_required` | **A — يحتاج ترقية** | الباقة الحالية غير كافية لاحتياجه الفعلي أو المتوقع |
-| `optimal_plan` | **B — باقة مناسبة** | الباقة الحالية متوافقة بشكل معقول مع احتياجه |
-| `downgrade_opportunity` | **C — فرصة تخفيض** | الباقة الحالية تتجاوز احتياجه المتوقع بشكل كبير |
-| `insufficient_data` | **غير كافٍ / غير مؤكد** | لا يمكن التصنيف بشكل موثوق (بيانات قليلة أو متضاربة) |
+| `upgrade_required` | **A — Upgrade Required** | The current plan is insufficient for the actual or expected need |
+| `optimal_plan` | **B — Optimal Plan** | The current plan reasonably matches the need |
+| `downgrade_opportunity` | **C — Downgrade Opportunity** | The current plan significantly exceeds the expected need |
+| `insufficient_data` | **Insufficient / Uncertain** | Cannot be classified reliably (little or conflicting data) |
 
-### 9.2 قواعد مقترحة للتصنيف (🟡 قيم أولية للنقاش — ليست معتمدة)
+### 9.2 Proposed classification rules (🟡 initial values for discussion — not approved)
 
-نعرّف نسبة الملاءمة: `fitRatio = predictedCycleUsageGb / planAllowanceGb`
+Define the fit ratio: `fitRatio = predictedCycleUsageGb / planAllowanceGb`
 
-| الشرط (مقترح) | الشريحة |
+| Condition (proposed) | Segment |
 |---|---|
-| سجل استخدام أقل من دورة فوترة كاملة (مثلاً < 30 يوماً) أو جودة بيانات منخفضة | `insufficient_data` |
-| `fitRatio ≥ 1.0` **أو** تاريخ النفاد المتوقع قبل التجديد بأكثر من X أيام **أو** شراء إضافات في دورتين من آخر ثلاث | `upgrade_required` |
-| `fitRatio ≤ 0.5` لدورتين متتاليتين على الأقل | `downgrade_opportunity` |
-| غير ذلك | `optimal_plan` |
+| Usage history shorter than one full billing cycle (e.g. < 30 days) or low data quality | `insufficient_data` |
+| `fitRatio ≥ 1.0` **or** forecast depletion date more than X days before renewal **or** add-on purchases in two of the last three cycles | `upgrade_required` |
+| `fitRatio ≤ 0.5` for at least two consecutive cycles | `downgrade_opportunity` |
+| Otherwise | `optimal_plan` |
 
-قيم الحدود (1.0، 0.5، X أيام، عدد الدورات) ❓ يحددها فريق الذكاء الاصطناعي ويجب معايرتها على البيانات.
+Threshold values (1.0, 0.5, X days, number of cycles) ❓ are to be set by the AI team and must be calibrated on data.
 
-### 9.3 التنبؤ (🟡 مقترح)
+### 9.3 Forecasting (🟡 proposed)
 
-- **الاستهلاك الحالي:** مجموع الاستهلاك منذ بداية الدورة.
-- **معدل يومي:** متوسط آخر N يوم (مع مراعاة أنماط أيام الأسبوع إن أمكن).
-- **استهلاك نهاية الدورة:** `currentUsage + dailyRate × daysRemaining`.
-- **تاريخ النفاد:** `today + remainingAllowance / dailyRate` (إن كان قبل التجديد ← تنبيه).
-- **الدورة القادمة:** نموذج سلاسل زمنية بسيط أو متوسط مرجّح ❓ (الأسلوب النهائي لفريق الذكاء الاصطناعي).
-- **كشف التغير المفاجئ:** مثلاً انحراف المعدل الأسبوعي عن خط الأساس بأكثر من k انحرافات معيارية أو نسبة مئوية محددة ❓.
+- **Current usage:** total consumption since the start of the cycle.
+- **Daily rate:** average of the last N days (accounting for day-of-week patterns if possible).
+- **End-of-cycle usage:** `currentUsage + dailyRate × daysRemaining`.
+- **Depletion date:** `today + remainingAllowance / dailyRate` (if before renewal → alert).
+- **Next cycle:** a simple time-series model or weighted average ❓ (final method is the AI team's decision).
+- **Sudden-change detection:** e.g. the weekly rate deviating from the baseline by more than k standard deviations or a defined percentage ❓.
 
 ---
 
-## 10. تحسين الباقات والعروض الذكي (Smart Plan & Offer Optimization)
+## 10. Smart plan & offer optimization
 
-هذه **الميزة المحورية** في TelSense V2. النظام **لا** يوصي ببساطة بباقات أكبر أو أغلى، بل يبحث عن أنسب مزيج من:
+This is the **central feature** of TelSense V2. The system does **not** simply recommend larger or more expensive plans; it looks for the most suitable combination of:
 
-ملاءمة الباقة · سعة البيانات · السعر · الخصومات · المزايا المخصّصة · البيانات الإضافية · رضا العميل · احتمال الاحتفاظ · ربحية الشركة.
+plan fit · data allowance · price · discounts · personalized benefits · extra data · customer satisfaction · retention likelihood · company profitability.
 
-### 10.1 سيناريو توضيحي A — عميل باقته أكبر من احتياجه (افتراضي)
+### 10.1 Illustrative scenario A — customer on a plan larger than needed (hypothetical)
 
-| البند | القيمة |
+| Item | Value |
 |---|---|
-| الباقة الحالية | 100 GB |
-| السعر الشهري | 200 ريال |
-| الاستهلاك الشهري المتوقع | 20 GB (`fitRatio = 0.2` ← الشريحة C) |
-| باقة بديلة | 50 GB بسعر 100 ريال |
+| Current plan | 100 GB |
+| Monthly price | 200 SAR |
+| Expected monthly usage | 20 GB (`fitRatio = 0.2` → segment C) |
+| Alternative plan | 50 GB for 100 SAR |
 
-| الخيار | فائدة العميل (تقديرية) | الأثر على الشركة (تقديري) |
+| Option | Customer benefit (estimated) | Company impact (estimated) |
 |---|---|---|
-| تخفيض إلى 50 GB | توفير 100 ريال/شهر (1,200 ريال/سنة) | انخفاض الإيراد 100 ريال/شهر من هذا العميل، مقابل احتمال احتفاظ أعلى وتجنب خسارته كاملاً (200 ريال/شهر) لصالح منافس |
-| خصم على الباقة الحالية (مثلاً 20%) | توفير 40 ريال/شهر مع بقاء السعة | انخفاض الإيراد 40 ريال/شهر؛ مناسب إن كان العميل يقدّر السعة الاحتياطية |
-| عرض مخصّص حسب السياسة | حسب العرض | حسب العرض |
+| Downgrade to 50 GB | Saves 100 SAR/month (1,200 SAR/year) | Revenue from this customer drops by 100 SAR/month, in exchange for a higher retention likelihood and avoiding losing the customer entirely (200 SAR/month) to a competitor |
+| Discount on current plan (e.g. 20%) | Saves 40 SAR/month while keeping the allowance | Revenue drops by 40 SAR/month; suitable if the customer values the spare capacity |
+| Policy-based personalized offer | Depends on the offer | Depends on the offer |
 
-**القرار يعتمد على:** خطر المغادرة، قيمة العميل على المدى الطويل، سياسة الشركة، ووجود عروض منافسة أنسب. يجب على النظام **شرح المفاضلة** للموظف.
+**The decision depends on:** churn risk, long-term customer value, company policy, and whether more suitable competitor offers exist. The system must **explain the trade-off** to the employee.
 
-### 10.2 سيناريو توضيحي B — عميل باقته أقل من احتياجه (افتراضي)
+### 10.2 Illustrative scenario B — customer on a plan smaller than needed (hypothetical)
 
-| البند | القيمة |
+| Item | Value |
 |---|---|
-| الباقة الحالية | 150 GB |
-| السعر الشهري | 300 ريال |
-| الاستهلاك الشهري المتوقع | 180 GB (`fitRatio = 1.2` ← الشريحة A) |
-| العجز المتوقع | 30 GB |
+| Current plan | 150 GB |
+| Monthly price | 300 SAR |
+| Expected monthly usage | 180 GB (`fitRatio = 1.2` → segment A) |
+| Expected shortfall | 30 GB |
 
-الخيارات الممكنة: الترقية لباقة مناسبة · منح 30 GB إضافية · إضافة بيانات مخصّصة · ميزة ترويجية مع الإبقاء على الاشتراك الحالي.
-يجب أن يقارن المحرّك تكلفة كل خيار على الشركة (التكلفة الحدّية للبيانات، أثر الإيراد) مقابل فائدته للعميل واحتمال الاحتفاظ.
+Possible options: upgrade to a suitable plan · grant 30 GB extra · personalized data add-on · promotional benefit while keeping the current subscription.
+The engine must compare each option's cost to the company (marginal cost of data, revenue impact) against its benefit to the customer and the retention likelihood.
 
-> **تنبيه:** هذه الأرقام **أمثلة افتراضية للتوضيح فقط** وليست أسعاراً حقيقية لأي مزوّد.
+> **Caution:** these figures are **hypothetical examples for illustration only** and are not real prices of any provider.
 
-### 10.3 التخصيص الذكي للبيانات (Intelligent Data Allocation) — 🔬 يحتاج تحققاً
+### 10.3 Intelligent data allocation — 🔬 requires validation
 
-فكرة استكشافية: الاستفادة من فائض السعة لدى شريحة لتقديم مزايا لشريحة أخرى. **ضوابط إلزامية:**
+Exploratory idea: use surplus capacity in one segment to offer benefits to another segment. **Mandatory constraints:**
 
-- البيانات غير المستخدمة **ليست أصولاً مادية** تُنقل تلقائياً بين العملاء.
-- **لا يجوز** إزالة أو إعادة توزيع السعة التعاقدية لأي عميل دون تفويض.
-- أي بيانات إضافية أو آلية سعة مشتركة يجب أن تدعمها أنظمة الفوترة لدى المشغّل وسياسات الشركة وموافقة العميل حيث يلزم.
-- الخصومات المخصّصة والمزايا الإضافية **بدائل** مشروعة للاحتفاظ.
-- يجب تقييم سعة الشبكة، التكلفة الحدّية، تغيرات الإيراد، وقيمة الاحتفاظ المتوقعة.
+- Unused data is **not a physical asset** that is automatically transferred between customers.
+- No customer's contracted allowance may be removed or redistributed without authorization.
+- Any extra data or shared-capacity mechanism must be supported by the operator's billing systems, company policies, and customer consent where required.
+- Personalized discounts and extra benefits are legitimate retention **alternatives**.
+- Network capacity, marginal cost, revenue changes and expected retention value must be evaluated.
 
-آلية التحسين الدقيقة ❓ **مفتوحة للنقاش والتحقق من الفريق**.
+The exact optimization mechanism ❓ is **open for team discussion and validation**.
 
-### 10.4 منطق التحسين المقترح (🟡 مفاهيمي)
+### 10.4 Proposed optimization logic (🟡 conceptual)
 
-لكل عميل: نولّد مجموعة إجراءات مرشّحة صالحة (حسب الأهلية والسياسة)، ونقيّم كلاً منها على:
+For each customer: generate a set of valid candidate actions (per eligibility and policy), and score each one:
 
 ```
 score(action) = w1·customerBenefit + w2·retentionValueDelta − w3·offerCost + w4·revenueDelta − w5·policyRisk
 ```
 
-الأوزان والقيود ❓ تُحدَّد مع الفريق، ويجب أن تكون قابلة للضبط من سياسات التوصية (Settings). المخرج هو أفضل إجراء + بديل واحد على الأقل + الشرح.
+Weights and constraints ❓ are to be defined with the team and must be configurable from the recommendation policies (Settings). The output is the best action + at least one alternative + the explanation.
 
 ---
 
-## 11. التنبيهات والإجراءات الاستباقية (Customer Alerts & Proactive Actions)
+## 11. Customer alerts & proactive actions
 
-نظام تنبيهات يحدد الحالات التي تحتاج انتباه الموظف. **كل تنبيه يجب أن يشرح سبب توليده** (الأدلة والقيم).
+An alert system that identifies cases needing employee attention. **Every alert must explain why it was generated** (evidence and values).
 
-| `AlertType` | المثال |
+| `AlertType` | Example |
 |---|---|
-| `data_depletion_risk` | يُتوقع نفاد البيانات قبل التجديد |
-| `usage_spike` | ارتفاع غير متوقع في الاستهلاك |
-| `overprovisioned` | الباقة تتجاوز الاحتياج بشكل كبير |
-| `competitor_offer` | منافس يقدم باقة قد تكون أنسب |
-| `repeated_addons` | العميل يشتري بيانات إضافية بشكل متكرر |
-| `negative_feedback_price_fit` | الملاحظات تشير لعدم رضا عن السعر أو ملاءمة الباقة |
-| `needs_change` | أنماط الاستخدام تشير لتغير الاحتياج |
-| `offer_available` | يتوفر عرض مخصّص مناسب |
-| `churn_risk` | مؤشر خطر انتقال (**مؤشر وليس تأكيداً**) |
+| `data_depletion_risk` | Data expected to run out before renewal |
+| `usage_spike` | Unexpected increase in consumption |
+| `overprovisioned` | The plan significantly exceeds the need |
+| `competitor_offer` | A competitor offers a plan that may be more suitable |
+| `repeated_addons` | The customer repeatedly buys extra data |
+| `negative_feedback_price_fit` | Feedback indicates dissatisfaction with price or plan fit |
+| `needs_change` | Usage patterns indicate a change in need |
+| `offer_available` | A suitable personalized offer is available |
+| `churn_risk` | Churn-risk indicator (**an indicator, not a confirmation**) |
 
-> ⚠️ **قواعد:**
-> - **لا يُقدَّم** وجود عرض منافس جذاب وحده كدليل على أن العميل سيغادر.
-> - تنبيهات الانتقال (churn) **مؤشرات خطر** وليست نوايا مؤكدة للعميل، وتُعرض بصياغة احتمالية.
+> ⚠️ **Rules:**
+> - An attractive competitor offer alone is **not** presented as evidence that the customer will leave.
+> - Churn alerts are **risk indicators**, not confirmed customer intentions, and are shown with probabilistic wording.
 
-**أولوية التنبيه** (`AlertSeverity`): `high` · `medium` · `low`.
-**حالة التنبيه** (`AlertStatus`): `open` · `in_review` · `actioned` · `dismissed` · `expired`.
+**Alert priority** (`AlertSeverity`): `high` · `medium` · `low`.
+**Alert status** (`AlertStatus`): `open` · `in_review` · `actioned` · `dismissed` · `expired`.
 
 ---
 
-## 12. الإشعارات المخصّصة (Personalized Notifications)
+## 12. Personalized notifications
 
-يدعم النظام:
-- توصيات يراجعها الموظف قبل الإرسال.
-- إشعارات مجدولة، إشعارات منتصف الدورة، إشعارات ما قبل التجديد.
-- إشعارات تلقائية **فقط ضمن سياسات معتمدة من الشركة**.
-- رسائل مخصّصة بالعربية والإنجليزية.
-- عبر قنوات الشركة الحالية.
+The system supports:
+- Recommendations reviewed by an employee before sending.
+- Scheduled notifications, mid-cycle notifications, pre-renewal notifications.
+- Automatic notifications **only within company-approved policies**.
+- Personalized messages in Arabic and English.
+- Delivery via the company's existing channels.
 
-**القنوات** (`NotificationChannel`): `sms` · `email` · `app_push` · `crm`.
+**Channels** (`NotificationChannel`): `sms` · `email` · `app_push` · `crm`.
 
-النظام **يقترح التوقيت الأنسب** بناءً على الاحتياج ودورة الفوترة (مثلاً: قبل النفاد المتوقع بـ 3–5 أيام، أو قبل التجديد بأسبوع) ❓ القيم الدقيقة للنقاش.
+The system **suggests the best timing** based on need and billing cycle (e.g. 3–5 days before forecast depletion, or one week before renewal) ❓ exact values to be discussed.
 
-> ⚠️ **ضوابط:**
-> - الإشعارات التلقائية تحترم تفضيلات العميل ومتطلبات الموافقة وسياسات الشركة وحدود التكرار (frequency caps).
-> - **لا يتم تغيير أي باقة تلقائياً** دون تفويض العميل المطلوب.
+> ⚠️ **Controls:**
+> - Automatic notifications respect customer preferences, consent requirements, company policies and frequency caps.
+> - **No plan is ever changed automatically** without the required customer authorization.
 
-**حالات الإشعار** (`NotificationStatus`):
+**Notification statuses** (`NotificationStatus`):
 
-| القيمة | المعنى |
+| Value | Meaning |
 |---|---|
-| `pending` | بانتظار المراجعة |
-| `approved` | معتمد |
-| `scheduled` | مجدول |
-| `sent` | أُرسل |
-| `delivered` | وصل (حيثما تتوفر المعلومة من القناة) |
-| `accepted` | قبل العميل العرض |
-| `rejected` | رفض العميل أو الموظف |
-| `expired` | انتهت صلاحيته |
+| `pending` | Awaiting review |
+| `approved` | Approved |
+| `scheduled` | Scheduled |
+| `sent` | Sent |
+| `delivered` | Delivered (where the channel provides this information) |
+| `accepted` | Customer accepted the offer |
+| `rejected` | Rejected by the customer or the employee |
+| `expired` | Expired |
 
-في MVP الهاكاثون: الإرسال **محاكاة** (simulation) فقط.
+In the hackathon MVP, sending is a **simulation** only.
 
 ---
 
-## 13. معمارية المعلومات المقترحة (Information Architecture) — 🟡
+## 13. Proposed information architecture — 🟡
 
-> مقترحة حتى يراجعها الفريق. التطبيق الحالي (V1) له بنية مختلفة — انظر القسم 22.
+> Proposed until reviewed by the team. The current application (V1) has a different structure — see Section 22.
 
 ```mermaid
 flowchart TB
@@ -462,54 +463,54 @@ flowchart TB
   APP --> SET[Settings]
 ```
 
-### 13.1 Overview — اللوحة الرئيسية
-إجمالي العملاء المحلَّلين · توزيع الشرائح · عدد من يحتاج ترقية / باقته مناسبة / فرصة تخفيض · مؤشرات خطر الانتقال · التوصيات المعلّقة · التنبيهات الاستباقية · توفير العملاء التقديري · الأثر التجاري التقديري · نظرة جغرافية · نشاط معالجة الذكاء الاصطناعي.
+### 13.1 Overview
+Total customers analysed · segment distribution · counts of upgrade required / optimal plan / downgrade opportunity · churn-risk indicators · pending recommendations · proactive alerts · estimated customer savings · estimated business impact · geographic overview · AI processing activity.
 
-### 13.2 Customers — العملاء
-قائمة قابلة للبحث · فلاتر (المنطقة، الباقة الحالية، الشريحة، مؤشرات الخطر) · حالة التحليل · الانتقال لملف العميل.
+### 13.2 Customers
+Searchable list · filters (region, current plan, segment, risk indicators) · analysis status · navigation to the customer profile.
 
-### 13.3 Customer 360° — ملف العميل الشامل
-الملف الشخصي وسجل الاشتراك · المزوّد السابق (إن عُرف) · الباقة الحالية والسعر · دورة الفوترة وتاريخ التجديد · الاستهلاك والرصيد المتبقي · تاريخ النفاد المتوقع · استهلاك نهاية الدورة المتوقع · استهلاك الدورة القادمة المتوقع · رسوم بيانية تاريخية · الاستهلاك حسب التطبيق/الفئة · التغيرات المفاجئة · الشكاوى والاقتراحات ذات الصلة · تصنيف ملاءمة الباقة · مقارنات السوق · التوصيات المخصّصة وشرحها · سجل التنبيهات والإشعارات.
+### 13.3 Customer 360°
+Profile and subscription history · previous provider (if known) · current plan and price · billing cycle and renewal date · usage and remaining balance · forecast depletion date · forecast end-of-cycle usage · forecast next-cycle usage · historical charts · usage by application/category · sudden changes · related complaints and suggestions · plan-fit classification · market comparisons · personalized recommendations and their explanation · alert and notification history.
 
-### 13.4 Customer Segmentation — التقسيم
-الشرائح الأربع (A، B، C، بيانات غير كافية) · توزيع الشرائح · اتجاهاتها عبر الزمن · فلاتر وقوائم العملاء لكل شريحة.
+### 13.4 Customer Segmentation
+The four segments (A, B, C, insufficient data) · segment distribution · trends over time · filters and customer lists per segment.
 
-### 13.5 AI Pipelines — مسارات الذكاء الاصطناعي
-سير العمل ثلاثي المراحل · بيانات الإدخال · مخرجات كل مرحلة · حالة التحليل · سجل المعالجة · الأخطاء والبيانات الناقصة · معلومات النموذج · زمن المعالجة · استهلاك التوكنز والتكلفة حيثما توفرت · تقدّم تحليل العملاء.
+### 13.5 AI Pipelines
+Three-stage workflow · input data · per-stage outputs · analysis status · processing log · errors and missing data · model information · processing time · token usage and cost where available · customer analysis progress.
 
-### 13.6 Market Intelligence — ذكاء السوق
-باقات المنافسين · العروض والحملات العامة · مقارنات السعر والسعة · الأهلية · تاريخ آخر تحديث · مراجع المصادر · تغيرات السوق.
+### 13.6 Market Intelligence
+Competitor plans · public offers and campaigns · price and allowance comparisons · eligibility · last-updated date · source references · market changes.
 
-### 13.7 Recommendations & Offers — التوصيات والعروض
-التوصيات المخصّصة · تغييرات الباقات المقترحة · الخصومات · البيانات الإضافية · المزايا المخصّصة · عروض الاحتفاظ · الشروحات · تقديرات توفير العميل · تقديرات الأثر التجاري · سير الاعتماد والرفض.
+### 13.7 Recommendations & Offers
+Personalized recommendations · proposed plan changes · discounts · extra data · personalized benefits · retention offers · explanations · customer-savings estimates · business-impact estimates · approval and rejection workflow.
 
-### 13.8 Alerts & Actions — التنبيهات والإجراءات
-تنبيهات الاحتياج · الاستخدام الشاذ · تنبيهات النفاد · مؤشرات خطر الانتقال · التدخل الموصى به · اعتماد الإشعارات وجدولتها · سجل الإجراءات.
+### 13.8 Alerts & Actions
+Need alerts · abnormal usage · depletion alerts · churn-risk indicators · recommended intervention · notification approval and scheduling · action history.
 
-### 13.9 Regional Insights — الرؤى الإقليمية
-نحافظ على مفهوم **خريطة السعودية التفاعلية** مع تحديث غرضها لعرض: التوزيع الجغرافي للاحتياجات · من يحتاج ترقية حسب المنطقة · الباقات المناسبة · فرص التخفيض · اتجاهات الاستخدام · الحالات الشاذة الإقليمية · مؤشرات خطر الانتقال · فرص العروض الإقليمية.
+### 13.9 Regional Insights
+We keep the **interactive Saudi Arabia map** concept, with its purpose updated to show: geographic distribution of needs · who needs an upgrade by region · optimal plans · downgrade opportunities · usage trends · regional anomalies · churn-risk indicators · regional offer opportunities.
 
-- استخدام **نسب مئوية مُطبَّعة** (normalized) نسبةً لعدد العملاء المحلَّلين في كل منطقة.
-- أوضاع عرض متعددة للخريطة ومفاتيح ألوان (legends) سهلة الوصول.
-- ⚠️ **لا تُعرض** بيانات الاستخدام أو الشكاوى على أنها قياسات تغطية شبكية موثّقة.
+- Use **normalized percentages** relative to the number of analysed customers in each region.
+- Multiple map display modes and accessible colour legends.
+- ⚠️ Usage or complaint data is **never presented** as verified network-coverage measurements.
 
-### 13.10 Reports & Business Impact — التقارير والأثر التجاري
-تقارير التقسيم · اتجاهات ملاءمة الباقات · معدلات قبول التوصيات · توفير العملاء · أداء التنبؤ · مؤشرات الاحتفاظ · الأثر التقديري على الإيراد · تكلفة العروض · تكلفة معالجة الذكاء الاصطناعي · فعالية التوصيات.
-**يجب التمييز بوضوح بين النتائج المقيسة والنتائج التقديرية.**
+### 13.10 Reports & Business Impact
+Segmentation reports · plan-fit trends · recommendation acceptance rates · customer savings · forecast performance · retention indicators · estimated revenue impact · offer cost · AI processing cost · recommendation effectiveness.
+**Measured results must be clearly distinguished from estimated results.**
 
-### 13.11 Data Sources — مصادر البيانات
-سجلات العملاء · الاستخدام · الفوترة · الملاحظات · الاستبيانات · عروض السوق · حالة الاستيراد والتكامل · مؤشرات جودة البيانات.
+### 13.11 Data Sources
+Customer records · usage · billing · feedback · surveys · market offers · import and integration status · data-quality indicators.
 
-### 13.12 Settings — الإعدادات
-إدارة المستخدمين · دورا Admin وEmployee · الصلاحيات · سياسات الإشعار · سياسات التوصية · العربية والإنجليزية · الوضع الفاتح والداكن.
+### 13.12 Settings
+User management · Admin and Employee roles · permissions · notification policies · recommendation policies · Arabic and English · light and dark mode.
 
 ---
 
-## 14. مسارات المستخدم الأساسية (Core User Flows) — 🟡
+## 14. Core user flows — 🟡
 
-المسارات مترابطة: البيانات (1) تغذي التحليل (2) الذي ينتج التقسيم (3) والتنبيهات (9) والتوصيات (5–8)، يراجعها الموظف في Customer 360° (4) ويعتمدها (10)، فتتحول لإشعارات (11)، وتُتابع نتائجها (13) وتنعكس على الخريطة والتقارير (12).
+The flows are connected: data (1) feeds analysis (2), which produces segmentation (3), alerts (9) and recommendations (5–8); the employee reviews them in Customer 360° (4) and approves them (10); they become notifications (11); outcomes are tracked (13) and reflected in the map and reports (12).
 
-### 14.1 استيعاب بيانات العميل وتجهيزها
+### 14.1 Customer data ingestion and preparation
 
 ```mermaid
 flowchart LR
@@ -522,9 +523,9 @@ flowchart LR
   MASK --> PROF[(Unified CustomerProfile)]
   PROF --> Q[Queue for analysis]
 ```
-تُسجَّل مؤشرات جودة البيانات (الاكتمال، التناقضات) وتظهر في صفحة Data Sources.
+Data-quality indicators (completeness, inconsistencies) are recorded and shown on the Data Sources page.
 
-### 14.2 تحليل العميل بالمراحل الثلاث
+### 14.2 Three-stage customer analysis
 
 ```mermaid
 sequenceDiagram
@@ -546,7 +547,7 @@ sequenceDiagram
   DB-->>Q: run status, tokens, cost, duration
 ```
 
-### 14.3 تقسيم العملاء
+### 14.3 Customer segmentation
 
 ```mermaid
 flowchart TD
@@ -558,9 +559,9 @@ flowchart TD
   L -- yes --> DC[C · downgrade_opportunity]
   L -- no --> OB[B · optimal_plan]
 ```
-الحدود مقترحة (القسم 9.2).
+Thresholds are proposed (Section 9.2).
 
-### 14.4 مراجعة ملف العميل Customer 360°
+### 14.4 Customer 360° review
 
 ```mermaid
 flowchart LR
@@ -576,7 +577,7 @@ flowchart LR
   ACT --> REJ[Reject with reason]
 ```
 
-### 14.5 توصية ترقية الباقة
+### 14.5 Plan upgrade recommendation
 
 ```mermaid
 flowchart LR
@@ -587,7 +588,7 @@ flowchart LR
   X --> REV[Employee review]
 ```
 
-### 14.6 توصية تخفيض الباقة
+### 14.6 Plan downgrade recommendation
 
 ```mermaid
 flowchart LR
@@ -598,7 +599,7 @@ flowchart LR
   P -- no --> ESC[Escalate to Admin]
 ```
 
-### 14.7 خصم أو ميزة مخصّصة على الباقة الحالية
+### 14.7 Discount or personalized benefit on the current plan
 
 ```mermaid
 flowchart LR
@@ -609,7 +610,7 @@ flowchart LR
   COST --> REV[Employee review]
 ```
 
-### 14.8 تقييم عرض منافس
+### 14.8 Competitor offer evaluation
 
 ```mermaid
 flowchart LR
@@ -623,7 +624,7 @@ flowchart LR
   CM -- no --> LOG[Document reason]
 ```
 
-### 14.9 توليد التنبيه الاستباقي
+### 14.9 Proactive alert generation
 
 ```mermaid
 flowchart LR
@@ -634,7 +635,7 @@ flowchart LR
   Q --> EMP[Employee acts → recommendation / notification / dismiss]
 ```
 
-### 14.10 اعتماد الموظف للتوصية
+### 14.10 Employee recommendation approval
 
 ```mermaid
 stateDiagram-v2
@@ -650,7 +651,7 @@ stateDiagram-v2
   pending --> expired: validity passed
 ```
 
-### 14.11 جدولة الإشعار وإرساله
+### 14.11 Notification scheduling and delivery
 
 ```mermaid
 stateDiagram-v2
@@ -666,7 +667,7 @@ stateDiagram-v2
   accepted --> [*]: plan change only with customer authorization
 ```
 
-### 14.12 التحليل الجغرافي للمدير
+### 14.12 Admin geographic analysis
 
 ```mermaid
 flowchart LR
@@ -680,7 +681,7 @@ flowchart LR
   RG --> CL[Drill into customer list]
 ```
 
-### 14.13 متابعة نتيجة التوصية
+### 14.13 Recommendation outcome tracking
 
 ```mermaid
 flowchart LR
@@ -694,7 +695,7 @@ flowchart LR
 
 ---
 
-## 15. المعمارية التقنية المفاهيمية — 🟡
+## 15. Conceptual technical architecture — 🟡
 
 ```mermaid
 flowchart TB
@@ -719,37 +720,37 @@ flowchart TB
   RPT --> API
 ```
 
-| المكوّن | الحالة |
+| Component | Status |
 |---|---|
-| React Frontend | ✅ موجود (V1) — يحتاج إعادة بناء الشاشات لـ V2 |
-| Backend APIs | ❓ إطار العمل غير محدد |
-| Customer Data Storage | ❓ قاعدة البيانات غير محددة |
-| AI Analysis Engine | ❓ النموذج والمزوّد غير محددين (المقترح: نموذج رئيسي واحد) |
-| Notification Service | 🟡 محاكاة في MVP |
-| Market Intelligence | 🟡 مجموعة بيانات مهيكلة (structured dataset) في MVP |
+| React Frontend | ✅ Exists (V1) — screens need rebuilding for V2 |
+| Backend APIs | ❓ Framework not decided |
+| Customer Data Storage | ❓ Database not decided |
+| AI Analysis Engine | ❓ Model and provider not decided (proposal: one main model) |
+| Notification Service | 🟡 Simulated in MVP |
+| Market Intelligence | 🟡 Structured dataset in MVP |
 
 ---
 
-## 16. النماذج المفاهيمية وعقود البيانات (Conceptual Data Models & Proposed Contracts) — 🟡
+## 16. Conceptual data models & proposed contracts — 🟡
 
-> **كل ما في هذا القسم مقترح** وينتظر اعتماد فريق AI & Backend. لا توجد endpoints معتمدة. عقد V1 الموجود في `docs/API_CONTRACT.md` تاريخي ويخص التطبيق الحالي.
+> **Everything in this section is proposed** and awaits approval by the AI & Backend team. No endpoints are approved. The V1 contract in `docs/API_CONTRACT.md` is historical and belongs to the current application.
 
-### 16.1 اصطلاحات عامة
+### 16.1 General conventions
 
-| البند | القاعدة المقترحة |
+| Item | Proposed rule |
 |---|---|
-| المعرّفات | نصوص ببادئة: `CUS-000123`, `PLN-…`, `SUB-…`, `REC-…`, `ALR-…`, `NTF-…`, `RUN-…`, `OFR-…` |
-| الطوابع الزمنية | ISO 8601 بتوقيت UTC، مثل `"2026-12-07T09:30:00Z"`؛ التواريخ فقط `"2026-12-20"` |
-| المال | `amountSar` رقم عشري بالريال السعودي (SAR) |
-| البيانات | `…Gb` بالجيجابايت (عشري)؛ المكالمات `…Minutes`؛ الرسائل `…Count` |
-| النسب | `0..1` للاحتمالات والثقة؛ `…Pct` لنسب العرض 0–100 |
-| النصوص ثنائية اللغة | `{ "ar": "…", "en": "…" }` (`L10n`) |
-| القيم الفارغة | `null` صراحةً للحقول الاختيارية؛ الحقول المسموح فراغها موسومة `?` |
-| بيانات اصطناعية | `"isSynthetic": true` على كل سجل اصطناعي |
+| Identifiers | Prefixed strings: `CUS-000123`, `PLN-…`, `SUB-…`, `REC-…`, `ALR-…`, `NTF-…`, `RUN-…`, `OFR-…` |
+| Timestamps | ISO 8601 in UTC, e.g. `"2026-12-07T09:30:00Z"`; date-only `"2026-12-20"` |
+| Money | `amountSar` decimal number in Saudi riyals (SAR) |
+| Data | `…Gb` in gigabytes (decimal); calls `…Minutes`; messages `…Count` |
+| Ratios | `0..1` for probabilities and confidence; `…Pct` for display percentages 0–100 |
+| Bilingual text | `{ "ar": "…", "en": "…" }` (`L10n`) |
+| Empty values | Explicit `null` for optional fields; nullable fields are marked `?` |
+| Synthetic data | `"isSynthetic": true` on every synthetic record |
 
-### 16.2 التعدادات (Enumerations)
+### 16.2 Enumerations
 
-| الاسم | القيم |
+| Name | Values |
 |---|---|
 | `RegionId` | riyadh · makkah · madinah · eastern · qassim · asir · tabuk · hail · northern · jazan · najran · bahah · jawf |
 | `SegmentCode` | upgrade_required · optimal_plan · downgrade_opportunity · insufficient_data |
@@ -769,9 +770,9 @@ flowchart TB
 | `UserRole` | admin · employee |
 | `AppCategory` | social · video_streaming · gaming · music · messaging · browsing · other |
 
-### 16.3 الكيانات (Entities)
+### 16.3 Entities
 
-| الكيان | الحقول الرئيسية (النوع) |
+| Entity | Main fields (type) |
 |---|---|
 | **Customer** | `id` string · `regionId` RegionId · `city` string · `tenureMonths` int · `currentProvider` Provider · `previousProvider?` Provider · `portedIn?` boolean · `preferredLanguage` "ar"\|"en" · `consent` { sms, email, app_push: boolean } · `isSynthetic` boolean · `createdAt` timestamp |
 | **CustomerProfile** | `customerId` · `declaredNeeds` string[] · `preferredServices` string[] · `onboardingSurvey?` object · `planHistory` {planId, from, to}[] · `dataQuality` { completenessPct, issues: string[] } · `updatedAt` |
@@ -795,9 +796,9 @@ flowchart TB
 | **User** | `id` · `name` · `email` · `role` UserRole · `departmentId` · `approvalLimitSar?` number · `active` boolean |
 | **Department** | `id` · `name` L10n |
 
-### 16.4 مثال — مدخل ومخرج Stage 01
+### 16.4 Example — Stage 01 input and output
 
-**المدخل (مجمّع خام):**
+**Input (raw aggregate):**
 ```json
 {
   "customerId": "CUS-000123",
@@ -810,8 +811,9 @@ flowchart TB
   "feedback": [{ "type": "complaint", "text": "الباقة تخلص قبل نهاية الشهر وأضطر أشتري إضافات", "at": "2026-11-28T18:05:00Z" }]
 }
 ```
+(The feedback text is kept in its original Arabic, as received from the customer. Translation: "My plan runs out before the end of the month and I have to buy add-ons.")
 
-**المخرج (ملف موحّد):**
+**Output (unified profile):**
 ```json
 {
   "customerId": "CUS-000123",
@@ -830,7 +832,7 @@ flowchart TB
 }
 ```
 
-### 16.5 مثال — مخرج Stage 02
+### 16.5 Example — Stage 02 output
 
 ```json
 {
@@ -859,7 +861,7 @@ flowchart TB
 }
 ```
 
-### 16.6 مثال — مخرج Stage 03
+### 16.6 Example — Stage 03 output
 
 ```json
 {
@@ -887,7 +889,7 @@ flowchart TB
 }
 ```
 
-### 16.7 أمثلة كيانات إضافية
+### 16.7 Additional entity examples
 
 ```json
 {
@@ -919,180 +921,181 @@ flowchart TB
   }
 }
 ```
-(ملاحظة: `sourceUrl` و`planName` في المثال وهمية للتوضيح.)
+(Note: `sourceUrl` and `planName` in the example are fictitious, for illustration only.)
 
 ---
 
-## 17. منطق الأعمال والتقييم (Business Logic & Evaluation)
+## 17. Business logic & evaluation
 
-### 17.1 مبادئ
-- المحرّك يوازن **فائدة العميل والأثر التجاري معاً**.
-- **لا نفترض** أن الخصومات أو الترقيات أو البيانات الإضافية تزيد الربحية دائماً؛ كل إجراء له تكلفة وأثر على الإيراد.
-- التمييز الصريح بين: **حساب افتراضي** (مثال توضيحي) · **أثر تقديري** (من نموذج/افتراضات) · **نتيجة مقيسة تجريبياً** (من بيانات فعلية بعد التطبيق).
+### 17.1 Principles
+- The engine balances **customer benefit and business impact together**.
+- We **do not assume** that discounts, upgrades or extra data always increase profitability; every action has a cost and a revenue impact.
+- Explicit distinction between: **hypothetical calculation** (illustrative example) · **estimated impact** (from a model/assumptions) · **empirically measured result** (from actual data after deployment).
 
-### 17.2 مؤشرات التقييم المقترحة
+### 17.2 Proposed evaluation metrics
 
-| المؤشر | الطريقة المقترحة |
+| Metric | Proposed method |
 |---|---|
-| دقة التنبؤ بالاستخدام | MAE / MAPE بين المتوقع والفعلي لنهاية الدورة |
-| دقة التقسيم | مقارنة مع تسميات مرجعية (اصطناعية أو يراجعها خبير) |
-| ملاءمة التوصية | تقييم الموظفين/الخبراء + معدل التعديل والرفض |
-| معدل قبول العروض | accepted / sent |
-| توفير العملاء | مجموع التوفير الشهري للتوصيات المقبولة |
-| رضا العملاء | استبيان أو مؤشر بديل (proxy) |
-| الأثر على الإيراد | فرق الإيراد قبل/بعد مقابل مجموعة مقارنة إن أمكن |
-| قيمة الاحتفاظ المتوقعة | تقديري — موسوم بوضوح |
-| تكلفة تحليل العميل الواحد | (حوسبة + توكنز) / عدد العملاء |
-| زمن المعالجة | p50 / p95 لكل مرحلة |
-| استهلاك التوكنز | لكل مرحلة ولكل عميل |
-| اكتمال البيانات | completenessPct متوسط |
+| Usage forecast accuracy | MAE / MAPE between forecast and actual end-of-cycle usage |
+| Segmentation accuracy | Comparison against reference labels (synthetic or expert-reviewed) |
+| Recommendation suitability | Employee/expert rating + modification and rejection rate |
+| Offer acceptance rate | accepted / sent |
+| Customer savings | Total monthly savings of accepted recommendations |
+| Customer satisfaction | Survey or proxy indicator |
+| Revenue impact | Before/after revenue difference against a control group where possible |
+| Expected retention value | Estimated — clearly labelled |
+| Cost per customer analysis | (compute + tokens) / number of customers |
+| Processing time | p50 / p95 per stage |
+| Token usage | Per stage and per customer |
+| Data completeness | Average completenessPct |
 
 ---
 
-## 18. نطاق MVP والقيود
+## 18. MVP scope & limitations
 
-### 18.1 MVP الأساسي (Essential)
-- مساحتا عمل Admin وEmployee.
-- استيعاب بيانات العملاء باستخدام بيانات مهيكلة أو **اصطناعية موسومة**.
-- ملفات Customer 360°.
-- تحليل الاستخدام والتنبؤ.
-- المعالجة ثلاثية المراحل.
-- تقسيم العملاء.
-- توصيات الباقات والعروض المخصّصة.
-- التنبيهات الاستباقية.
-- مقارنة عروض السوق من مجموعة بيانات مهيكلة.
-- محاكاة الإشعارات.
-- اللوحة والتحليلات الجغرافية.
-- تقارير أساسية.
+### 18.1 Essential MVP
+- Admin and Employee workspaces.
+- Customer data ingestion using structured or **labelled synthetic** data.
+- Customer 360° profiles.
+- Usage analysis and forecasting.
+- Three-stage processing.
+- Customer segmentation.
+- Personalized plan and offer recommendations.
+- Proactive alerts.
+- Market offer comparison from a structured dataset.
+- Notification simulation.
+- Dashboard and geographic analytics.
+- Basic reports.
 
-### 18.2 يحتاج تحققاً تقنياً 🔬
-الاستهلاك حسب التطبيق · سجل المزوّد السابق · الاستيعاب اللحظي لعروض المنافسين · التنبؤ الموثوق بالمغادرة · الإرسال التلقائي الفعلي للإشعارات · التكاملات الحية مع أنظمة الاتصالات · التخصيص الذكي للبيانات · التحسين التجاري للعروض · الوصول إلى سجلات عملاء حقيقية.
+### 18.2 Requires technical validation 🔬
+Usage by application · previous-provider history · real-time competitor offer ingestion · reliable churn prediction · actual automatic notification delivery · live integrations with telecom systems · intelligent data allocation · commercial offer optimization · access to real customer records.
 
-### 18.3 خارج النطاق ⛔
-منصة مستقلة لإدارة تذاكر خدمة العملاء · إدارة مهام حل الشكاوى كمسار أساسي · بوابة عملاء مستقلة · إدارة برنامج ولاء مستقل · استبدال نظام الفوترة بالكامل · أي مراقبة غير موثّقة للعملاء أو وصول لمحتوى التطبيقات الخاص.
-
----
-
-## 19. الخصوصية والأمان (Privacy & Security)
-
-1. **تقليل البيانات:** نجمع ونعالج فقط ما يلزم لتحليل الاحتياج.
-2. **الامتثال:** الالتزام بالأنظمة السعودية ذات الصلة (مثل نظام حماية البيانات الشخصية PDPL) وتنظيمات هيئة الاتصالات والفضاء والتقنية — ❓ مراجعة قانونية مطلوبة قبل أي استخدام لبيانات حقيقية.
-3. **الإخفاء:** إخفاء أو ترميز المعرّفات الشخصية (أرقام الهاتف، الأسماء) قبل إرسال أي بيانات إلى نماذج الذكاء الاصطناعي؛ نصوص الملاحظات تُنقّى من البيانات الشخصية.
-4. **لا محتوى خاص:** لا وصول لمحتوى التطبيقات أو الرسائل؛ الاستهلاك حسب التطبيق (إن وُجد) يكون أحجاماً مجمّعة حسب الفئة فقط.
-5. **الموافقة والتفضيلات:** احترام موافقة العميل على قنوات التواصل وحدود التكرار.
-6. **لا تغيير تلقائي للباقات** دون تفويض العميل.
-7. **التحكم بالوصول:** صلاحيات حسب الدور، وحدود اعتماد للموظفين، وسجل تدقيق (audit log) لكل اعتماد/رفض/إرسال.
-8. **الأسرار:** لا مفاتيح أو كلمات مرور في المستودع؛ استخدام `.env` محلي و`.env.example` بقيم وهمية.
-9. **البيانات الاصطناعية:** كل بيانات العرض في الهاكاثون اصطناعية وموسومة `isSynthetic`.
-10. **عروض المنافسين:** من مصادر عامة موثّقة فقط، مع المصدر وتاريخ التحقق.
-11. **الإنصاف:** مراجعة ألّا تؤدي التوصيات إلى معاملة غير عادلة لفئات أو مناطق معينة.
+### 18.3 Out of scope ⛔
+A standalone customer-service ticketing platform · complaint-resolution task management as the primary workflow · a standalone customer portal · standalone loyalty-program management · full replacement of the billing system · any undocumented customer monitoring or access to private application content.
 
 ---
 
-## 20. الفريق والمسؤوليات
+## 19. Privacy & security
 
-**الفريق:** Knights
+1. **Data minimization:** collect and process only what is needed for needs analysis.
+2. **Compliance:** adhere to relevant Saudi regulations (e.g. the Personal Data Protection Law, PDPL) and Communications, Space & Technology Commission regulations — ❓ legal review required before any use of real data.
+3. **Masking:** mask or tokenize personal identifiers (phone numbers, names) before sending any data to AI models; feedback text is scrubbed of personal data.
+4. **No private content:** no access to application or message content; usage by application (if any) is aggregated volumes by category only.
+5. **Consent and preferences:** respect customer consent for contact channels and frequency caps.
+6. **No automatic plan changes** without customer authorization.
+7. **Access control:** role-based permissions, employee approval limits, and an audit log of every approval/rejection/send.
+8. **Secrets:** no keys or passwords in the repository; use a local `.env` and `.env.example` with placeholder values.
+9. **Synthetic data:** all hackathon demo data is synthetic and labelled `isSynthetic`.
+10. **Competitor offers:** only from verified public sources, with source and verification date.
+11. **Fairness:** review that recommendations do not lead to unfair treatment of particular groups or regions.
 
-| العضو | الدور |
+---
+
+## 20. Team & responsibilities
+
+**Team:** Knights
+
+| Member | Role |
 |---|---|
-| **محمد بن سلطان القحطاني** (Mohammed Sultan Alqahtani) — **قائد الفريق** | AI & Backend Development |
-| **فارس بن سلطان البقمي** (Fares Sultan Albogami) | AI & Backend Development |
-| **عبدالله بن سالم العُمري** (Abdullah Salem Alomari) | AI & Backend Development |
-| **الوليد بن فواز الشمري** (Alwaleed Fawaz Alshammari) | AI & Backend Development |
-| **محمد بن مساعد الروقي** (Mohammed Musaed Alruqi) | UI/UX Design & Frontend Development |
+| **Mohammed Sultan Alqahtani** — **Team Leader** | AI & Backend Development |
+| **Fares Sultan Albogami** | AI & Backend Development |
+| **Abdullah Salem Alomari** | AI & Backend Development |
+| **Alwaleed Fawaz Alshammari** | AI & Backend Development |
+| **Mohammed Musaed Alruqi** | UI/UX Design & Frontend Development |
 
-**مسؤوليات محمد الروقي:** معمارية المعلومات · مسارات المستخدم · نظام التصميم · تصميم UI/UX · التطوير بـ React وTypeScript · ربط الواجهة بواجهات الـ backend · اختبار قابلية الاستخدام والواجهة.
+**Mohammed Alruqi's responsibilities:** information architecture · user flows · design system · UI/UX design · React and TypeScript development · connecting the frontend to backend APIs · usability and UI testing.
 
-> لا تُسند نماذج ذكاء اصطناعي محددة أو وحدات backend أو مسؤوليات تقنية فردية إضافية لبقية الأعضاء الأربعة **حتى يتفقوا على توزيع العمل**.
+> Do not assign specific AI models, backend modules or additional individual technical responsibilities to the other four members **until they agree on the work distribution**.
 
 ---
 
-## 21. الهوية البصرية ونظام التصميم
+## 21. Visual identity & design system
 
-**نطاق المنتج يتغير، والهوية البصرية لا تتغير.**
+**The product scope changes; the visual identity does not.**
 
-| العنصر | القيمة |
+| Element | Value |
 |---|---|
-| الشعار | الشعار المعتمد في `frontend/public/brand/` — يُستخدم كما هو دون تعديل |
+| Logo | Approved logo in `frontend/public/brand/` — used as-is without modification |
 | Focus Purple | `#4C1571` |
 | Midnight | `#060C36` |
 | Soft Lilac | `#DAB9F1` |
 | Signal Mint | `#A4E5CF` |
-| الخطوط | IBM Plex Sans Arabic · IBM Plex Sans (و IBM Plex Mono للأرقام/الكود) |
-| الاتجاه | العربية RTL والإنجليزية LTR |
-| الأوضاع | فاتح وداكن |
-| المصدر | `design-system/tokens.json` (المصدر الوحيد للحقيقة) · `design-system/tokens.css` (مولَّد) · [`DESIGN_SYSTEM.md`](../DESIGN_SYSTEM.md) |
+| Fonts | IBM Plex Sans Arabic · IBM Plex Sans (and IBM Plex Mono for numbers/code) |
+| Direction | Arabic RTL and English LTR |
+| Modes | Light and dark |
+| Source | `design-system/tokens.json` (single source of truth) · `design-system/tokens.css` (generated) · [`DESIGN_SYSTEM.md`](../DESIGN_SYSTEM.md) |
 
-مكوّنات V1 الخاصة بالتذاكر والخطط والمهام (حالات التذاكر مثلاً) تبقى مرجعاً تاريخياً؛ ستُضاف مكوّنات V2 (شارات الشرائح، بطاقة التوصية، مخطط التنبؤ…) إلى نظام التصميم في مرحلة لاحقة بنفس الـ tokens.
+V1 components specific to tickets, plans and tasks (e.g. ticket statuses) remain a historical reference; V2 components (segment badges, recommendation card, forecast chart…) will be added to the design system later using the same tokens.
 
 ---
 
-## 22. حالة التنفيذ (Implementation Status)
+## 22. Implementation status
 
-### 22.1 الإصدار الأول V1 — موجود ومنشور (تاريخي)
+### 22.1 V1 — exists and deployed (historical)
 
-- **الرابط:** https://telsense-prototype.vercel.app — **يمثّل التنفيذ السابق (V1)** حتى يُطوَّر V2.
-- **المجلد:** `frontend/` (React 18 + TypeScript + Vite)، بيانات تجريبية محاكاة في المتصفح (localStorage)، بلا backend.
-- **مفهوم V1:** «من صوت العميل إلى القرار» — تحويل **ملاحظات العملاء** (شكاوى/اقتراحات) عبر مسار ذكاء اصطناعي ثلاثي المراحل متدرّج التكلفة إلى خطط معالجة يعتمدها المدير ثم مهام للموظفين وتحديثات للعميل.
-- **ما يمكن إعادة استخدامه في V2:** الهوية ونظام التصميم، هيكل التطبيق والتنقل، i18n (عربي/إنجليزي)، الأوضاع الفاتح/الداكن، خريطة السعودية التفاعلية، مكوّنات الرسوم البيانية، شاشة مسارات الذكاء الاصطناعي (مراحل، توكنز، تكلفة)، الجولة التعريفية، مفهوم الاعتماد البشري.
-- **ما سيتغير:** بوابة العميل (خارج نطاق V2)، التذاكر وخطط المعالجة والمهام كمسار أساسي، معنى المراحل الثلاث، بيانات العرض.
+- **URL:** https://telsense-prototype.vercel.app — **represents the previous implementation (V1)** until V2 is developed.
+- **Folder:** `frontend/` (React 18 + TypeScript + Vite), simulated demo data in the browser (localStorage), no backend.
+- **V1 concept:** "From customer voice to decision" — turning **customer feedback** (complaints/suggestions) through a cost-tiered three-stage AI pipeline into action plans approved by a manager, then tasks for employees and updates for the customer.
+- **Reusable in V2:** identity and design system, application shell and navigation, i18n (Arabic/English), light/dark modes, interactive Saudi map, chart components, AI pipelines screen (stages, tokens, cost), onboarding tour, the human-approval concept.
+- **Will change:** the customer portal (out of V2 scope), tickets, action plans and tasks as the primary workflow, the meaning of the three stages, demo data.
 
-### 22.2 الإصدار الثاني V2 — هذه الوثيقة
+### 22.2 V2 — this document
 
-| المجال | الحالة |
+| Area | Status |
 |---|---|
-| نطاق المنتج والتوثيق | 🟡 مسودة للمراجعة (هذه الوثيقة) |
-| واجهات V2 | لم تبدأ — مرحلة لاحقة بعد مراجعة الفريق |
-| Backend | لم يبدأ — ❓ القرارات التقنية معلّقة |
-| AI pipeline | لم يبدأ — ❓ النموذج والإطار معلّقان |
-| بيانات اصطناعية لـ V2 | لم تُنشأ بعد |
+| Product scope and documentation | 🟡 Draft for review (this document) |
+| V2 UI | Not started — later phase after team review |
+| Backend | Not started — ❓ technical decisions pending |
+| AI pipeline | Not started — ❓ model and framework pending |
+| Synthetic data for V2 | Not created yet |
 
 ---
 
-## 23. القرارات المعلّقة والأسئلة المفتوحة (Pending Decisions)
+## 23. Pending decisions & open questions
 
-### 23.1 تقنية ❓
-1. إطار عمل الـ backend ولغة البرمجة.
-2. قاعدة البيانات واستضافتها (مجانية فقط).
-3. النموذج الرئيسي ومزوّده وطريقة الاستضافة (API أم مفتوح المصدر) — وهل يُستخدم نموذج واحد فعلاً لكل المراحل.
-4. أسلوب التنبؤ (حتمي، إحصائي، تعلم آلي) وحدود التقسيم والتنبيه.
-5. شكل الـ API النهائي (REST/GraphQL، الـ endpoints، المصادقة).
-6. تشغيل المسار: دفعات يومية (batch) أم عند الطلب أم كلاهما؛ تحديث حي للواجهة (polling/SSE).
-7. توليد البيانات الاصطناعية: الحجم، التوزيعات، المناطق، السيناريوهات.
-8. مصدر بيانات عروض المنافسين وطريقة تحديثها والتحقق منها.
+### 23.1 Technical ❓
+1. Backend framework and programming language.
+2. Database and its hosting (free options only).
+3. Main model, provider and hosting method (API or open source) — and whether a single model is actually used for all stages.
+4. Forecasting approach (deterministic, statistical, machine learning) and segmentation and alert thresholds.
+5. Final API shape (REST/GraphQL, endpoints, authentication).
+6. Pipeline execution: daily batch, on demand, or both; live UI updates (polling/SSE).
+7. Synthetic data generation: volume, distributions, regions, scenarios.
+8. Source of competitor offer data and how it is updated and verified.
 
-### 23.2 تجارية ومنتج ❓
-1. أوزان دالة التحسين وقيودها (رضا العميل مقابل الربحية).
-2. حدود صلاحيات الموظف (نسبة الخصم/القيمة) وقواعد التصعيد.
-3. سياسات الإشعار: الأوقات، حدود التكرار، متى يُسمح بالإرسال التلقائي.
-4. كيف نعرض ونقيس «قيمة الاحتفاظ» دون ادعاءات غير مثبتة.
-5. هل يُدعم «التخصيص الذكي للبيانات» في MVP أم يبقى مفهوماً مستقبلياً.
-6. أوضاع الخريطة الإقليمية النهائية ومؤشراتها.
-7. توزيع العمل بين أعضاء فريق AI & Backend.
-8. هل يُبقى V1 منشوراً على نفس الرابط أثناء تطوير V2 أم يُنقل لرابط آخر.
+### 23.2 Business & product ❓
+1. Optimization function weights and constraints (customer satisfaction vs profitability).
+2. Employee permission limits (discount percentage/value) and escalation rules.
+3. Notification policies: timing, frequency caps, when automatic sending is allowed.
+4. How to present and measure "retention value" without unproven claims.
+5. Whether "intelligent data allocation" is supported in the MVP or remains a future concept.
+6. Final regional map modes and indicators.
+7. Work distribution among the AI & Backend team members.
+8. Whether V1 stays deployed at the same URL during V2 development or moves to another URL.
 
 ---
 
-## 24. سجل الإصدارات (Version History)
+## 24. Version history
 
-| الإصدار | التاريخ | التغيير |
+| Version | Date | Change |
 |---|---|---|
-| 1.0 (V1) | 2026-12-06 | التطبيق الأول: تحليل ملاحظات العملاء ← خطط معالجة ← مهام؛ منشور على Vercel |
-| 2.0.0-draft | 2026-12-07 | تحديث نطاق المنتج بعد نقاشات الموجّهين: التركيز على تحديات 1.1 و1.2، ذكاء احتياجات العملاء، التقسيم A/B/C، تحسين العروض، التنبيهات والإشعارات الاستباقية |
+| 1.0 (V1) | 2026-12-06 | First application: customer feedback analysis → action plans → tasks; deployed on Vercel |
+| 2.0.0-draft | 2026-12-07 | Product scope update after mentor discussions: focus on Challenges 1.1 and 1.2, customer needs intelligence, A/B/C segmentation, offer optimization, proactive alerts and notifications |
+| 2.0.0-draft (rev. 1) | 2026-12-07 | English version becomes canonical; Arabic version kept as `TELSENSE_MASTER_CONTEXT_AR.md` with identical content |
 
 ---
 
-## 25. مسرد المصطلحات (Glossary)
+## 25. Glossary
 
-| المصطلح | المعنى |
+| Term | Meaning |
 |---|---|
-| Customer 360° | عرض شامل لكل بيانات العميل وتحليله وتوصياته في مكان واحد |
-| fitRatio | الاستهلاك المتوقع للدورة ÷ سعة الباقة |
-| Depletion date | التاريخ المتوقع لنفاد رصيد البيانات |
-| Billing cycle | دورة الفوترة (عادة شهرية) بين تاريخين |
-| Churn indicator | مؤشر احتمالي لخطر انتقال العميل — ليس تأكيداً |
-| Overprovisioned / Underprovisioned | باقة أكبر / أصغر من احتياج العميل |
-| Add-on | إضافة بيانات أو خدمة تُشترى فوق الباقة |
-| MVNO | مشغّل شبكة افتراضية يستخدم شبكة مشغّل آخر |
-| Synthetic data | بيانات مولَّدة للاختبار والعرض، ليست بيانات عملاء حقيقية |
-| Human-in-the-loop | الإنسان يراجع ويعتمد قرارات الذكاء الاصطناعي |
+| Customer 360° | A comprehensive view of all customer data, analysis and recommendations in one place |
+| fitRatio | Forecast cycle usage ÷ plan allowance |
+| Depletion date | Forecast date on which the data balance runs out |
+| Billing cycle | Billing period (usually monthly) between two dates |
+| Churn indicator | A probabilistic indicator of the customer's switching risk — not a confirmation |
+| Overprovisioned / Underprovisioned | Plan larger / smaller than the customer's need |
+| Add-on | Data or a service purchased on top of the plan |
+| MVNO | Mobile virtual network operator using another operator's network |
+| Synthetic data | Data generated for testing and demonstration; not real customer data |
+| Human-in-the-loop | A human reviews and approves AI decisions |
