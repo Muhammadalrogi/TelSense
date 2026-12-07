@@ -14,9 +14,10 @@ import { Reports } from './pages/Reports';
 import { Sources } from './pages/Sources';
 import { Settings } from './pages/Settings';
 import { EmployeeHome } from './pages/EmployeeHome';
+import { Roi } from './pages/Roi';
 
 /** Pages each role may open; anything else falls back to the role's home. */
-const ADMIN = ['overview', 'customers', 'segments', 'pipelines', 'market', 'recommendations', 'alerts', 'regions', 'reports', 'sources', 'settings'];
+const ADMIN = ['overview', 'customers', 'segments', 'pipelines', 'market', 'recommendations', 'alerts', 'regions', 'reports', 'roi', 'sources', 'settings'];
 const EMPLOYEE = ['home', 'customers', 'recommendations', 'alerts', 'market', 'settings'];
 
 export default function App() {
@@ -45,6 +46,7 @@ export default function App() {
     case 'alerts': body = <Alerts key={role} />; break;
     case 'regions': body = <Regions id={id} />; break;
     case 'reports': body = <Reports />; break;
+    case 'roi': body = <Roi />; break;
     case 'sources': body = <Sources />; break;
     case 'settings': body = <Settings key={role} />; break;
     case 'home': body = <EmployeeHome />; break;

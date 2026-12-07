@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   BarChart3, Bell, BellRing, Compass, Database, FlaskConical, Headset, Languages, LayoutDashboard, Map, Menu, Moon, MoreHorizontal, PanelLeftClose, PanelLeftOpen,
-  PieChart, Radar, RotateCcw, Settings, ShieldCheck, Sparkles, Sun, Users, Workflow, X, Hourglass, CircleCheck, ArrowUpRight, TriangleAlert,
+  PieChart, Radar, RotateCcw, Settings, ShieldCheck, Sparkles, Sun, Users, Workflow, X, Hourglass, CircleCheck, ArrowUpRight, TriangleAlert, HandCoins,
 } from 'lucide-react';
 import { useI18n, type StringKey } from '../i18n';
 import { useDemo } from '../store/demo';
@@ -39,7 +39,7 @@ export function useNavGroups(role: Role): NavGroup[] {
   const high = view.alertList.filter((a) => a.status === 'open' && a.severity === 'high' && (!myCustomers || myCustomers.has(a.customerId))).length;
   const running = state.runs.filter((r) => r.status === 'running' || r.status === 'queued').length;
   if (role === 'admin') return [
-    { label: 'navg.monitor', items: [{ page: 'overview', icon: LayoutDashboard, label: 'nav.overview' }, { page: 'regions', icon: Map, label: 'nav.regions' }, { page: 'reports', icon: BarChart3, label: 'nav.reports' }] },
+    { label: 'navg.monitor', items: [{ page: 'overview', icon: LayoutDashboard, label: 'nav.overview' }, { page: 'regions', icon: Map, label: 'nav.regions' }, { page: 'reports', icon: BarChart3, label: 'nav.reports' }, { page: 'roi', icon: HandCoins, label: 'nav.roi' }] },
     { label: 'navg.customers', items: [{ page: 'customers', icon: Users, label: 'nav.customers' }, { page: 'segments', icon: PieChart, label: 'nav.segments' }, { page: 'alerts', icon: BellRing, label: 'nav.alerts', count: high, countTone: 'danger' }] },
     { label: 'navg.intelligence', items: [{ page: 'recommendations', icon: Sparkles, label: 'nav.recommendations', count: pending, countTone: 'brand' }, { page: 'market', icon: Radar, label: 'nav.market' }, { page: 'pipelines', icon: Workflow, label: 'nav.pipelines', count: running, countTone: 'brand' }] },
     { label: 'navg.system', items: [{ page: 'sources', icon: Database, label: 'nav.sources' }, { page: 'settings', icon: Settings, label: 'nav.settings' }] },
