@@ -1,0 +1,205 @@
+{
+  "items": [
+    {
+      "id": "REC-3082B7F5",
+      "customerId": "CUS-000123",
+      "analysisId": "ANL-C3E14ABE",
+      "type": "temporary_promotion",
+      "offer": {
+        "id": "OFR-558EB2A5",
+        "customerId": "CUS-000123",
+        "basePlanId": "PLN-150",
+        "targetPlanId": null,
+        "discountPct": 10.0,
+        "extraDataGb": null,
+        "benefit": null,
+        "priceSar": null,
+        "validUntil": "2026-12-21",
+        "requiresCustomerConsent": true
+      },
+      "offerId": "OFR-558EB2A5",
+      "alternatives": [],
+      "reasons": [
+        {
+          "ar": "توفير تقديري للعميل 30.0 ريال/شهر",
+          "en": "Estimated customer saving of 30.0 SAR/month"
+        },
+        {
+          "ar": "توجد مؤشرات محتملة لخطر الانتقال (الدرجة 0.3)",
+          "en": "Possible churn-risk indicators present (score 0.3)"
+        },
+        {
+          "ar": "تغير تقديري في الإيراد -30.0 ريال/شهر",
+          "en": "Estimated revenue change of -30.0 SAR/month"
+        }
+      ],
+      "estimatedCustomerBenefit": {
+        "monthlySavingSar": 30.0,
+        "extraDataGb": null,
+        "description": {
+          "ar": "توفير تقديري 30.0 ريال/شهر",
+          "en": "Estimated saving of 30.0 SAR/month"
+        }
+      },
+      "estimatedBusinessImpact": {
+        "monthlyRevenueDeltaSar": -30.0,
+        "offerCostSar": 0.0,
+        "retentionValueNote": {
+          "ar": "أثر تقديري على الاحتفاظ لخيار «عرض ترويجي مؤقت» — تقدير وليس نتيجة مقيسة",
+          "en": "Estimated retention effect of 'temporary promotion' — an estimate, not a measured result"
+        },
+        "isEstimate": true
+      },
+      "recommendedTiming": {
+        "action": "mid_cycle",
+        "sendAt": "2026-12-12T08:00:00Z"
+      },
+      "notificationDraft": null,
+      "score": 33.0,
+      "approvalValueSar": 30.0,
+      "status": "pending",
+      "outcome": "none",
+      "decidedBy": null,
+      "decidedAt": null,
+      "createdAt": "2026-12-07T09:30:00Z",
+      "customerRegionId": "riyadh",
+      "segment": "upgrade_required"
+    },
+    {
+      "id": "REC-40DF918B",
+      "customerId": "CUS-000123",
+      "analysisId": "ANL-C3E14ABE",
+      "type": "keep_plan",
+      "offer": null,
+      "offerId": null,
+      "alternatives": [],
+      "reasons": [
+        {
+          "ar": "خيار مرجعي: بدون تغيير في الباقة أو السعر",
+          "en": "Baseline option: no change to plan or price"
+        }
+      ],
+      "estimatedCustomerBenefit": {
+        "monthlySavingSar": null,
+        "extraDataGb": null,
+        "description": {
+          "ar": "لا تغيير للعميل",
+          "en": "No change for the customer"
+        }
+      },
+      "estimatedBusinessImpact": {
+        "monthlyRevenueDeltaSar": 0.0,
+        "offerCostSar": 0.0,
+        "retentionValueNote": {
+          "ar": "أثر تقديري على الاحتفاظ لخيار «الإبقاء على الباقة» — تقدير وليس نتيجة مقيسة",
+          "en": "Estimated retention effect of 'keep plan' — an estimate, not a measured result"
+        },
+        "isEstimate": true
+      },
+      "recommendedTiming": {
+        "action": "employee_reviewed",
+        "sendAt": null
+      },
+      "notificationDraft": null,
+      "score": 0.0,
+      "approvalValueSar": 0.0,
+      "status": "pending",
+      "outcome": "none",
+      "decidedBy": null,
+      "decidedAt": null,
+      "createdAt": "2026-12-07T09:30:00Z",
+      "customerRegionId": "riyadh",
+      "segment": "upgrade_required"
+    },
+    {
+      "id": "REC-8CE3DDEB",
+      "customerId": "CUS-000123",
+      "analysisId": "ANL-C3E14ABE",
+      "type": "upgrade_plan",
+      "offer": {
+        "id": "OFR-3C6BDEE9",
+        "customerId": "CUS-000123",
+        "basePlanId": "PLN-150",
+        "targetPlanId": "PLN-200",
+        "discountPct": null,
+        "extraDataGb": null,
+        "benefit": null,
+        "priceSar": null,
+        "validUntil": "2026-12-21",
+        "requiresCustomerConsent": true
+      },
+      "offerId": "OFR-3C6BDEE9",
+      "alternatives": [
+        {
+          "type": "personalized_addon",
+          "offerId": "OFR-C060003A",
+          "summary": {
+            "ar": "إضافة 30 GB بسعر 30 ريال حتى التجديد",
+            "en": "Add 30 GB for 30 SAR until renewal"
+          },
+          "score": 81.0
+        },
+        {
+          "type": "temporary_promotion",
+          "offerId": "OFR-558EB2A5",
+          "summary": {
+            "ar": "خصم ترويجي 10% لدورة واحدة",
+            "en": "10% promotional discount for one cycle"
+          },
+          "score": 33.0
+        }
+      ],
+      "reasons": [
+        {
+          "ar": "بيانات 200 تغطي الاحتياج المتوقع للدورة القادمة 174 GB",
+          "en": "Data 200 covers the expected next-cycle need of 174 GB"
+        },
+        {
+          "ar": "توفير تقديري للعميل 40.0 ريال/شهر",
+          "en": "Estimated customer saving of 40.0 SAR/month"
+        },
+        {
+          "ar": "توجد مؤشرات محتملة لخطر الانتقال (الدرجة 0.3)",
+          "en": "Possible churn-risk indicators present (score 0.3)"
+        }
+      ],
+      "estimatedCustomerBenefit": {
+        "monthlySavingSar": 40.0,
+        "extraDataGb": null,
+        "description": {
+          "ar": "توفير تقديري 40.0 ريال/شهر",
+          "en": "Estimated saving of 40.0 SAR/month"
+        }
+      },
+      "estimatedBusinessImpact": {
+        "monthlyRevenueDeltaSar": 50.0,
+        "offerCostSar": 0.0,
+        "retentionValueNote": {
+          "ar": "أثر تقديري على الاحتفاظ لخيار «ترقية الباقة» — تقدير وليس نتيجة مقيسة",
+          "en": "Estimated retention effect of 'upgrade plan' — an estimate, not a measured result"
+        },
+        "isEstimate": true
+      },
+      "recommendedTiming": {
+        "action": "mid_cycle",
+        "sendAt": "2026-12-12T08:00:00Z"
+      },
+      "notificationDraft": {
+        "ar": "استهلاكك في ازدياد. باقة PLN-200 تمنحك بيانات أكثر بـ 350 ريال شهرياً حتى لا ينفد رصيدك قبل التجديد.",
+        "en": "Your usage is growing. Plan PLN-200 gives you more data for 350 SAR a month, so you don't run out before renewal."
+      },
+      "score": 92.0,
+      "approvalValueSar": 0.0,
+      "status": "pending",
+      "outcome": "none",
+      "decidedBy": null,
+      "decidedAt": null,
+      "createdAt": "2026-12-07T09:30:00Z",
+      "customerRegionId": "riyadh",
+      "segment": "upgrade_required"
+    }
+  ],
+  "total": 4,
+  "page": 1,
+  "pageSize": 20
+}

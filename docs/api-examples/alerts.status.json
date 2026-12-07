@@ -1,0 +1,30 @@
+{
+  "id": "ALR-B0D54AC7",
+  "customerId": "CUS-000123",
+  "type": "data_depletion_risk",
+  "severity": "high",
+  "reason": {
+    "ar": "يُتوقع نفاد البيانات في 2026-12-15 قبل التجديد في 2026-12-21",
+    "en": "Data expected to run out on 2026-12-15, before renewal on 2026-12-21"
+  },
+  "evidence": [
+    {
+      "metric": "dailyRate",
+      "value": 6.07,
+      "unit": "GB/day"
+    },
+    {
+      "metric": "remaining",
+      "value": 53.95,
+      "unit": "GB"
+    },
+    {
+      "metric": "depletionDate",
+      "value": "2026-12-15",
+      "unit": "date"
+    }
+  ],
+  "status": "in_review",
+  "createdAt": "2026-12-07T09:30:00Z",
+  "recommendationId": "REC-8CE3DDEB"
+}

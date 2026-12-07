@@ -1,0 +1,92 @@
+{
+  "items": [
+    {
+      "id": "ALR-B0D54AC7",
+      "customerId": "CUS-000123",
+      "type": "data_depletion_risk",
+      "severity": "high",
+      "reason": {
+        "ar": "يُتوقع نفاد البيانات في 2026-12-15 قبل التجديد في 2026-12-21",
+        "en": "Data expected to run out on 2026-12-15, before renewal on 2026-12-21"
+      },
+      "evidence": [
+        {
+          "metric": "dailyRate",
+          "value": 6.07,
+          "unit": "GB/day"
+        },
+        {
+          "metric": "remaining",
+          "value": 53.95,
+          "unit": "GB"
+        },
+        {
+          "metric": "depletionDate",
+          "value": "2026-12-15",
+          "unit": "date"
+        }
+      ],
+      "status": "open",
+      "createdAt": "2026-12-07T09:30:00Z",
+      "recommendationId": "REC-8CE3DDEB"
+    },
+    {
+      "id": "ALR-145EF702",
+      "customerId": "CUS-000123",
+      "type": "repeated_addons",
+      "severity": "medium",
+      "reason": {
+        "ar": "اشترى بيانات إضافية في 2 من آخر 3 دورات فوترة",
+        "en": "Bought extra data in 2 of the last 3 billing cycles"
+      },
+      "evidence": [
+        {
+          "metric": "addonCycles",
+          "value": 2.0,
+          "unit": "cycles"
+        },
+        {
+          "metric": "addonsLast90d",
+          "value": 2.0,
+          "unit": "count"
+        }
+      ],
+      "status": "open",
+      "createdAt": "2026-12-07T09:30:00Z",
+      "recommendationId": null
+    },
+    {
+      "id": "ALR-37BCC880",
+      "customerId": "CUS-000245",
+      "type": "overprovisioned",
+      "severity": "medium",
+      "reason": {
+        "ar": "الاستهلاك المتوقع 20.94 GB لا يتجاوز 21% من سعة الباقة 100 GB",
+        "en": "Predicted usage of 20.94 GB uses only 21% of the 100 GB allowance"
+      },
+      "evidence": [
+        {
+          "metric": "fitRatio",
+          "value": 0.21,
+          "unit": "ratio"
+        },
+        {
+          "metric": "allowance",
+          "value": 100.0,
+          "unit": "GB"
+        },
+        {
+          "metric": "predicted",
+          "value": 20.94,
+          "unit": "GB"
+        }
+      ],
+      "status": "open",
+      "createdAt": "2026-12-07T09:30:00Z",
+      "recommendationId": "REC-CB042065"
+    }
+  ],
+  "total": 7,
+  "page": 1,
+  "pageSize": 20
+}

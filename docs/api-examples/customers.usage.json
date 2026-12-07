@@ -1,0 +1,39 @@
+{
+  "items": [
+    {
+      "date": "2026-09-08",
+      "dataGb": 5.304,
+      "voiceMinutes": 14,
+      "smsCount": 3
+    },
+    {
+      "date": "2026-09-09",
+      "dataGb": 5.028,
+      "voiceMinutes": 9,
+      "smsCount": 0
+    },
+    {
+      "date": "2026-09-10",
+      "dataGb": 5.346,
+      "voiceMinutes": 42,
+      "smsCount": 0
+    }
+  ],
+  "allowanceGb": 150.0,
+  "cycleStart": "2026-11-21",
+  "renewalDate": "2026-12-21",
+  "forecastLine": [
+    {
+      "date": "2026-11-21",
+      "predictedCumulativeGb": 5.0
+    },
+    {
+      "date": "2026-11-22",
+      "predictedCumulativeGb": 11.25
+    },
+    {
+      "date": "2026-11-23",
+      "predictedCumulativeGb": 17.43
+    }
+  ]
+}

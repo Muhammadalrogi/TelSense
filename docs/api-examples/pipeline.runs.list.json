@@ -1,0 +1,145 @@
+{
+  "items": [
+    {
+      "id": "RUN-2BEC7355",
+      "customerId": "CUS-000404",
+      "importId": "IMP-95530E82",
+      "status": "success",
+      "stages": [
+        {
+          "stage": "s1_preparation",
+          "status": "success",
+          "model": "rules-v0",
+          "tokensIn": 0,
+          "tokensOut": 0,
+          "costUsd": 0.0,
+          "durationMs": 0,
+          "error": null,
+          "skipReason": null
+        },
+        {
+          "stage": "s2_needs_analysis",
+          "status": "success",
+          "model": "template-v0",
+          "tokensIn": 0,
+          "tokensOut": 0,
+          "costUsd": 0.0,
+          "durationMs": 0,
+          "error": null,
+          "skipReason": null
+        },
+        {
+          "stage": "s3_offer_optimization",
+          "status": "skipped",
+          "model": "template-v0",
+          "tokensIn": 0,
+          "tokensOut": 0,
+          "costUsd": 0.0,
+          "durationMs": 0,
+          "error": null,
+          "skipReason": "insufficient_data"
+        }
+      ],
+      "startedAt": "2026-12-07T14:32:21.424971Z",
+      "finishedAt": "2026-12-07T14:32:21.426978Z",
+      "totalDurationMs": 0,
+      "totalTokens": 0,
+      "totalCostUsd": 0.0
+    },
+    {
+      "id": "RUN-F7FC2261",
+      "customerId": "CUS-000245",
+      "importId": "IMP-95530E82",
+      "status": "success",
+      "stages": [
+        {
+          "stage": "s1_preparation",
+          "status": "success",
+          "model": "rules-v0",
+          "tokensIn": 0,
+          "tokensOut": 0,
+          "costUsd": 0.0,
+          "durationMs": 0,
+          "error": null,
+          "skipReason": null
+        },
+        {
+          "stage": "s2_needs_analysis",
+          "status": "success",
+          "model": "template-v0",
+          "tokensIn": 0,
+          "tokensOut": 0,
+          "costUsd": 0.0,
+          "durationMs": 0,
+          "error": null,
+          "skipReason": null
+        },
+        {
+          "stage": "s3_offer_optimization",
+          "status": "success",
+          "model": "template-v0",
+          "tokensIn": 0,
+          "tokensOut": 0,
+          "costUsd": 0.0,
+          "durationMs": 0,
+          "error": null,
+          "skipReason": null
+        }
+      ],
+      "startedAt": "2026-12-07T14:32:21.416921Z",
+      "finishedAt": "2026-12-07T14:32:21.418935Z",
+      "totalDurationMs": 0,
+      "totalTokens": 0,
+      "totalCostUsd": 0.0
+    },
+    {
+      "id": "RUN-3E8D82F3",
+      "customerId": "CUS-000123",
+      "importId": "IMP-95530E82",
+      "status": "success",
+      "stages": [
+        {
+          "stage": "s1_preparation",
+          "status": "success",
+          "model": "rules-v0",
+          "tokensIn": 0,
+          "tokensOut": 0,
+          "costUsd": 0.0,
+          "durationMs": 0,
+          "error": null,
+          "skipReason": null
+        },
+        {
+          "stage": "s2_needs_analysis",
+          "status": "success",
+          "model": "template-v0",
+          "tokensIn": 0,
+          "tokensOut": 0,
+          "costUsd": 0.0,
+          "durationMs": 0,
+          "error": null,
+          "skipReason": null
+        },
+        {
+          "stage": "s3_offer_optimization",
+          "status": "success",
+          "model": "template-v0",
+          "tokensIn": 0,
+          "tokensOut": 0,
+          "costUsd": 0.0,
+          "durationMs": 0,
+          "error": null,
+          "skipReason": null
+        }
+      ],
+      "startedAt": "2026-12-07T14:32:21.397994Z",
+      "finishedAt": "2026-12-07T14:32:21.402726Z",
+      "totalDurationMs": 0,
+      "totalTokens": 0,
+      "totalCostUsd": 0.0
+    }
+  ],
+  "total": 3,
+  "page": 1,
+  "pageSize": 20
+}

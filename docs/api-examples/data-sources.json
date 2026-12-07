@@ -1,0 +1,38 @@
+{
+  "sources": [
+    {
+      "name": "customers",
+      "records": 3,
+      "lastImportedAt": "2026-12-07T14:32:21.431367Z",
+      "completenessPct": 93.3,
+      "issues": [
+        "application_usage_unavailable",
+        "no_billing",
+        "short_history"
+      ]
+    },
+    {
+      "name": "subscriptions",
+      "records": 3,
+      "lastImportedAt": "2026-12-07T14:32:21.431367Z",
+      "completenessPct": 93.3,
+      "issues": [
+        "application_usage_unavailable",
+        "no_billing",
+        "short_history"
+      ]
+    },
+    {
+      "name": "usage_daily",
+      "records": 192,
+      "lastImportedAt": "2026-12-07T14:32:21.431367Z",
+      "completenessPct": 93.3,
+      "issues": [
+        "application_usage_unavailable",
+        "no_billing",
+        "short_history"
+      ]
+    }
+  ],
+  "avgCompletenessPct": 95.0
+}

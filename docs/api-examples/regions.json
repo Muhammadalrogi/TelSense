@@ -1,0 +1,60 @@
+{
+  "mode": "upgrade_required",
+  "items": [
+    {
+      "id": "riyadh",
+      "name": {
+        "ar": "الرياض",
+        "en": "Riyadh"
+      },
+      "analyzedCustomers": 1,
+      "segmentPct": {
+        "upgrade_required": 100.0,
+        "optimal_plan": 0.0,
+        "downgrade_opportunity": 0.0,
+        "insufficient_data": 0.0
+      },
+      "churnRiskPct": 0.0,
+      "avgDailyUsageGb": 6.07,
+      "usageTrendPct": 0.0,
+      "value": 100.0
+    },
+    {
+      "id": "makkah",
+      "name": {
+        "ar": "مكة المكرمة",
+        "en": "Makkah"
+      },
+      "analyzedCustomers": 1,
+      "segmentPct": {
+        "upgrade_required": 0.0,
+        "optimal_plan": 0.0,
+        "downgrade_opportunity": 100.0,
+        "insufficient_data": 0.0
+      },
+      "churnRiskPct": 0.0,
+      "avgDailyUsageGb": 0.68,
+      "usageTrendPct": 0.0,
+      "value": 0.0
+    },
+    {
+      "id": "madinah",
+      "name": {
+        "ar": "المدينة المنورة",
+        "en": "Madinah"
+      },
+      "analyzedCustomers": 0,
+      "segmentPct": {
+        "upgrade_required": 0.0,
+        "optimal_plan": 0.0,
+        "downgrade_opportunity": 0.0,
+        "insufficient_data": 0.0
+      },
+      "churnRiskPct": 0.0,
+      "avgDailyUsageGb": 0.0,
+      "usageTrendPct": 0.0,
+      "value": 0.0
+    }
+  ],
+  "policyStatus": "proposed"
+}

@@ -1,0 +1,9 @@
+{
+  "error": {
+    "code": "not_found",
+    "message": {
+      "ar": "العميل غير موجود.",
+      "en": "Customer not found."
+    }
+  }
+}

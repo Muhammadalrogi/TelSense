@@ -1,0 +1,9 @@
+{
+  "error": {
+    "code": "exceeds_approval_limit",
+    "message": {
+      "ar": "قيمة الموافقة تتجاوز حدك؛ تم تصعيد التوصية إلى المدير.",
+      "en": "The approval value exceeds your limit; the recommendation was escalated to an admin."
+    }
+  }
+}

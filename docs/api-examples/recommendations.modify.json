@@ -1,0 +1,65 @@
+{
+  "id": "REC-3082B7F5",
+  "customerId": "CUS-000123",
+  "analysisId": "ANL-C3E14ABE",
+  "type": "temporary_promotion",
+  "offer": {
+    "id": "OFR-558EB2A5",
+    "customerId": "CUS-000123",
+    "basePlanId": "PLN-150",
+    "targetPlanId": null,
+    "discountPct": 10.0,
+    "extraDataGb": 20.0,
+    "benefit": null,
+    "priceSar": null,
+    "validUntil": "2026-12-21",
+    "requiresCustomerConsent": true
+  },
+  "offerId": "OFR-558EB2A5",
+  "alternatives": [],
+  "reasons": [
+    {
+      "ar": "توفير تقديري للعميل 30.0 ريال/شهر",
+      "en": "Estimated customer saving of 30.0 SAR/month"
+    },
+    {
+      "ar": "توجد مؤشرات محتملة لخطر الانتقال (الدرجة 0.3)",
+      "en": "Possible churn-risk indicators present (score 0.3)"
+    },
+    {
+      "ar": "تغير تقديري في الإيراد -30.0 ريال/شهر",
+      "en": "Estimated revenue change of -30.0 SAR/month"
+    }
+  ],
+  "estimatedCustomerBenefit": {
+    "monthlySavingSar": 90.0,
+    "extraDataGb": 20.0,
+    "description": {
+      "ar": "20 GB إضافية تجنّب نفاد البيانات قبل التجديد",
+      "en": "20 GB extra data, avoiding running out before renewal"
+    }
+  },
+  "estimatedBusinessImpact": {
+    "monthlyRevenueDeltaSar": -30.0,
+    "offerCostSar": 4.0,
+    "retentionValueNote": {
+      "ar": "أثر تقديري على الاحتفاظ لخيار «عرض ترويجي مؤقت» — تقدير وليس نتيجة مقيسة",
+      "en": "Estimated retention effect of 'temporary promotion' — an estimate, not a measured result"
+    },
+    "isEstimate": true
+  },
+  "recommendedTiming": {
+    "action": "mid_cycle",
+    "sendAt": "2026-12-12T08:00:00Z"
+  },
+  "notificationDraft": null,
+  "score": 89.0,
+  "approvalValueSar": 34.0,
+  "status": "modified",
+  "outcome": "none",
+  "decidedBy": "USR-0001",
+  "decidedAt": "2026-12-07T14:32:21.881277Z",
+  "createdAt": "2026-12-07T09:30:00Z",
+  "customerRegionId": "riyadh",
+  "segment": "upgrade_required"
+}

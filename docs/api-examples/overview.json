@@ -1,0 +1,50 @@
+{
+  "totalCustomers": 3,
+  "analyzedCustomers": 3,
+  "segments": {
+    "upgrade_required": {
+      "count": 1,
+      "pct": 33.3
+    },
+    "optimal_plan": {
+      "count": 0,
+      "pct": 0.0
+    },
+    "downgrade_opportunity": {
+      "count": 1,
+      "pct": 33.3
+    },
+    "insufficient_data": {
+      "count": 1,
+      "pct": 33.3
+    }
+  },
+  "churnRiskIndicators": {
+    "count": 0,
+    "pct": 0.0
+  },
+  "pendingRecommendations": 2,
+  "openAlerts": {
+    "high": 1,
+    "medium": 4,
+    "low": 2
+  },
+  "estimatedMonthlyCustomerSavingsSar": 140.0,
+  "estimatedMonthlyRevenueDeltaSar": -50.0,
+  "isEstimate": true,
+  "pipeline": {
+    "runs": 3,
+    "successRate": 100.0,
+    "avgDurationMs": 0,
+    "totalTokens": 0,
+    "totalCostUsd": 0.0,
+    "engine": "rules-v0/template-v0"
+  },
+  "lastImport": {
+    "id": "IMP-95530E82",
+    "createdAt": "2026-12-07T14:32:21.361190Z",
+    "customersImported": 3
+  },
+  "asOfDate": "2026-12-07",
+  "policyStatus": "proposed"
+}

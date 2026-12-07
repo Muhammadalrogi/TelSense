@@ -1,0 +1,41 @@
+{
+  "items": [
+    {
+      "id": "IMP-2B196BB6",
+      "status": "completed",
+      "filesReceived": [
+        "addons.csv",
+        "billing.csv",
+        "competitor_offers.csv"
+      ],
+      "rowsTotal": 218,
+      "rowsRejected": 0,
+      "errors": [],
+      "customersImported": 3,
+      "customersAnalyzed": 3,
+      "startedAt": "2026-12-07T14:32:22.129515Z",
+      "finishedAt": "2026-12-07T14:32:22.203513Z",
+      "createdBy": "USR-0001"
+    },
+    {
+      "id": "IMP-95530E82",
+      "status": "completed",
+      "filesReceived": [
+        "addons.csv",
+        "billing.csv",
+        "competitor_offers.csv"
+      ],
+      "rowsTotal": 218,
+      "rowsRejected": 0,
+      "errors": [],
+      "customersImported": 3,
+      "customersAnalyzed": 3,
+      "startedAt": "2026-12-07T14:32:21.361190Z",
+      "finishedAt": "2026-12-07T14:32:21.431367Z",
+      "createdBy": "USR-0001"
+    }
+  ],
+  "total": 2,
+  "page": 1,
+  "pageSize": 20
+}

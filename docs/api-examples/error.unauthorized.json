@@ -1,0 +1,9 @@
+{
+  "error": {
+    "code": "unauthorized",
+    "message": {
+      "ar": "يلزم تسجيل الدخول.",
+      "en": "Sign in required."
+    }
+  }
+}

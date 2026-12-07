@@ -1,0 +1,63 @@
+{
+  "items": [
+    {
+      "id": "PLN-010",
+      "provider": "self",
+      "name": {
+        "ar": "بيانات 10",
+        "en": "Data 10"
+      },
+      "monthlyPriceSar": 50.0,
+      "dataAllowanceGb": 10.0,
+      "voiceMinutes": 100,
+      "benefits": [],
+      "isInternal": true,
+      "validFrom": "2026-01-01",
+      "validTo": null,
+      "isSynthetic": false,
+      "pricePerGbSar": 5.0
+    },
+    {
+      "id": "PLN-025",
+      "provider": "self",
+      "name": {
+        "ar": "بيانات 25",
+        "en": "Data 25"
+      },
+      "monthlyPriceSar": 75.0,
+      "dataAllowanceGb": 25.0,
+      "voiceMinutes": 300,
+      "benefits": [],
+      "isInternal": true,
+      "validFrom": "2026-01-01",
+      "validTo": null,
+      "isSynthetic": false,
+      "pricePerGbSar": 3.0
+    },
+    {
+      "id": "PLN-050",
+      "provider": "self",
+      "name": {
+        "ar": "بيانات 50",
+        "en": "Data 50"
+      },
+      "monthlyPriceSar": 100.0,
+      "dataAllowanceGb": 50.0,
+      "voiceMinutes": 500,
+      "benefits": [
+        {
+          "ar": "تواصل اجتماعي مجاني",
+          "en": "Free social media"
+        }
+      ],
+      "isInternal": true,
+      "validFrom": "2026-01-01",
+      "validTo": null,
+      "isSynthetic": false,
+      "pricePerGbSar": 2.0
+    }
+  ],
+  "total": 7,
+  "page": 1,
+  "pageSize": 20
+}
