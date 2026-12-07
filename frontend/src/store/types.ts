@@ -1,207 +1,186 @@
+/*
+ * TelSense V2 — frontend data model.
+ * Mirrors the PROPOSED entities in docs/TELSENSE_MASTER_CONTEXT.md §16 (🟡 awaiting AI & Backend approval).
+ * Timestamps are epoch milliseconds in the UI layer; the proposed API uses ISO 8601 (UTC) — convert at the service boundary.
+ * Every record produced by the demo generator carries isSynthetic: true.
+ */
 export type Lang = 'ar' | 'en';
 export type Theme = 'light' | 'dark';
-export type L10n = { ar: string; en: string };
-/** Free text typed by a user is kept as-is; seeded/system text is bilingual. */
+export interface L10n { ar: string; en: string }
 export type Text = L10n | string;
 
-export type Role = 'admin' | 'employee' | 'customer';
-export type TicketType = 'complaint' | 'suggestion' | 'general';
-export type Priority = 'critical' | 'high' | 'medium' | 'low';
-export type Source = 'customer_portal' | 'external_platforms' | 'calls' | 'surveys' | 'manual_import';
-export type TicketStatus = 'new' | 'processing' | 'pending_approval' | 'in_progress' | 'resolved';
-export type CustomerStatus = 'received' | 'in_progress' | 'resolved';
-export type Sentiment = 'negative' | 'neutral' | 'positive';
-export type RegionId =
-  | 'riyadh' | 'makkah' | 'madinah' | 'eastern' | 'qassim' | 'asir' | 'tabuk'
-  | 'hail' | 'northern' | 'jazan' | 'najran' | 'bahah' | 'jawf';
-export type CategoryId =
-  | 'mobile_data' | 'coverage' | 'fiber' | 'billing' | 'customer_care' | 'roaming' | 'digital' | 'sim';
-export type DeptId = 'network' | 'field' | 'billing' | 'care' | 'digital' | 'product';
-export type StageId = 's1' | 's2' | 's3';
+/* ---------- Enumerations (§16.2) ---------- */
+export type Role = 'admin' | 'employee';
+export type RegionId = 'riyadh' | 'makkah' | 'madinah' | 'eastern' | 'qassim' | 'asir' | 'tabuk' | 'hail' | 'northern' | 'jazan' | 'najran' | 'bahah' | 'jawf';
+export type SegmentCode = 'upgrade_required' | 'optimal_plan' | 'downgrade_opportunity' | 'insufficient_data';
+export type RecommendationType = 'upgrade_plan' | 'downgrade_plan' | 'keep_plan' | 'discount_current_plan' | 'temporary_promotion' | 'extra_data'
+  | 'personalized_addon' | 'roaming_benefit' | 'service_benefit' | 'competitive_match' | 'no_action';
+export type RecommendationStatus = 'pending' | 'approved' | 'modified' | 'escalated' | 'rejected' | 'expired';
+export type RecommendationOutcome = 'none' | 'accepted' | 'rejected' | 'expired';
+export type AlertType = 'data_depletion_risk' | 'usage_spike' | 'overprovisioned' | 'competitor_offer' | 'repeated_addons'
+  | 'negative_feedback_price_fit' | 'needs_change' | 'offer_available' | 'churn_risk';
+export type AlertSeverity = 'high' | 'medium' | 'low';
+export type AlertStatus = 'open' | 'in_review' | 'actioned' | 'dismissed' | 'expired';
+export type NotificationChannel = 'sms' | 'email' | 'app_push' | 'crm';
+export type NotificationStatus = 'pending' | 'approved' | 'scheduled' | 'sent' | 'delivered' | 'accepted' | 'rejected' | 'expired';
+export type NotificationTrigger = 'employee_reviewed' | 'scheduled' | 'mid_cycle' | 'pre_renewal' | 'automatic_policy';
+export type FeedbackType = 'complaint' | 'suggestion' | 'survey' | 'call_transcript' | 'general';
+export type Provider = 'stc' | 'mobily' | 'zain' | 'mvno_other' | 'self';
+export type StageId = 's1_preparation' | 's2_needs_analysis' | 's3_offer_optimization';
 export type RunStatus = 'queued' | 'running' | 'success' | 'failed' | 'skipped';
-export type SkipReason = 'duplicate' | 'spam' | 'no_reasoning' | 'below_threshold' | 'existing_plan';
-export type PlanStatus = 'pending' | 'approved' | 'modified' | 'rejected';
-export type TaskStatus = 'todo' | 'in_progress' | 'on_hold' | 'done';
+export type AppCategory = 'social' | 'video_streaming' | 'gaming' | 'music' | 'messaging' | 'browsing' | 'other';
+export type Sentiment = 'negative' | 'neutral' | 'positive';
+export type HostOperator = 'generic' | 'stc' | 'mobily' | 'zain';
 
-export interface StageRun {
-  stage: StageId;
-  model: string;
-  status: RunStatus;
-  tokensIn: number;
-  tokensOut: number;
-  cost: number;
-  durationMs: number;
-  skipReason?: SkipReason;
-  startedAt?: number;
-  /** simulated duration used while running */
-  plannedMs?: number;
-  error?: L10n;
-}
-
-export interface Run {
-  id: string;
-  ticketId: string;
+/* ---------- Entities (§16.3) ---------- */
+export interface Customer {
+  id: string;                      // CUS-000123
+  name: L10n;                      // synthetic display name
+  msisdnMasked: string;            // 05X XXX 1234
+  regionId: RegionId;
+  city: L10n;
+  tenureMonths: number;
+  lineType: 'postpaid' | 'prepaid';
+  currentProvider: Provider;       // always 'self' (the operator using TelSense)
+  previousProvider: Provider | null;
+  portedIn: boolean;
+  providerHistory: { provider: Provider; from: number; to: number | null }[];
+  preferredLanguage: Lang;
+  consent: { sms: boolean; email: boolean; app_push: boolean };
+  declaredNeeds: L10n[];
+  dataQuality: { completenessPct: number; issues: string[] };
+  historyDays: number;             // days of usage history available
+  isSynthetic: true;
   createdAt: number;
-  stages: StageRun[];
-  status: 'running' | 'success' | 'failed';
-  /** why S3 was (not) triggered, rendered in routing gate */
-  gate?: { clusterSize?: number; threshold?: number; confidence?: number; priority?: Priority };
-  retried?: boolean;
 }
 
-export interface HistoryEntry {
-  at: number;
-  status: TicketStatus;
-  note?: Text;
+export interface CustomerUsage { date: number; dataGb: number; voiceMinutes: number; smsCount: number; roamingDataGb: number }
+
+export interface ApplicationUsage {
+  customerId: string; periodStart: number; periodEnd: number; category: AppCategory; appName: string; appKey: string;
+  dataGb: number; prevDataGb: number; source: 'network_classification' | 'synthetic';
 }
 
-export interface Ticket {
-  id: string;
-  type: TicketType;
-  priority: Priority;
-  source: Source;
-  region: RegionId;
-  district: L10n;
-  status: TicketStatus;
-  createdAt: number;
-  updatedAt: number;
-  customerId: string;
-  customerName: L10n;
-  phone: string;
-  title: Text;
-  body: Text;
-  sentiment: Sentiment;
-  category: CategoryId;
-  clusterId?: string;
-  planId?: string;
-  runId: string;
-  aiSummary: L10n;
-  entities: { label: L10n; value: Text }[];
-  resolution?: Text;
-  history: HistoryEntry[];
-  isDemo?: boolean;
+export interface Subscription {
+  id: string; customerId: string; planId: string; startDate: number; cycleStartDay: number; cycleStart: number; renewalDate: number;
+  status: 'active' | 'suspended' | 'ended';
 }
 
-export interface Cluster {
-  id: string;
-  title: L10n;
-  category: CategoryId;
-  region: RegionId;
-  ticketIds: string[];
+export interface TelecomPlan {
+  id: string; provider: Provider; name: L10n; monthlyPriceSar: number; dataAllowanceGb: number | null; voiceMinutes: number | null;
+  benefits: L10n[]; isInternal: boolean; validFrom: number; validTo?: number;
 }
 
-export interface PlanAction {
-  id: string;
-  text: L10n;
-  dept: DeptId;
-  priority: Priority;
-  enabled: boolean;
+export interface BillingRecord {
+  id: string; customerId: string; cycleStart: number; cycleEnd: number; planChargeSar: number; addonChargeSar: number;
+  addons: { name: string; dataGb: number; priceSar: number; purchasedAt: number }[]; totalSar: number; usedGb: number; allowanceGb: number | null;
 }
 
-export interface Plan {
-  id: string;
-  clusterId?: string;
-  ticketIds: string[];
-  title: L10n;
-  summary: L10n;
-  rootCauses: { text: L10n; confidence: number }[];
-  evidence: L10n[];
-  actions: PlanAction[];
-  confidence: number;
-  status: PlanStatus;
-  createdAt: number;
-  decidedAt?: number;
-  rejectReason?: string;
-  region: RegionId;
-  runId: string;
-  tasksAssigned: boolean;
-  isDemo?: boolean;
+export interface CustomerFeedback {
+  id: string; customerId: string; type: FeedbackType; text: L10n; receivedAt: number; channel: L10n;
+  extracted: { needs: string[]; sentiment: Sentiment; topics: string[] };
 }
 
-export interface TaskNote {
-  at: number;
-  by: string; // employee id or 'admin'
-  text: Text;
+export interface CompetitorOffer {
+  id: string; provider: Exclude<Provider, 'self'>; planName: L10n; monthlyPriceSar: number; dataAllowanceGb: number | null; voiceMinutes: number | null;
+  benefits: L10n[]; eligibility: L10n; validUntil: number | null; sourceUrl: string | null; lastVerifiedAt: number | null; isSynthetic: true;
 }
 
-export interface Task {
-  id: string;
-  planId?: string;
-  ticketIds: string[];
-  title: L10n;
-  description: L10n;
-  dept: DeptId;
-  assigneeId: string;
-  priority: Priority;
-  status: TaskStatus;
-  progress: number;
-  createdAt: number;
-  due: number;
-  updatedAt: number;
-  notes: TaskNote[];
-  resolution?: Text;
-  resolvesTickets?: boolean;
-  isDemo?: boolean;
+export interface UsageForecast {
+  customerId: string; cycleStart: number; cycleEnd: number; usedToDateGb: number; dailyRateGb: number; predictedCycleUsageGb: number;
+  predictedNextCycleUsageGb: number; depletionDate: number | null; method: string; confidence: number;
+  /** daily projection for charts: [{date, value, low, high}] — cumulative GB */
+  projection: { date: number; value: number; low: number; high: number }[];
+  daysElapsed: number; daysRemaining: number; cycleDays: number;
 }
 
-export interface Employee {
-  id: string;
-  name: L10n;
-  dept: DeptId;
-  title: L10n;
+export interface DetectedChange { type: 'usage_increase' | 'usage_decrease' | 'roaming_start' | 'app_shift'; magnitudePct: number; since: number }
+
+export interface CustomerAnalysis {
+  id: string; customerId: string; runId: string; segment: SegmentCode; fitRatio: number | null; forecast: UsageForecast;
+  detectedChanges: DetectedChange[]; planSuitability: { fitRatio: number | null; assessment: L10n };
+  churnIndicators: { signal: L10n; evidence: L10n }[]; churnRisk: 'high' | 'medium' | 'low';
+  evidence: L10n[]; reasons: L10n[]; explanation: L10n; confidence: number; createdAt: number;
+  prevCycleFits: (number | null)[]; addonCyclesLast3: number;
 }
 
-export type ActivityKind =
-  | 'ticket_submitted' | 'run_started' | 'run_completed' | 'plan_generated' | 'plan_approved'
-  | 'plan_modified' | 'plan_rejected' | 'tasks_assigned' | 'task_started' | 'task_done'
-  | 'ticket_resolved' | 'run_failed' | 'source_synced';
+export interface OfferOption {
+  type: RecommendationType; offerId?: string; targetPlanId?: string; summary: L10n;
+  priceSar?: number; extraDataGb?: number; discountPct?: number; monthlySavingSar?: number;
+}
 
-export interface Activity {
-  id: string;
-  at: number;
-  kind: ActivityKind;
-  params: Record<string, string | number>;
-  actor?: string;
+export interface Recommendation {
+  id: string; customerId: string; analysisId: string; type: RecommendationType; option: OfferOption; alternatives: OfferOption[];
+  reasons: L10n[];
+  estimatedCustomerBenefit: { monthlySavingSar?: number; extraDataGb?: number; description: L10n };
+  estimatedBusinessImpact: { monthlyRevenueDeltaSar: number; offerCostSar: number; retentionValueNote: L10n; isEstimate: true };
+  recommendedTiming: { action: NotificationTrigger; sendAt: number | null };
+  notificationDraft: L10n; priority: 'high' | 'medium' | 'low'; confidence: number;
+  status: RecommendationStatus; outcome: RecommendationOutcome; decidedBy?: string; decidedAt?: number; note?: string;
+  assigneeId: string; requiresEscalation: boolean; createdAt: number;
+}
+
+export interface Alert {
+  id: string; customerId: string; type: AlertType; severity: AlertSeverity; reason: L10n;
+  evidence: { metric: string; value: number; unit: string }[]; status: AlertStatus; createdAt: number; recommendationId?: string;
 }
 
 export interface Notification {
-  id: string;
-  at: number;
-  role: Role;
-  kind: 'plan_pending' | 'task_assigned' | 'status_update' | 'run_failed' | 'ticket_resolved';
-  params: Record<string, string | number>;
-  target?: Route;
-  read: boolean;
+  id: string; customerId: string; recommendationId?: string; channel: NotificationChannel; trigger: NotificationTrigger; language: Lang;
+  message: string; status: NotificationStatus; scheduledFor: number | null; sentAt: number | null; deliveredAt: number | null; respondedAt: number | null;
+  createdAt: number; isSimulated: true;
+}
+
+export interface PipelineStage {
+  stage: StageId; status: RunStatus; model: string | null; tokensIn?: number; tokensOut?: number; durationMs: number; plannedMs?: number;
+  startedAt?: number; error?: string; skipReason?: L10n; output?: L10n[];
+}
+export interface PipelineRun {
+  id: string; customerId: string | null; scope: 'customer' | 'batch'; batchSize?: number; status: RunStatus; stages: PipelineStage[];
+  startedAt: number; finishedAt?: number; trigger: 'manual' | 'schedule' | 'event'; isSimulated: true;
 }
 
 export interface DataSource {
-  id: Source;
-  status: 'connected' | 'syncing' | 'error' | 'not_connected';
-  lastSync: number;
-  volume: number;
-  provisional?: boolean;
+  id: 'crm' | 'usage' | 'billing' | 'plans' | 'feedback' | 'calls' | 'apps' | 'market';
+  status: 'connected' | 'syncing' | 'degraded' | 'paused'; records: number; lastSync: number; qualityPct: number; enabled: boolean;
+  validation: 'available' | 'requires_validation';
 }
 
-export interface Route {
-  role: Role;
-  page: string;
-  id?: string;
+export interface Employee { id: string; name: L10n; title: L10n; role: Role; regions: RegionId[]; approvalLimitSar: number }
+
+export interface Activity { id: string; at: number; kind: ActivityKind; params: Record<string, string | number> }
+export type ActivityKind = 'rec_approved' | 'rec_modified' | 'rec_rejected' | 'rec_escalated' | 'notif_scheduled' | 'notif_sent' | 'notif_delivered'
+  | 'notif_accepted' | 'notif_declined' | 'alert_status' | 'run_started' | 'run_completed' | 'source_synced' | 'policy_changed';
+
+export interface InboxItem { id: string; role: Role; at: number; kind: 'rec_pending' | 'alert_high' | 'notif_accepted' | 'run_done' | 'escalated'; params: Record<string, string | number>; target?: Route; read: boolean }
+
+/** Proposed segmentation & forecasting policy — initial values for discussion (Master Context §9.2), NOT approved thresholds. */
+export interface Policy {
+  minHistoryDays: number;
+  upgradeFitRatio: number;
+  downgradeFitRatio: number;
+  downgradeCycles: number;
+  depletionDaysBeforeRenewal: number;
+  addonCyclesForUpgrade: number;
+  spikePct: number;
+  rateWindowDays: number;
 }
 
+export interface Route { role: Role; page: string; id?: string; tab?: string }
+
+/** Mutable demo state (persisted). Static synthetic data lives in the generated dataset, not here. */
 export interface DemoState {
   version: number;
-  seededAt: number;
   route: Route;
-  tickets: Ticket[];
-  runs: Run[];
-  clusters: Cluster[];
-  plans: Plan[];
-  tasks: Task[];
-  activity: Activity[];
+  policy: Policy;
+  hostOperator: HostOperator;
+  recs: Record<string, Partial<Pick<Recommendation, 'status' | 'outcome' | 'decidedBy' | 'decidedAt' | 'note' | 'option' | 'type' | 'notificationDraft'>>>;
+  alerts: Record<string, AlertStatus>;
   notifications: Notification[];
+  runs: PipelineRun[];
+  activity: Activity[];
+  inbox: InboxItem[];
   sources: DataSource[];
-  permissions: Record<string, Record<Role, boolean>>;
-  /** ids created by the demo journey */
-  demo: { ticketId?: string; planId?: string };
-  counters: { ticket: number; plan: number; task: number; run: number };
+  permissions: Record<string, { admin: boolean; employee: boolean }>;
+  seen: { customer?: string };
 }
