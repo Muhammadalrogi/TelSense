@@ -150,7 +150,7 @@ export interface Employee { id: string; name: L10n; title: L10n; role: Role; reg
 
 export interface Activity { id: string; at: number; kind: ActivityKind; params: Record<string, string | number> }
 export type ActivityKind = 'rec_approved' | 'rec_modified' | 'rec_rejected' | 'rec_escalated' | 'notif_scheduled' | 'notif_sent' | 'notif_delivered'
-  | 'notif_accepted' | 'notif_declined' | 'alert_status' | 'run_started' | 'run_completed' | 'source_synced' | 'policy_changed';
+  | 'notif_accepted' | 'notif_declined' | 'rec_undone' | 'alert_status' | 'run_started' | 'run_completed' | 'source_synced' | 'policy_changed';
 
 export interface InboxItem { id: string; role: Role; at: number; kind: 'rec_pending' | 'alert_high' | 'notif_accepted' | 'run_done' | 'escalated'; params: Record<string, string | number>; target?: Route; read: boolean }
 

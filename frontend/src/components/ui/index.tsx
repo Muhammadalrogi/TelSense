@@ -89,9 +89,10 @@ export function SimTag({ short }: { short?: boolean }) {
   return <Tag tone="sim" icon={<FlaskConical size={12} aria-hidden />} title={t('sim.tooltip')}>{short ? t('sim.short') : t('sim.label')}</Tag>;
 }
 
-export function CountBadge({ n, tone = 'brand' }: { n: number; tone?: 'brand' | 'danger' | 'muted' }) {
+export function CountBadge({ n, tone = 'brand', decorative }: { n: number; tone?: 'brand' | 'danger' | 'muted'; decorative?: boolean }) {
   if (!n) return null;
-  return <span className={cx('count', `count-${tone}`)}><Num>{n > 99 ? '99+' : n}</Num></span>;
+  // decorative: the count is already part of the parent control's accessible name
+  return <span className={cx('count', `count-${tone}`)} aria-hidden={decorative || undefined}><Num>{n > 99 ? '99+' : n}</Num></span>;
 }
 
 export function StatusDot({ tone, children }: { tone: string; children: ReactNode }) {
@@ -306,7 +307,7 @@ export function Drawer({ open, onClose, title, kicker, children, footer, size = 
           <div>{kicker && <div className="ov-kicker">{kicker}</div>}<h2 id={id}>{title}</h2></div>
           <IconButton label={t('common.close')} className="ov-close" onClick={onClose}><X size={18} /></IconButton>
         </header>
-        <div className="ov-b">{children}</div>
+        <div className="ov-b" tabIndex={0} role="region" aria-labelledby={id}>{children}</div>
         {footer && <footer className="ov-f">{footer}</footer>}
       </div>
     </div>, document.body);
@@ -317,11 +318,17 @@ type Toast = { id: number; tone: 'success' | 'info' | 'warning' | 'error'; title
 const ToastCtx = createContext<(t: Omit<Toast, 'id'>) => void>(() => {});
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<Toast[]>([]);
+  const { t: tr } = useI18n();
+  // toasts pause while hovered or focused, and stay longer when they offer an action such as Undo (WCAG 2.2.1)
+  const held = useRef(new Set<number>());
   const push = useCallback((t: Omit<Toast, 'id'>) => {
     const id = Date.now() + Math.random();
     setItems((x) => [...x.slice(-2), { ...t, id }]);
-    if (t.tone !== 'error') setTimeout(() => setItems((x) => x.filter((i) => i.id !== id)), 5000);
+    if (t.tone === 'error') return;
+    const expire = () => { if (held.current.has(id)) { setTimeout(expire, 1000); return; } setItems((x) => x.filter((i) => i.id !== id)); };
+    setTimeout(expire, t.action ? 10000 : 5000);
   }, []);
+  const hold = (id: number, on: boolean) => { if (on) held.current.add(id); else held.current.delete(id); };
   return (
     <ToastCtx.Provider value={push}>
       {children}
@@ -329,12 +336,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {items.map((t) => {
           const Ic = t.tone === 'success' ? CircleCheck : t.tone === 'error' ? CircleAlert : t.tone === 'warning' ? TriangleAlert : Info;
           return (
-            <div key={t.id} className={cx('toast', `tone-${t.tone}`)}>
+            <div key={t.id} className={cx('toast', `tone-${t.tone}`)} onMouseEnter={() => hold(t.id, true)} onMouseLeave={() => hold(t.id, false)} onFocus={() => hold(t.id, true)} onBlur={() => hold(t.id, false)}>
               <Ic size={18} className="toast-ic" aria-hidden />
               <div className="toast-b"><strong>{t.title}</strong>{t.body && <p>{t.body}</p>}
                 {t.action && <button className="link" onClick={() => { t.action!.onClick(); setItems((x) => x.filter((i) => i.id !== t.id)); }}>{t.action.label}</button>}
               </div>
-              <button className="toast-x" aria-label="close" onClick={() => setItems((x) => x.filter((i) => i.id !== t.id))}><X size={14} /></button>
+              <button className="toast-x" aria-label={tr('common.close')} onClick={() => setItems((x) => x.filter((i) => i.id !== t.id))}><X size={14} /></button>
             </div>
           );
         })}

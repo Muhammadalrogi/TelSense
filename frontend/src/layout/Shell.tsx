@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   BarChart3, Bell, BellRing, Compass, Database, FlaskConical, Headset, Languages, LayoutDashboard, Map, Menu, Moon, MoreHorizontal, PanelLeftClose, PanelLeftOpen,
-  PieChart, Radar, RotateCcw, Settings, ShieldCheck, Sparkles, Sun, Users, Workflow, X, Hourglass, CircleCheck, ArrowUpRight, TriangleAlert,
+  PieChart, Radar, RotateCcw, Settings, ShieldCheck, Sparkles, Sun, Users, Workflow, X, Hourglass, CircleCheck, ArrowUpRight, TriangleAlert, HandCoins,
 } from 'lucide-react';
 import { useI18n, type StringKey } from '../i18n';
 import { useDemo } from '../store/demo';
@@ -13,16 +13,24 @@ import { Avatar, Button, CountBadge, cx, Dropdown, IconButton, Modal, Num, Searc
 import { SegmentBadge } from '../components/ui/status';
 import { useTour } from '../tour/TourContext';
 
+/** Approved TelSense symbol (vector, from the design system) — used where only the mark fits, e.g. the collapsed sidebar. */
+export function BrandSymbol({ size = 24 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 301 275" width={size} height={Math.round((size * 275) / 301)} aria-hidden="true" focusable="false" className="brand-symbol">
+      <path fill="currentColor" d="M128 0H301V145H246V55H128Z M110 100H191V177H110Z M0 133H55V220H176V275H0Z" />
+    </svg>
+  );
+}
+
+/** Full lockup: only the current theme's artwork is requested (right-sized copies of the approved files). */
 export function Logo({ compact }: { compact?: boolean }) {
-  return compact ? (
-    <span className="row" dir="ltr" style={{ inlineSize: 28, overflow: 'hidden' }} aria-label="TelSense">
-      <img src="/brand/logo-primary-light.png" alt="" className="logo logo-light" style={{ maxInlineSize: 'none', objectFit: 'cover', objectPosition: 'left' }} />
-      <img src="/brand/logo-reversed-dark.png" alt="" className="logo logo-dark" style={{ maxInlineSize: 'none' }} />
-    </span>
-  ) : (
-    <span className="row" aria-label="TelSense" dir="ltr">
-      <img src="/brand/logo-primary-light.png" alt="TelSense" className="logo logo-light" />
-      <img src="/brand/logo-reversed-dark.png" alt="TelSense" className="logo logo-dark" />
+  const { theme } = useI18n();
+  if (compact) return <span className="row logo-mark" aria-label="TelSense" role="img"><BrandSymbol size={26} /></span>;
+  return (
+    <span className="row" dir="ltr">
+      {theme === 'dark'
+        ? <img src="/brand/logo-reversed-dark-h78.png" alt="TelSense" className="logo logo-dark" width={88} height={26} decoding="async" />
+        : <img src="/brand/logo-primary-light-h78.png" alt="TelSense" className="logo logo-light" width={99} height={26} decoding="async" />}
     </span>
   );
 }
@@ -39,7 +47,7 @@ export function useNavGroups(role: Role): NavGroup[] {
   const high = view.alertList.filter((a) => a.status === 'open' && a.severity === 'high' && (!myCustomers || myCustomers.has(a.customerId))).length;
   const running = state.runs.filter((r) => r.status === 'running' || r.status === 'queued').length;
   if (role === 'admin') return [
-    { label: 'navg.monitor', items: [{ page: 'overview', icon: LayoutDashboard, label: 'nav.overview' }, { page: 'regions', icon: Map, label: 'nav.regions' }, { page: 'reports', icon: BarChart3, label: 'nav.reports' }] },
+    { label: 'navg.monitor', items: [{ page: 'overview', icon: LayoutDashboard, label: 'nav.overview' }, { page: 'regions', icon: Map, label: 'nav.regions' }, { page: 'reports', icon: BarChart3, label: 'nav.reports' }, { page: 'roi', icon: HandCoins, label: 'nav.roi' }] },
     { label: 'navg.customers', items: [{ page: 'customers', icon: Users, label: 'nav.customers' }, { page: 'segments', icon: PieChart, label: 'nav.segments' }, { page: 'alerts', icon: BellRing, label: 'nav.alerts', count: high, countTone: 'danger' }] },
     { label: 'navg.intelligence', items: [{ page: 'recommendations', icon: Sparkles, label: 'nav.recommendations', count: pending, countTone: 'brand' }, { page: 'market', icon: Radar, label: 'nav.market' }, { page: 'pipelines', icon: Workflow, label: 'nav.pipelines', count: running, countTone: 'brand' }] },
     { label: 'navg.system', items: [{ page: 'sources', icon: Database, label: 'nav.sources' }, { page: 'settings', icon: Settings, label: 'nav.settings' }] },
@@ -91,7 +99,7 @@ export function Inbox() {
   };
   return (
     <Dropdown open={open} setOpen={setOpen} width={340}
-      trigger={<IconButton label={t('header.notifications')} onClick={() => setOpen(!open)} aria-expanded={open}><Bell size={18} /><CountBadge n={unread} tone="danger" /></IconButton>}>
+      trigger={<IconButton label={unread ? `${t('header.notifications')} ${unread}` : t('header.notifications')} onClick={() => setOpen(!open)} aria-expanded={open}><Bell size={18} /><CountBadge n={unread} tone="danger" decorative /></IconButton>}>
       <div className="row between dd-head">
         <strong className="small strong">{t('header.notifications')}</strong>
         {unread > 0 && <button className="link small" onClick={() => dispatch({ type: 'READ_INBOX', role })}>{t('header.markAllRead')}</button>}
@@ -136,10 +144,10 @@ export function HeaderControls() {
         <IconButton label={t('demo.reset')} onClick={resetDlg.open}><RotateCcw size={18} /></IconButton>
         <span className="hdr-sep" />
       </span>
-      <button className="btn btn-ghost btn-sm hdr-lang" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} aria-label={t('header.language')} data-tour="lang">
-        <Languages size={16} aria-hidden /><span lang={lang === 'ar' ? 'en' : 'ar'}>{lang === 'ar' ? 'EN' : 'عربي'}</span>
+      <button className="btn btn-ghost btn-sm hdr-lang hdr-opt" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} data-tour="lang">
+        <Languages size={16} aria-hidden /><span className="sr-only">{t('header.language')}: </span><span lang={lang === 'ar' ? 'en' : 'ar'}>{lang === 'ar' ? 'EN' : 'عربي'}</span>
       </button>
-      <IconButton label={theme === 'light' ? t('header.dark') : t('header.light')} onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
+      <IconButton className="hdr-opt" label={theme === 'light' ? t('header.dark') : t('header.light')} onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
         {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
       </IconButton>
       <Inbox />
@@ -148,6 +156,9 @@ export function HeaderControls() {
           trigger={<IconButton label={t('header.more')} onClick={() => setMore(!more)} aria-expanded={more}><MoreHorizontal size={18} /></IconButton>}>
           <button className="dd-item" onClick={() => { setMore(false); tour.start(); }}><Compass size={16} />{t('tour.restart')}</button>
           <button className="dd-item" onClick={() => { setMore(false); resetDlg.open(); }}><RotateCcw size={16} />{t('demo.reset')}</button>
+          {/* very narrow phones: language and theme move here so the header never scrolls sideways (WCAG 1.4.10) */}
+          <button className="dd-item dd-narrow" onClick={() => { setMore(false); setLang(lang === 'ar' ? 'en' : 'ar'); }}><Languages size={16} />{t('header.language')}: <span lang={lang === 'ar' ? 'en' : 'ar'}>{lang === 'ar' ? 'English' : 'العربية'}</span></button>
+          <button className="dd-item dd-narrow" onClick={() => { setMore(false); setTheme(theme === 'light' ? 'dark' : 'light'); }}>{theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}{theme === 'light' ? t('header.dark') : t('header.light')}</button>
         </Dropdown>
       </span>
       {resetDlg.modal}
@@ -241,6 +252,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <HeaderControls />
           </div>
         </header>
+        <div className="demo-note" role="note"><FlaskConical size={13} aria-hidden /><span>{t('demo.note')}</span></div>
         <main id="main" className="content" tabIndex={-1}>{children}</main>
       </div>
     </div>
