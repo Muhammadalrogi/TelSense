@@ -44,6 +44,8 @@ def get_db() -> Iterator[Session]:
 
 
 def init_db() -> None:
+    from . import tables  # noqa: F401 — registers ORM classes on Base
+
     Base.metadata.create_all(engine)
 
 
