@@ -38,15 +38,16 @@ TelSense is an internal B2B platform that unifies customer data, predicts each c
 - **Explainable** — every segment, alert and recommendation shows its evidence, estimated customer benefit and estimated business impact.
 - **Cost-aware AI** — deterministic code for simple operations, AI where it adds value.
 
-## Three-stage AI architecture (proposed)
+## Three AI stages + one operational stage (proposed)
 
 | Stage | Purpose | Output |
 |---|---|---|
 | **01 · Data Collection & Preparation** | Ingest, validate, clean and unify profile, usage, billing, feedback; protect sensitive data | Unified customer profile |
 | **02 · Customer Needs Analysis & Segmentation** | Forecast usage and depletion, detect sudden changes, assess plan suitability | Segment **A** Upgrade Required · **B** Optimal Plan · **C** Downgrade Opportunity · Insufficient Data |
 | **03 · Market Intelligence & Offer Optimization** | Compare internal plans and competitor offers, apply policies and economics | Explainable recommendation + timing + personalized notification |
+| **04 · Customer Engagement & Delivery** — *operational, not an AI model* | After employee approval: personalised message, preview, channel, send now / schedule, delivery tracking, retry, audit. Never changes a subscription automatically | Delivered message + customer response (🧪 simulated in the prototype — no real messages) |
 
-Model, framework and implementation are still to be decided by the AI team.
+Model, framework and implementation are still to be decided by the AI team. Messaging provider costs for Stage 04 are operational and reported separately from the AI cost estimates.
 
 ## Primary features (V2, proposed)
 
@@ -103,6 +104,8 @@ npm run build      # tokens sync + type-check + production build
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Team access, autonomous workflow, rollback, deployments |
 | [AGENTS.md](AGENTS.md) · [CLAUDE.md](CLAUDE.md) | Rules for AI coding assistants |
 | [docs/DOCS_AUDIT.md](docs/DOCS_AUDIT.md) | Which documents are V1 / superseded and need revision |
+| [docs/API_CONTRACT_V2_MESSAGING.md](docs/API_CONTRACT_V2_MESSAGING.md) | Proposed Stage 04 messaging contract (not implemented; simulated in the prototype) |
+| [docs/ux/TELSENSE_MENTOR_FEEDBACK_IMPLEMENTATION.md](docs/ux/TELSENSE_MENTOR_FEEDBACK_IMPLEMENTATION.md) | UX-mentor feedback: AI insights, Smart Recommendations workspace, Stage 04, tours |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/API_CONTRACT.md](docs/API_CONTRACT.md) | **V1 (historical)** architecture and API proposal |
 
 ## Implementation status
@@ -110,7 +113,7 @@ npm run build      # tokens sync + type-check + production build
 | | Status |
 |---|---|
 | **V1** — customer-feedback → AI analysis → action plans → tasks | ⏹ Superseded. Last V1 build: `main@e22c172` (rollback reference) |
-| **V2 frontend** — all 11 sections, Customer 360°, approval flow, notifications preview, map, reports, guided tour, AR/EN, light/dark, responsive | ✅ Prototype with deterministic **synthetic** data and a mock engine. Live: **https://telsense-prototype.vercel.app** |
+| **V2 frontend** — all 11 sections, Customer 360°, TelSense AI Insights, Smart Recommendations review workspace (modify → approve → Stage 04 simulated delivery), map, reports, full tour + quick demo, AR/EN, light/dark, responsive | ✅ Prototype with deterministic **synthetic** data and a mock engine. Live: **https://telsense-prototype.vercel.app** |
 | **V2 backend & AI** | 🟡 Not started — owned by the AI & Backend team; framework, database, model and endpoints are pending decisions |
 
 ## Brand

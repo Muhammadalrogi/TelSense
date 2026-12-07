@@ -47,16 +47,16 @@ flowchart TB
   M2 --> CU[Customers] --> C360[Customer 360°]
   M2 --> SG[Segmentation]
   M2 --> AL[Alerts & Actions]
-  M3 --> RC[Recommendations & Offers]
+  M3 --> RC[Smart Recommendations] --> RV[Review workspace]
   M3 --> MI[Market Intelligence]
   M3 --> PL[AI Pipelines]
   M4 --> DS[Data Sources]
   M4 --> ST[Settings]
 ```
 
-Employee navigation: **My workspace · Customers · Alerts & Actions · Recommendations · Market Intelligence · Settings**.
+Employee navigation: **Home · Customers · Smart Recommendations · Alerts & Actions · Market Intelligence · Settings**. Both home screens open with a role introduction and the **TelSense AI Insights** section (daily briefing, findings tagged as finding / prediction / calculated / simulated).
 
-Routes (hash): `#/<role>/<page>/<id?>` — e.g. `#/admin/customers/CUS-000123`, `#/admin/regions/riyadh`, `#/employee/recommendations/REC-30077`.
+Routes (hash): `#/<role>/<page>/<id?>` — e.g. `#/admin/customers/CUS-000123`, `#/admin/regions/riyadh`, `#/employee/recommendations/REC-000123` (review workspace), `#/admin/recommendations/log` (delivery log).
 
 ## 4. Page hierarchy
 
@@ -92,14 +92,15 @@ flowchart LR
 
 > UX refinement (proposed, see [ux/TELSENSE_UX_AUDIT_V2.md](ux/TELSENSE_UX_AUDIT_V2.md)): the page reads verdict → action → evidence. The *At a glance* strip and the five-step workflow tracker (Analysis → Recommendation → Employee review → Notification → Outcome) sit above the AI summary, recommendation and plan cards; identity and provider journey follow. Decisions offer approve · modify · schedule · preview · **no action needed** (recorded as `modified` → `no_action`, no notification) · reject, and each can be undone from its confirmation toast.
 
-## 6. Three-stage processing (🟡 single main model, to be decided)
+## 6. Three AI stages + one operational stage (🟡 single main model, to be decided)
 
 | Stage | Inputs | Outputs |
 |---|---|---|
 | 01 Data Collection & Preparation | profile, usage, billing, feedback, surveys | unified `CustomerProfile` + data-quality flags |
 | 02 Customer Needs Analysis | unified profile | `UsageForecast`, changes, plan suitability, segment, evidence |
 | 03 Market Intelligence & Offer Optimization | analysis, internal plans, competitor offers, policies | `Recommendation` (+ alternatives, timing, message draft) |
-| Human review | recommendation | approve / modify / reject / escalate |
+| Human review | recommendation | approve original / approve modified / reject / no action / escalate (original AI output is preserved) |
+| 04 Customer Engagement & Delivery — **operational, not AI** | approved recommendation | personalised message, preview, channel, send now / schedule, delivery status, retry, audit (🧪 simulated provider) |
 
 The UI never claims that splitting into stages reduces cost by itself; costs show only where measured or simulated.
 
@@ -124,7 +125,7 @@ Illustrative scenarios (hypothetical prices): **A** — 100 GB / 200 SAR, predic
 
 Alert types: depletion risk · usage spike · overprovisioned · repeated add-ons · competitor offer · negative price/fit feedback · needs change · offer available · churn indicator (risk, not fact). Each alert: customer, severity, evidence, suggested action, timing, status.
 
-Notification lifecycle: pending → approved → scheduled → sent → delivered → accepted / rejected / expired (🧪 simulated). Triggers: employee reviewed, mid-cycle, pre-renewal, scheduled, automatic policy. Arabic/English message drafts with SMS / app push preview.
+Notifications now live under **Smart Recommendations → Delivery log**; the Alerts page shows alerts only. Notification lifecycle (Stage 04): approved (ready to send) → scheduled → sent → delivered / failed (retry) → accepted / rejected / expired (🧪 simulated — no real messages are sent). Triggers: employee reviewed, mid-cycle, pre-renewal, scheduled, automatic policy. Arabic/English message drafts with SMS / app push preview.
 
 ## 10. Geographic intelligence
 
@@ -137,8 +138,10 @@ flowchart LR
   I[Ingest & prepare] --> AN[Needs analysis & forecast] --> SG[Segment A/B/C/?]
   SG --> MI[Market & plan comparison] --> RC[Personalized recommendation]
   RC --> EA{Employee decision}
-  EA -- approve --> NT[Schedule notification] --> SD[Simulated send] --> OC[Outcome: accepted / rejected / expired]
-  EA -- modify --> NT
+  EA -- approve original --> NT[Stage 04: compose & preview message]
+  EA -- modify then approve --> NT
+  NT --> SD[Send now or schedule — simulated] --> OC[Outcome: delivered / failed→retry / accepted / rejected / expired]
+  EA -- no action --> LG
   EA -- above limit --> ES[Escalate to Admin] --> EA
   EA -- reject --> LG[Logged with reason]
   OC --> RPT[Reports & regional map update]
@@ -148,7 +151,7 @@ Detailed flows (ingestion, analysis, segmentation, Customer 360° review, upgrad
 
 ## 12. MVP & limitations
 
-**In the frontend MVP:** all 12 sections, role-based navigation, synthetic interconnected data (`isSynthetic`), consistent state updates after decisions, simulated pipeline runs, simulated notifications, Arabic/English, light/dark, guided tour, responsive layouts.
+**In the frontend MVP:** all 12 sections, role-based navigation, synthetic interconnected data (`isSynthetic`), consistent state updates after decisions, simulated pipeline runs, simulated Stage 04 delivery (no real messages), Arabic/English, light/dark, full tour (18 steps) and quick demo (9 steps) covering open customer → forecast → AI recommendation → evidence → modify → updated comparison → approve modified → message preview → simulated delivery → status, responsive layouts.
 
 **Requires validation / backend:** real data ingestion, app-level usage, previous-provider history, live competitor offers, churn prediction, actual delivery, telecom integrations, final thresholds and weights, model/provider choice, API contract.
 
