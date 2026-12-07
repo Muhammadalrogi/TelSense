@@ -18,12 +18,29 @@ def test_stub_pipeline_never_raises(minimal_bundle, minimal_catalog):
     assert all(s.tokens_in == 0 and s.cost_usd == 0.0 for s in r.stages)
 
 
-def test_stub_pipeline_success_shape(minimal_bundle, minimal_catalog):
-    r = run_customer(minimal_bundle, minimal_catalog, load_policy(), AS_OF)
+def _with_history(bundle, days: int = 60):
+    """minimal_bundle has 20 days of usage — below policy min_history_days since Stage 02 (#15) is real."""
+    from datetime import timedelta
+
+    from telsense_ai.models import RawUsageRow
+
+    first = AS_OF - timedelta(days=days)
+    return bundle.model_copy(
+        update={"usage": [RawUsageRow(date=first + timedelta(days=i), data_mb=6000) for i in range(days)]}
+    )
+
+
+def test_pipeline_success_shape(minimal_bundle, minimal_catalog):
+    r = run_customer(_with_history(minimal_bundle), minimal_catalog, load_policy(), AS_OF)
     assert r.status == "success" and [s.model for s in r.stages] == ["rules-v0", "template-v0", "template-v0"]
-    assert r.recommendations[0].type == RecommendationType.keep_plan
-    assert r.recommendations[0].notification_draft is not None
-    assert r.alerts == []
+    assert r.analysis.segment == SegmentCode.upgrade_required  # ~5.86 GB/day on 150 GB
+    assert r.recommendations and r.recommendations[0].notification_draft is not None
+
+
+def test_short_history_is_insufficient_and_skips_s3(minimal_bundle, minimal_catalog):
+    r = run_customer(minimal_bundle, minimal_catalog, load_policy(), AS_OF)  # 20 days of usage
+    assert r.status == "success" and r.analysis.segment == SegmentCode.insufficient_data
+    assert r.recommendations == [] and r.stages[2].skip_reason == "insufficient_data"
 
 
 def test_pipeline_stage_failure_is_captured(monkeypatch, minimal_bundle, minimal_catalog):
