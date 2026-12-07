@@ -100,3 +100,15 @@ def test_budget_exhausted_midway(parsed):
     assert r.stages[0].model == "fake-model"  # the one call went to S1 extraction
     assert r.stages[1].model == "template-v0"
     assert r.analysis.explanation == base.analysis.explanation
+
+
+def test_notification_facts_mark_saving_as_estimate(parsed):
+    """Estimated savings must never read as verified (spec §19); the new price must be available."""
+    client = RoutingClient()
+    _run(parsed, "CUS-000123", LLMSession(client, budget=10))
+    sms_prompt = next(p for p in client.prompts if "SMS" in p)
+    facts = json.loads(sms_prompt.split("Facts (JSON): ", 1)[1].split("\n", 1)[0])
+    assert "monthlySavingSar" not in facts
+    assert facts["estimatedMonthlySavingSar"] == 40.0
+    assert facts["newMonthlyPriceSar"] == 350.0
+    assert "estimate" in sms_prompt.lower()

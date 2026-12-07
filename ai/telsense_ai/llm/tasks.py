@@ -130,7 +130,11 @@ def rewrite_notification(
 ) -> L10n | None:
     return _rewrite(
         session,
-        "Rewrite this SMS offer to the customer: friendly, personal, one clear action.",
+        (
+            "Rewrite this SMS offer to the customer: friendly, personal, one clear action. "
+            "Keep the monthly price if the template states it. Any saving is an estimate: "
+            "if you mention it, say so (e.g. 'حوالي' / 'about')."
+        ),
         facts,
         template,
         max_chars,

@@ -78,7 +78,14 @@ def enrich_notification(
             "offerPriceSar": offer.price_sar if offer else None,
             "discountPct": offer.discount_pct if offer else None,
             "validUntil": offer.valid_until if offer else None,
-            "monthlySavingSar": benefit.monthly_saving_sar,
+            # same price the template shows; savings are estimates and must read as such (§19)
+            "newMonthlyPriceSar": (
+                offer.price_sar
+                if offer and offer.price_sar is not None
+                else profile.subscription.monthly_price_sar
+                + rec.estimated_business_impact.monthly_revenue_delta_sar
+            ),
+            "estimatedMonthlySavingSar": benefit.monthly_saving_sar,
             "language": profile.preferred_language,
         }
         text = rewrite_notification(llm, facts, rec.notification_draft)
