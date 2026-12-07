@@ -164,6 +164,8 @@ export function ForecastChart({ actual, projection, allowance, start, end, deple
   const all = [...actual.map((a) => ({ ...a, kind: 'a' as const })), ...projection.slice(1).map((p) => ({ ...p, kind: 'f' as const }))];
   const tickDates = W < 480 ? [start, start + span / 2, end] : [start, start + span / 3, start + (2 * span) / 3, end];
   const lastF = projection[projection.length - 1];
+  // keep the depletion label inside the plot: flip it to the other side of its marker near the end of the cycle
+  const depNearEnd = depletion !== null && (rtl ? x(depletion) < W * 0.4 : x(depletion) > W * 0.6);
   return (
     <div className="chart" ref={ref}>
       <div className="legend" style={{ marginBlockEnd: 8 }}>
@@ -197,7 +199,7 @@ export function ForecastChart({ actual, projection, allowance, start, end, deple
           <g>
             <line x1={x(depletion)} x2={x(depletion)} y1={y(allowance ?? 0)} y2={H - P.b} stroke="var(--ts-status-error-fg)" strokeWidth={1.5} />
             <rect x={x(depletion) - 5} y={y(allowance ?? 0) - 5} width={10} height={10} fill="var(--ts-status-error-fg)" transform={`rotate(45 ${x(depletion)} ${y(allowance ?? 0)})`} />
-            <text x={x(depletion) + (rtl ? -8 : 8)} y={H - P.b - 8} textAnchor={rtl ? 'end' : 'start'} style={{ fill: 'var(--ts-status-error-fg)', fontWeight: 600 }}>{labels.depletion} · {labels.date(depletion)}</text>
+            <text x={x(depletion) + (depNearEnd ? (rtl ? 8 : -8) : (rtl ? -8 : 8))} y={H - P.b - 8} textAnchor={depNearEnd ? (rtl ? 'start' : 'end') : (rtl ? 'end' : 'start')} style={{ fill: 'var(--ts-status-error-fg)', fontWeight: 600 }}>{labels.depletion} · {labels.date(depletion)}</text>
           </g>
         )}
         {hover !== null && all[hover] && <circle cx={x(all[hover].date)} cy={y(all[hover].value)} r={4.5} fill="var(--ts-chart-series-1)" stroke="var(--ts-bg-surface)" strokeWidth={2} />}

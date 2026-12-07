@@ -223,7 +223,7 @@ function TourOverlay({ steps, mode, step, setStep, onClose }: { steps: Step[]; m
           {step === 0 && <div className="row gap-2 small"><FlaskConical size={14} aria-hidden />{t('tour.simNote')}</div>}
           <div className="tour-keys" aria-hidden>{t('tour.keys')}</div>
         </div>
-        <div className="tour-prog" role="progressbar" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={STEPS.length}><i style={{ inlineSize: `${((step + 1) / STEPS.length) * 100}%` }} /></div>
+        <div className="tour-prog" role="progressbar" aria-label={t('tour.progress', { n: step + 1, total: STEPS.length })} aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={STEPS.length}><i style={{ inlineSize: `${((step + 1) / STEPS.length) * 100}%` }} /></div>
         <div className="tour-foot">
           {step === 0 ? <Button variant="ghost" size="sm" onClick={onClose}>{t('tour.skip')}</Button>
             : <Button variant="ghost" size="sm" iconStart={<ArrowLeft size={16} className="flip-rtl" />} onClick={() => go(step - 1)}>{t('tour.prev')}</Button>}

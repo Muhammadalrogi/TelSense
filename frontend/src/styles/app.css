@@ -1010,3 +1010,19 @@ button.li:hover { background: var(--ts-bg-hover); }
 .tour-pop.mini .tour-body { padding-inline: var(--ts-space-4); }
 .tour-pop.mini .tour-body h3 { font-size: 14px; line-height: 20px; }
 @media (max-width: 639px) { .tour-pop.mini { inline-size: calc(100vw - 16px); } }
+.logo-mark { color: var(--ts-text-brand); inline-size: 28px; justify-content: center; }
+.page-loading { display: grid; place-items: center; min-block-size: 40vh; }
+.page-loading .spinner { inline-size: 28px; block-size: 28px; border-radius: var(--ts-radius-full); border: 3px solid var(--ts-border-subtle); border-block-start-color: var(--ts-border-brand); animation: spin 0.8s linear infinite; }
+.dd-narrow { display: none; }
+@media (max-width: 419px) {
+  .hdr-opt { display: none !important; }
+  .dd-narrow { display: flex; }
+}
+/* inside drawers the tracker is always vertical (narrow container) */
+.wf-compact .wf-steps { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.wf-compact .wf-step { flex-direction: row; gap: var(--ts-space-2); padding-block-end: var(--ts-space-3); }
+.wf-compact .wf-step:not(:last-child)::after { inset-block-start: 26px; inset-block-end: 0; inset-inline-start: 11px; inset-inline-end: auto; inline-size: 2px; block-size: auto; }
+.wf-compact .wf-txt { padding-block-start: 2px; flex-direction: row; flex-wrap: wrap; gap: 4px 8px; }
+/* keyboard focus is never hidden under the sticky header when content scrolls into view (WCAG 2.4.11) */
+html { scroll-padding-block-start: calc(var(--ts-layout-header-height) + var(--ts-space-4)); }
+@media (max-width: 639px), (pointer: coarse) { .tour-keys { display: none; } }

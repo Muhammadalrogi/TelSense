@@ -268,7 +268,14 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'NAV', route });
     if (!samePage) window.scrollTo({ top: 0 });
   }, []);
-  const reset = useCallback(() => { localStorage.removeItem(KEY); dispatch({ type: 'RESET' }); }, []);
+  // RESET lands on the role's home page — keep the address bar in sync so back/forward and deep links stay truthful
+  const reset = useCallback(() => {
+    localStorage.removeItem(KEY);
+    const role = ref.current.route.role;
+    const hash = `#/${role}/${role === 'admin' ? 'overview' : 'home'}`;
+    if (window.location.hash !== hash) window.history.pushState(null, '', hash);
+    dispatch({ type: 'RESET' });
+  }, []);
 
   const view = useMemo(() => buildView(computeModel(state.policy), state), [state]);
   const me = useMemo(() => ({ id: state.route.role === 'admin' ? PERSONAS.admin.id : PERSONAS.employee.id, role: state.route.role }), [state.route.role]);

@@ -79,7 +79,8 @@ Routes (hash): `#/<role>/<page>/<id?>` — e.g. `#/admin/customers/CUS-000123`, 
 
 ```mermaid
 flowchart LR
-  H[Header: ID · region · tenure · provider journey · segment · fit] --> T{Tabs}
+  H[Header: name · ID · synthetic label] --> G[At a glance: segment + fit · depletion · churn signal · suggested action · decision workflow]
+  G --> T{Tabs}
   T --> O[Overview: plan gauge, depletion, analysis summary, recommendation card]
   T --> U[Usage & forecast: daily/weekly/monthly, actual vs forecast, change markers]
   T --> AP[App usage: ranked bars + donut, trend per app — simulated]
@@ -88,6 +89,8 @@ flowchart LR
   T --> OF[Offers: current vs recommended, benefit vs impact, alternatives, market]
   T --> TL[Timeline: alerts, notifications, plan history]
 ```
+
+> UX refinement (proposed, see [ux/TELSENSE_UX_AUDIT_V2.md](ux/TELSENSE_UX_AUDIT_V2.md)): the page reads verdict → action → evidence. The *At a glance* strip and the five-step workflow tracker (Analysis → Recommendation → Employee review → Notification → Outcome) sit above the AI summary, recommendation and plan cards; identity and provider journey follow. Decisions offer approve · modify · schedule · preview · **no action needed** (recorded as `modified` → `no_action`, no notification) · reject, and each can be undone from its confirmation toast.
 
 ## 6. Three-stage processing (🟡 single main model, to be decided)
 
