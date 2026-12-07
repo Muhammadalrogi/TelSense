@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
-import { Calculator, FlaskConical, Gauge, Ruler } from 'lucide-react';
+import { Calculator, FlaskConical, Gauge, Info, Ruler } from 'lucide-react';
 import { useI18n, type StringKey } from '../i18n';
 import { useDemo } from '../store/demo';
 import { customerById, DATA } from '../store/seed';
@@ -58,8 +58,15 @@ const PROV_ICON = { measured: Ruler, simulated: FlaskConical, estimated: Calcula
 /** Data provenance label — every figure in reports and dashboards declares whether it is measured, simulated, estimated or a proposal. */
 export function Prov({ kind }: { kind: 'measured' | 'simulated' | 'estimated' | 'proposed' }) {
   const { t } = useI18n();
+  if (kind === 'simulated') return null; // covered once by the global demo-data note in the shell
   const Ic = PROV_ICON[kind];
   return <span className={cx('prov-tag', `prov-${kind}`)} title={t(`prov.${kind}.tip` as StringKey)}><Ic size={12} aria-hidden />{t(`prov.${kind}` as StringKey)}</span>;
+}
+
+/** Small source tag for competitor prices: synthetic and unverified; the full explanation is in the tooltip. */
+export function IllustrativePrices() {
+  const { t } = useI18n();
+  return <span className="prov-tag prov-estimated" title={t('mkt.unverifiedBody')}><Info size={12} aria-hidden />{t('mkt.illustrative')}</span>;
 }
 
 export function Pager({ page, pages, onPage, total }: { page: number; pages: number; onPage: (n: number) => void; total: number }) {

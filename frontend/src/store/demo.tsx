@@ -15,11 +15,16 @@ export interface DecisionInput {
   channel?: NotificationChannel; sendAt?: number | null; language?: Lang;
 }
 
+/** State slices a decision touches — captured before DECIDE so the employee can undo it (user control & freedom). */
+export type DecisionSnapshot = Pick<DemoState, 'recs' | 'alerts' | 'notifications' | 'inbox'>;
+export const snapshotForUndo = (s: DemoState): DecisionSnapshot => ({ recs: s.recs, alerts: s.alerts, notifications: s.notifications, inbox: s.inbox });
+
 type Action =
   | { type: 'NAV'; route: Route }
   | { type: 'DECIDE'; input: DecisionInput; now: number }
   | { type: 'RESPOND'; notifId: string; response: 'accepted' | 'rejected'; now: number }
   | { type: 'SEND_NOW'; notifId: string; now: number }
+  | { type: 'UNDO_DECISION'; recId: string; customerId: string; prev: DecisionSnapshot; now: number }
   | { type: 'ALERT_STATUS'; id: string; status: AlertStatus; now: number }
   | { type: 'RUN'; customerId: string; now: number }
   | { type: 'SYNC'; id: DataSource['id']; now: number }
@@ -169,6 +174,10 @@ function reducer(s: DemoState, a: Action): DemoState {
     case 'SEND_NOW': {
       return { ...s, notifications: s.notifications.map((n) => (n.id === a.notifId && (n.status === 'scheduled' || n.status === 'pending') ? { ...n, status: 'sent', sentAt: a.now, scheduledFor: a.now } : n)), activity: act(s, 'notif_sent', { id: a.notifId }, a.now) };
     }
+    case 'UNDO_DECISION': {
+      const { prev } = a;
+      return { ...s, recs: prev.recs, alerts: prev.alerts, notifications: prev.notifications, inbox: prev.inbox, activity: act(s, 'rec_undone', { id: a.recId, customer: a.customerId }, a.now) };
+    }
     case 'RESPOND': {
       const n = s.notifications.find((x) => x.id === a.notifId);
       if (!n) return s;
@@ -259,7 +268,14 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'NAV', route });
     if (!samePage) window.scrollTo({ top: 0 });
   }, []);
-  const reset = useCallback(() => { localStorage.removeItem(KEY); dispatch({ type: 'RESET' }); }, []);
+  // RESET lands on the role's home page — keep the address bar in sync so back/forward and deep links stay truthful
+  const reset = useCallback(() => {
+    localStorage.removeItem(KEY);
+    const role = ref.current.route.role;
+    const hash = `#/${role}/${role === 'admin' ? 'overview' : 'home'}`;
+    if (window.location.hash !== hash) window.history.pushState(null, '', hash);
+    dispatch({ type: 'RESET' });
+  }, []);
 
   const view = useMemo(() => buildView(computeModel(state.policy), state), [state]);
   const me = useMemo(() => ({ id: state.route.role === 'admin' ? PERSONAS.admin.id : PERSONAS.employee.id, role: state.route.role }), [state.route.role]);

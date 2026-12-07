@@ -5,9 +5,9 @@ import { useDemo } from '../store/demo';
 import { COMPETITOR_OFFERS, offerById, PLANS, planById, PROVIDERS } from '../store/reference';
 import { DATA } from '../store/seed';
 import type { Provider } from '../store/types';
-import { Alert, Button, Card, cx, IconButton, Num, PageHeader, Select, Tag } from '../components/ui';
+import { Button, Card, cx, IconButton, Num, PageHeader, Select, Tag } from '../components/ui';
 import { ProviderBadge } from '../components/ui/status';
-import { Prov } from './common';
+import { IllustrativePrices, Prov } from './common';
 
 type Item = { id: string; provider: Provider; name: string; price: number; gb: number | null; min: number | null; benefits: string[]; eligibility: string; internal: boolean };
 const SHAPES: Record<Provider, string> = { self: 'M0,-6 L6,0 L0,6 L-6,0 Z', stc: 'M-5,-5 H5 V5 H-5 Z', mobily: 'M0,-6 L6,5 L-6,5 Z', zain: 'M-5.5,0 A5.5,5.5 0 1,0 5.5,0 A5.5,5.5 0 1,0 -5.5,0', mvno_other: 'M-6,-2 H-2 V-6 H2 V-2 H6 V2 H2 V6 H-2 V2 H-6 Z' };
@@ -41,10 +41,9 @@ export function Market() {
   return (
     <div className="stack">
       <PageHeader title={t('nav.market')} subtitle={t('mkt.sub')} />
-      <Alert tone="warning" title={t('mkt.unverifiedTitle')}>{t('mkt.unverifiedBody')}</Alert>
 
-      <Card title={t('mkt.compare')} subtitle={t('mkt.compareSub')} actions={<Tag>{`${sel.length}/4`}</Tag>} pad={false} tour="market-compare">
-        <div className="cmp-scroll">
+      <Card title={t('mkt.compare')} subtitle={t('mkt.compareSub')} actions={<><IllustrativePrices /><Tag>{`${sel.length}/4`}</Tag></>} pad={false} tour="market-compare">
+        <div className="cmp-scroll" tabIndex={0} role="region" aria-label={t('mkt.compare')}>
           <div className="cmp-grid" style={{ gridTemplateColumns: `140px repeat(${Math.max(1, sel.length)}, minmax(170px, 1fr))` }}>
             <div className="cmp-h" />
             {sel.map((id) => { const i = byId[id]; return (
@@ -67,12 +66,12 @@ export function Market() {
       <div className="grid g-12">
         <Card className="span-7" title={t('mkt.scatter')} subtitle={t('mkt.scatterSub')} actions={<Prov kind="simulated" />}>
           <div className="chart" style={{ position: 'relative' }}>
-            <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t('mkt.scatter')}>
+            <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={t('mkt.scatter')}>
               {[0, 100, 200, 300, 400, 500].map((p) => <g key={p}><line className="grid-l" x1={P.l} x2={W - P.r} y1={sy(p)} y2={sy(p)} /><text x={dir === 'rtl' ? W - P.r + 6 : P.l - 6} y={sy(p) + 4} textAnchor={dir === 'rtl' ? 'start' : 'end'}>{p}</text></g>)}
               {[0, 50, 100, 150, 200].map((g) => <text key={g} x={sx(g)} y={H - 12} textAnchor="middle">{`${g} GB`}</text>)}
               {capped.filter((i) => i.gb! <= maxGb).map((i) => (
                 <path key={i.id} d={SHAPES[i.provider]} transform={`translate(${sx(i.gb!)},${sy(i.price)}) scale(${sel.includes(i.id) ? 1.35 : 1})`} fill={COLOR[i.provider]} stroke="var(--ts-bg-surface)" strokeWidth={1.2}
-                  style={{ cursor: 'pointer' }} onMouseEnter={() => setHover(i.id)} onMouseLeave={() => setHover(null)} onClick={() => toggle(i.id)} tabIndex={0} role="button" aria-label={`${i.name}: ${fmt.sar(i.price)}, ${fmt.gb(i.gb!)}`} onKeyDown={(e) => e.key === 'Enter' && toggle(i.id)} />
+                  style={{ cursor: 'pointer' }} onMouseEnter={() => setHover(i.id)} onMouseLeave={() => setHover(null)} onClick={() => toggle(i.id)} tabIndex={0} role="button" aria-label={`${i.name}: ${fmt.sar(i.price)}, ${fmt.gb(i.gb!)}`} aria-pressed={sel.includes(i.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(i.id); } }} />
               ))}
             </svg>
             {h && <div className="chart-tip" style={{ insetBlockStart: 8, insetInlineEnd: 8 }}><div className="strong">{h.name}</div><div className="row"><ProviderBadge p={h.provider} size="sm" /></div><div className="row"><span>{t('off.price')}</span><Num>{fmt.sar(h.price)}</Num></div><div className="row"><span>{t('off.data')}</span><Num>{h.gb === null ? '∞' : fmt.gb(h.gb)}</Num></div></div>}

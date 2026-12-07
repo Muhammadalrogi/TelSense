@@ -1,22 +1,26 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect, type ComponentType } from 'react';
 import { parseHash, useDemo } from './store/demo';
 import { AppShell } from './layout/Shell';
 import { Overview } from './pages/Overview';
-import { Customers } from './pages/Customers';
-import { Customer360 } from './pages/Customer360';
-import { Segments } from './pages/Segments';
-import { Pipelines } from './pages/Pipelines';
-import { Market } from './pages/Market';
-import { Recommendations } from './pages/Recommendations';
-import { Alerts } from './pages/Alerts';
-import { Regions } from './pages/Regions';
-import { Reports } from './pages/Reports';
-import { Sources } from './pages/Sources';
-import { Settings } from './pages/Settings';
-import { EmployeeHome } from './pages/EmployeeHome';
+
+// Route-level code splitting: the landing page ships in the main bundle, every other page loads on demand.
+const named = <K extends string>(load: () => Promise<Record<K, ComponentType<any>>>, key: K) => lazy(() => load().then((m) => ({ default: m[key] })));
+const Customers = named(() => import('./pages/Customers'), 'Customers');
+const Customer360 = named(() => import('./pages/Customer360'), 'Customer360');
+const Segments = named(() => import('./pages/Segments'), 'Segments');
+const Pipelines = named(() => import('./pages/Pipelines'), 'Pipelines');
+const Market = named(() => import('./pages/Market'), 'Market');
+const Recommendations = named(() => import('./pages/Recommendations'), 'Recommendations');
+const Alerts = named(() => import('./pages/Alerts'), 'Alerts');
+const Regions = named(() => import('./pages/Regions'), 'Regions');
+const Reports = named(() => import('./pages/Reports'), 'Reports');
+const Sources = named(() => import('./pages/Sources'), 'Sources');
+const Settings = named(() => import('./pages/Settings'), 'Settings');
+const EmployeeHome = named(() => import('./pages/EmployeeHome'), 'EmployeeHome');
+const Roi = named(() => import('./pages/Roi'), 'Roi');
 
 /** Pages each role may open; anything else falls back to the role's home. */
-const ADMIN = ['overview', 'customers', 'segments', 'pipelines', 'market', 'recommendations', 'alerts', 'regions', 'reports', 'sources', 'settings'];
+const ADMIN = ['overview', 'customers', 'segments', 'pipelines', 'market', 'recommendations', 'alerts', 'regions', 'reports', 'roi', 'sources', 'settings'];
 const EMPLOYEE = ['home', 'customers', 'recommendations', 'alerts', 'market', 'settings'];
 
 export default function App() {
@@ -45,10 +49,11 @@ export default function App() {
     case 'alerts': body = <Alerts key={role} />; break;
     case 'regions': body = <Regions id={id} />; break;
     case 'reports': body = <Reports />; break;
+    case 'roi': body = <Roi />; break;
     case 'sources': body = <Sources />; break;
     case 'settings': body = <Settings key={role} />; break;
     case 'home': body = <EmployeeHome />; break;
     default: body = <Overview />;
   }
-  return <AppShell>{body}</AppShell>;
+  return <AppShell><Suspense fallback={<div className="page-loading" role="status" aria-live="polite"><span className="spinner" aria-hidden /></div>}>{body}</Suspense></AppShell>;
 }

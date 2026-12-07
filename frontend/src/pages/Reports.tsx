@@ -36,7 +36,7 @@ export function Reports() {
     <div className="stack">
       <PageHeader title={t('nav.reports')} subtitle={t('rp.sub')} actions={<><Button iconStart={<Download size={16} />} onClick={exportCsv}>{t('common.exportCsv')}</Button><Button variant="ghost" iconStart={<Printer size={16} />} onClick={() => window.print()}>{t('rp.print')}</Button></>} />
       <div className="prov-legend small">
-        <span className="muted">{t('rp.legend')}</span><Prov kind="measured" /><Prov kind="simulated" /><Prov kind="estimated" /><Prov kind="proposed" />
+        <span className="muted">{t('rp.legend')}</span><Prov kind="measured" /><Prov kind="estimated" /><Prov kind="proposed" />
       </div>
       <div className="kpis" data-tour="report-kpis">
         <Kpi label={t('rp.k.analyzed')} value={fmt.num(k.analyzed)} foot={<Prov kind="simulated" />} />
