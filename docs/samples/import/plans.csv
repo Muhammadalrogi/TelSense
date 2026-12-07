@@ -1,0 +1,8 @@
+plan_id,provider,name_en,name_ar,monthly_price_sar,data_allowance_gb,voice_minutes,benefits_en,benefits_ar,is_internal,valid_from,valid_to
+PLN-010,self,Data 10,بيانات 10,50,10,100,,,true,2026-01-01,
+PLN-025,self,Data 25,بيانات 25,75,25,300,,,true,2026-01-01,
+PLN-050,self,Data 50,بيانات 50,100,50,500,Free social media,تواصل اجتماعي مجاني,true,2026-01-01,
+PLN-100,self,Data 100,بيانات 100,200,100,1000,Free social media,تواصل اجتماعي مجاني,true,2026-01-01,
+PLN-150,self,Data 150,بيانات 150,300,150,1500,Free social media|5 GB roaming,تواصل اجتماعي مجاني|5 جيجا تجوال,true,2026-01-01,
+PLN-200,self,Data 200,بيانات 200,350,200,2000,Free social media|10 GB roaming,تواصل اجتماعي مجاني|10 جيجا تجوال,true,2026-01-01,
+PLN-UNL,self,Unlimited,غير محدود,450,,,Unlimited local calls|20 GB roaming,مكالمات محلية بلا حدود|20 جيجا تجوال,true,2026-01-01,

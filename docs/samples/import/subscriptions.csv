@@ -1,0 +1,4 @@
+customer_id,plan_id,start_date,cycle_start_day,status
+CUS-000123,PLN-150,2024-10-21,21,active
+CUS-000245,PLN-100,2023-08-05,5,active
+CUS-000404,PLN-025,2026-11-25,25,active

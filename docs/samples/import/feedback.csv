@@ -1,0 +1,4 @@
+feedback_id,customer_id,type,text,received_at
+FDB-000001,CUS-000123,complaint,الباقة تخلص قبل نهاية الشهر وأضطر أشتري إضافات,2026-11-28T18:05:00Z
+FDB-000002,CUS-000245,survey,استخدامي بسيط، أغلبه واتساب وتصفح,2026-11-10T09:30:00Z
+FDB-000003,CUS-000404,general,Please call me on 0500000000 about coverage at home,2026-12-02T16:20:00Z
