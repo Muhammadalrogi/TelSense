@@ -116,3 +116,7 @@ npm run build      # tokens sync + type-check + production build
 ## Brand
 
 Approved TelSense logo · Focus Purple `#4C1571` · Midnight `#060C36` · Soft Lilac `#DAB9F1` · Signal Mint `#A4E5CF` · IBM Plex Sans Arabic / IBM Plex Sans · Arabic RTL & English LTR · light & dark themes. The product scope is changing; the visual identity is not.
+
+## V2 research references
+
+The [Master Context](docs/TELSENSE_MASTER_CONTEXT.md) governs product requirements and scope. Use the [research context](docs/research/TELSENSE_RESEARCH_CONTEXT.md) for market evidence, financial assumptions and cost models, the [Arabic pitch statistics](docs/research/TELSENSE_PITCH_KEY_STATISTICS.md) for presentation claims, and the [Arabic research report](docs/research/TelSense_Market_Research_V2.pdf) for a concise team and judge briefing. The [research index](docs/research/README.md) explains evidence and usage.
