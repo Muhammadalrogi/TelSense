@@ -1,0 +1,152 @@
+# TelSense V2 — Information Architecture & User Flows
+
+> Version 2.0 · 2026-12-07 · Status: **Proposed (frontend implemented with simulated data; pending team review)**
+> Visual edition (Arabic, RTL): [TelSense_Information_Architecture_User_Flows_V2.0.pdf](TelSense_Information_Architecture_User_Flows_V2.0.pdf)
+> Product reference: [TELSENSE_MASTER_CONTEXT.md](TELSENSE_MASTER_CONTEXT.md) (canonical). The V1 document `TelSense_Information_Architecture_User_Flows_V0.1.pdf` is kept as a historical reference.
+
+Legend: 🟡 proposed · 🔬 requires validation · 🧪 simulated in the frontend
+
+---
+
+## 1. Scope
+
+TelSense V2 is an internal (B2B) customer-needs intelligence workspace for telecom employees. It unifies customer data, forecasts usage, classifies plan fit (A/B/C/Insufficient), compares internal plans and public competitor offers, and proposes an explainable personalized action that an employee approves before a simulated notification is sent.
+
+Out of the active V2 experience: ticket management, complaint-resolution tasks, and the standalone customer portal (complaints and suggestions remain as **supporting data** inside Customer 360°).
+
+## 2. Roles & permissions
+
+| Capability | Admin | Employee |
+|---|:-:|:-:|
+| Organization dashboard, regional insights, reports | ✅ | — (own workspace summary) |
+| Customers directory & Customer 360° | ✅ | ✅ |
+| Segmentation analytics | ✅ | View |
+| AI pipeline monitor | ✅ | View (customer runs) |
+| Market intelligence | ✅ edit | ✅ view |
+| Approve recommendations | ✅ any | ✅ within approval limit (🟡 SAR limit) |
+| Escalated recommendations | ✅ decide | ➜ escalate |
+| Schedule / send notifications (simulated) | ✅ | ✅ |
+| Automatic notification policy | ✅ | — |
+| Data sources | ✅ | — |
+| Users, roles, recommendation & notification policies | ✅ | — |
+| Language, theme | ✅ | ✅ |
+
+The role switcher in the header is a **demo control** only.
+
+## 3. Sitemap
+
+```mermaid
+flowchart TB
+  A[TelSense workspace] --> M1[Monitor]
+  A --> M2[Customers]
+  A --> M3[Intelligence]
+  A --> M4[System]
+  M1 --> OV[Overview]
+  M1 --> RG[Regional Insights]
+  M1 --> RP[Reports & Business Impact]
+  M2 --> CU[Customers] --> C360[Customer 360°]
+  M2 --> SG[Segmentation]
+  M2 --> AL[Alerts & Actions]
+  M3 --> RC[Recommendations & Offers]
+  M3 --> MI[Market Intelligence]
+  M3 --> PL[AI Pipelines]
+  M4 --> DS[Data Sources]
+  M4 --> ST[Settings]
+```
+
+Employee navigation: **My workspace · Customers · Alerts & Actions · Recommendations · Market Intelligence · Settings**.
+
+Routes (hash): `#/<role>/<page>/<id?>` — e.g. `#/admin/customers/CUS-000123`, `#/admin/regions/riyadh`, `#/employee/recommendations/REC-30077`.
+
+## 4. Page hierarchy
+
+| Page | Key content | Drill-downs |
+|---|---|---|
+| **Overview** | KPI strip (total, analyzed, A/B/C/insufficient, churn indicators, active recommendations, pending notifications, est. savings, est. revenue impact) with sparklines; usage trend (actual vs forecast); segment distribution; regional snapshot; recent AI findings; pipeline activity | Every KPI → filtered page |
+| **Customers** | Search, filters (segment, region, plan, risk, recommendation status), sortable table → cards on mobile | Row → Customer 360° |
+| **Customer 360°** | Header (ID, region, tenure, provider journey, segment, fit) + tabs: Overview · Usage & forecast · App usage 🧪 · Feedback · AI analysis · Offers · Timeline | Approve / modify / reject, schedule & preview notification, alternatives |
+| **Segmentation** | Four segments with definitions, distribution, 6-month trend, regional comparison, estimated opportunity, filtered lists, proposed rules (configurable, not final) | Segment → customers |
+| **AI Pipelines** | Three connected stages + human review; stage inputs/outputs, status, history, model (to be decided), tokens/cost where available, duration, data issues, batch progress | Run → stage inspector |
+| **Market Intelligence** | Competitor offers (STC, Mobily, Zain, MVNOs — 🧪 illustrative), freshness & source, side-by-side compare, matching alternatives for a selected customer | Offer → compare |
+| **Recommendations & Offers** | Queue by status (pending, escalated, approved, scheduled, rejected), action-type mix, benefit vs business impact, scenarios A/B | Recommendation → decision drawer |
+| **Alerts & Actions** | Alert center (severity, evidence, suggested action, timing, status) + Notifications (history, preview, simulated delivery) | Alert → customer / recommendation |
+| **Regional Insights** | Saudi map (13 regions), 7 modes, normalized % per analyzed customers, legend + patterns, region panel | Region → customers |
+| **Reports** | Segmentation, plan-fit trend, forecast accuracy, acceptance, savings, revenue delta, offer cost, retention value, AI cost, data quality — each labelled measured / simulated / estimated | — |
+| **Data Sources** | 8 sources with status, completeness, last sync, import history; simulated sync | — |
+| **Settings** | Users & roles, approval limits, recommendation policy (proposed thresholds & weights), notification policy, preferences | — |
+
+## 5. Customer 360° structure
+
+```mermaid
+flowchart LR
+  H[Header: ID · region · tenure · provider journey · segment · fit] --> T{Tabs}
+  T --> O[Overview: plan gauge, depletion, analysis summary, recommendation card]
+  T --> U[Usage & forecast: daily/weekly/monthly, actual vs forecast, change markers]
+  T --> AP[App usage: ranked bars + donut, trend per app — simulated]
+  T --> F[Feedback: complaints, suggestions, surveys, preferences → extracted needs]
+  T --> AN[AI analysis: segment, fit, changes, risks, evidence, uncertainty]
+  T --> OF[Offers: current vs recommended, benefit vs impact, alternatives, market]
+  T --> TL[Timeline: alerts, notifications, plan history]
+```
+
+## 6. Three-stage processing (🟡 single main model, to be decided)
+
+| Stage | Inputs | Outputs |
+|---|---|---|
+| 01 Data Collection & Preparation | profile, usage, billing, feedback, surveys | unified `CustomerProfile` + data-quality flags |
+| 02 Customer Needs Analysis | unified profile | `UsageForecast`, changes, plan suitability, segment, evidence |
+| 03 Market Intelligence & Offer Optimization | analysis, internal plans, competitor offers, policies | `Recommendation` (+ alternatives, timing, message draft) |
+| Human review | recommendation | approve / modify / reject / escalate |
+
+The UI never claims that splitting into stages reduces cost by itself; costs show only where measured or simulated.
+
+## 7. Segmentation (🟡 proposed rules, configurable)
+
+| Segment | Meaning | Proposed signal (not final) |
+|---|---|---|
+| A — Upgrade Required | need exceeds plan | fitRatio ≥ 1.0, depletion before renewal, repeated add-ons |
+| B — Optimal Plan | plan matches need | otherwise |
+| C — Downgrade Opportunity | plan well above need | fitRatio ≤ 0.5 for 2+ cycles |
+| Insufficient Data | cannot classify | < 1 full cycle or low data quality |
+
+`fitRatio = predictedCycleUsageGb / planAllowanceGb`. Thresholds live in Settings → Recommendation policy.
+
+## 8. Smart plan & offer optimization
+
+Action types: upgrade · downgrade · keep · discount on current plan · extra data · personalized add-on · temporary promotion · roaming / service benefit · competitive counteroffer · no action. Each recommendation shows **estimated customer benefit** and **estimated business impact** side by side, plus at least one alternative. Intelligent data allocation is 🔬 and is never simulated as a transfer of contractual allowance between customers.
+
+Illustrative scenarios (hypothetical prices): **A** — 100 GB / 200 SAR, predicted 20 GB → 50 GB / 100 SAR or a discount. **B** — 150 GB / 300 SAR, predicted 180 GB → +30 GB add-on, personalized offer or upgrade.
+
+## 9. Alerts & notifications
+
+Alert types: depletion risk · usage spike · overprovisioned · repeated add-ons · competitor offer · negative price/fit feedback · needs change · offer available · churn indicator (risk, not fact). Each alert: customer, severity, evidence, suggested action, timing, status.
+
+Notification lifecycle: pending → approved → scheduled → sent → delivered → accepted / rejected / expired (🧪 simulated). Triggers: employee reviewed, mid-cycle, pre-renewal, scheduled, automatic policy. Arabic/English message drafts with SMS / app push preview.
+
+## 10. Geographic intelligence
+
+Modes: upgrade opportunities · optimal plans · downgrade opportunities · usage intensity · sudden changes · churn indicators · offer opportunities. Values are percentages of **analyzed customers per region**; legends use ramps plus numbers and patterns (never colour alone). Customer usage is **not** network-coverage data.
+
+## 11. End-to-end flow
+
+```mermaid
+flowchart LR
+  I[Ingest & prepare] --> AN[Needs analysis & forecast] --> SG[Segment A/B/C/?]
+  SG --> MI[Market & plan comparison] --> RC[Personalized recommendation]
+  RC --> EA{Employee decision}
+  EA -- approve --> NT[Schedule notification] --> SD[Simulated send] --> OC[Outcome: accepted / rejected / expired]
+  EA -- modify --> NT
+  EA -- above limit --> ES[Escalate to Admin] --> EA
+  EA -- reject --> LG[Logged with reason]
+  OC --> RPT[Reports & regional map update]
+```
+
+Detailed flows (ingestion, analysis, segmentation, Customer 360° review, upgrade, downgrade, discount/benefit, competitor evaluation, alert generation, approval, notification, regional analysis, outcome tracking) follow Master Context §14 and are implemented as interactive screens.
+
+## 12. MVP & limitations
+
+**In the frontend MVP:** all 12 sections, role-based navigation, synthetic interconnected data (`isSynthetic`), consistent state updates after decisions, simulated pipeline runs, simulated notifications, Arabic/English, light/dark, guided tour, responsive layouts.
+
+**Requires validation / backend:** real data ingestion, app-level usage, previous-provider history, live competitor offers, churn prediction, actual delivery, telecom integrations, final thresholds and weights, model/provider choice, API contract.
+
+**Out of scope:** ticketing platform, complaint task management, customer portal, loyalty program, billing replacement, access to private app content.
