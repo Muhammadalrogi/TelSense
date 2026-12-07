@@ -9,6 +9,7 @@ import { DecisionButtons, useDecision } from '../components/Decision';
 import { ActivityFeed, Kpi } from '../components/Widgets';
 import { ACTIONABLE } from '../services/engine';
 import { CustomerCell, useScope } from './common';
+import { AiInsights, RoleIntro } from '../components/AiInsights';
 
 export function EmployeeHome() {
   const { t, L, fmt } = useI18n();
@@ -22,7 +23,9 @@ export function EmployeeHome() {
   const today = mine.filter((r) => r.decidedAt && r.decidedAt > Date.now() - 86400000).length;
   return (
     <div className="stack">
-      <PageHeader title={t('emp.hello', { name: L(PERSONAS.employee.name).split(' ')[0] })} subtitle={t('emp.sub', { regions: PERSONAS.employee.regions.map((r) => L(regionById[r].name)).join(' · ') })} />
+      <PageHeader title={t('nav.home')} subtitle={`${L(PERSONAS.employee.name)} · ${t('emp.sub', { regions: PERSONAS.employee.regions.map((r) => L(regionById[r].name)).join(' · ') })}`} />
+      <RoleIntro role="employee" />
+      <AiInsights scope={scope} role="employee" />
       <div className="kpis" data-tour="kpis">
         <Kpi label={t('emp.k.pending')} value={fmt.num(pending.length)} foot={t('emp.k.high', { n: pending.filter((r) => r.priority === 'high').length })} />
         <Kpi label={t('emp.k.alerts')} value={fmt.num(alerts.length)} />

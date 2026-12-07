@@ -9,7 +9,7 @@ import type {
   Notification, PipelineRun, Policy, Provider, RegionId, Sentiment, Subscription,
 } from './types';
 
-export const STATE_VERSION = 20;
+export const STATE_VERSION = 21;
 export const H = 3600_000;
 export const D = 24 * H;
 

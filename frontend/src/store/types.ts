@@ -22,7 +22,8 @@ export type AlertType = 'data_depletion_risk' | 'usage_spike' | 'overprovisioned
 export type AlertSeverity = 'high' | 'medium' | 'low';
 export type AlertStatus = 'open' | 'in_review' | 'actioned' | 'dismissed' | 'expired';
 export type NotificationChannel = 'sms' | 'email' | 'app_push' | 'crm';
-export type NotificationStatus = 'pending' | 'approved' | 'scheduled' | 'sent' | 'delivered' | 'accepted' | 'rejected' | 'expired';
+/** 'approved' = message approved and waiting to be sent (Stage 04); 'failed' = simulated delivery failure that can be retried (proposed). */
+export type NotificationStatus = 'pending' | 'approved' | 'scheduled' | 'sent' | 'delivered' | 'failed' | 'accepted' | 'rejected' | 'expired';
 export type NotificationTrigger = 'employee_reviewed' | 'scheduled' | 'mid_cycle' | 'pre_renewal' | 'automatic_policy';
 export type FeedbackType = 'complaint' | 'suggestion' | 'survey' | 'call_transcript' | 'general';
 export type Provider = 'stc' | 'mobily' | 'zain' | 'mvno_other' | 'self';
@@ -107,6 +108,8 @@ export interface CustomerAnalysis {
 export interface OfferOption {
   type: RecommendationType; offerId?: string; targetPlanId?: string; summary: L10n;
   priceSar?: number; extraDataGb?: number; discountPct?: number; monthlySavingSar?: number;
+  /** employee adjustments (Stage 03 review) — absent on the original AI option */
+  durationMonths?: number; benefits?: string[]; edited?: boolean;
 }
 
 export interface Recommendation {
@@ -129,6 +132,8 @@ export interface Notification {
   id: string; customerId: string; recommendationId?: string; channel: NotificationChannel; trigger: NotificationTrigger; language: Lang;
   message: string; status: NotificationStatus; scheduledFor: number | null; sentAt: number | null; deliveredAt: number | null; respondedAt: number | null;
   createdAt: number; isSimulated: true;
+  /** who approved the final message and how many delivery attempts were made (simulated) */
+  approvedBy?: string; attempts?: number; failureReason?: string;
 }
 
 export interface PipelineStage {
@@ -149,7 +154,7 @@ export interface DataSource {
 export interface Employee { id: string; name: L10n; title: L10n; role: Role; regions: RegionId[]; approvalLimitSar: number }
 
 export interface Activity { id: string; at: number; kind: ActivityKind; params: Record<string, string | number> }
-export type ActivityKind = 'rec_approved' | 'rec_modified' | 'rec_rejected' | 'rec_escalated' | 'notif_scheduled' | 'notif_sent' | 'notif_delivered'
+export type ActivityKind = 'rec_approved' | 'rec_modified' | 'rec_rejected' | 'rec_escalated' | 'notif_prepared' | 'notif_scheduled' | 'notif_sent' | 'notif_delivered' | 'notif_failed' | 'notif_retried'
   | 'notif_accepted' | 'notif_declined' | 'rec_undone' | 'alert_status' | 'run_started' | 'run_completed' | 'source_synced' | 'policy_changed';
 
 export interface InboxItem { id: string; role: Role; at: number; kind: 'rec_pending' | 'alert_high' | 'notif_accepted' | 'run_done' | 'escalated'; params: Record<string, string | number>; target?: Route; read: boolean }

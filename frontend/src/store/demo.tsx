@@ -13,6 +13,8 @@ export type Decision = 'approved' | 'modified' | 'rejected' | 'escalated';
 export interface DecisionInput {
   recId: string; decision: Decision; by: string; note?: string; option?: OfferOption; draft?: { ar: string; en: string };
   channel?: NotificationChannel; sendAt?: number | null; language?: Lang;
+  /** false = approve only: the message waits in Stage 04 ("ready to send") until the employee sends or schedules it */
+  dispatch?: boolean;
 }
 
 /** State slices a decision touches — captured before DECIDE so the employee can undo it (user control & freedom). */
@@ -24,6 +26,8 @@ type Action =
   | { type: 'DECIDE'; input: DecisionInput; now: number }
   | { type: 'RESPOND'; notifId: string; response: 'accepted' | 'rejected'; now: number }
   | { type: 'SEND_NOW'; notifId: string; now: number }
+  | { type: 'DELIVER'; notifId: string; channel: NotificationChannel; language: Lang; message: string; sendAt: number | null; now: number }
+  | { type: 'RETRY'; notifId: string; now: number }
   | { type: 'UNDO_DECISION'; recId: string; customerId: string; prev: DecisionSnapshot; now: number }
   | { type: 'ALERT_STATUS'; id: string; status: AlertStatus; now: number }
   | { type: 'RUN'; customerId: string; now: number }
@@ -55,9 +59,11 @@ function seedDecisions(s: DemoState): DemoState {
       const at = NOW0 - (3 + (i % 5)) * H;
       next.recs[r.id] = { status: 'approved', decidedBy: r.assigneeId, decidedAt: at, outcome: i % 12 === 2 ? 'accepted' : 'none' };
       const sent = i % 3 !== 0;
+      const failed = sent && i % 24 === 8;
       next.notifications.unshift({ id: `NTF-${r.id.slice(4)}`, customerId: r.customerId, recommendationId: r.id, channel: c.consent.sms ? 'sms' : 'app_push', trigger: r.recommendedTiming.action, language: c.preferredLanguage,
         message: r.notificationDraft[c.preferredLanguage], status: i % 12 === 2 ? 'accepted' : sent ? 'delivered' : 'scheduled', scheduledFor: sent ? at + H : (r.recommendedTiming.sendAt ?? ANCHOR + D + 10 * H), sentAt: sent ? at + H : null,
-        deliveredAt: sent ? at + H + 30_000 : null, respondedAt: i % 12 === 2 ? at + 3 * H : null, createdAt: at, isSimulated: true });
+        deliveredAt: sent && !failed ? at + H + 30_000 : null, respondedAt: i % 12 === 2 ? at + 3 * H : null, createdAt: at, isSimulated: true,
+        approvedBy: r.assigneeId, attempts: sent ? 1 : 0, ...(failed ? { status: 'failed' as const, failureReason: 'unreachable' } : {}) });
       m.alerts.filter((a) => a.recommendationId === r.id).forEach((a) => { next.alerts[a.id] = 'actioned'; });
     } else if (i % 17 === 5) {
       next.recs[r.id] = { status: 'rejected', decidedBy: r.assigneeId, decidedAt: NOW0 - 26 * H, note: 'customer_contacted_recently' };
@@ -123,7 +129,7 @@ function tick(s: DemoState, now: number): DemoState {
   // simulated delivery lifecycle for session notifications
   let changed = false;
   const notifs = next.notifications.map((n) => {
-    if (!n.id.startsWith('NTF-S')) return n;
+    if (!n.id.startsWith('NTF-S') && !((n.attempts ?? 0) > 1)) return n;
     if (n.status === 'scheduled' && n.scheduledFor !== null && n.scheduledFor <= now) { changed = true; return { ...n, status: 'sent' as const, sentAt: now }; }
     if (n.status === 'sent' && n.sentAt && now - n.sentAt > 1800) { changed = true; return { ...n, status: 'delivered' as const, deliveredAt: now }; }
     return n;
@@ -160,19 +166,34 @@ function reducer(s: DemoState, a: Action): DemoState {
       if ((status === 'approved' || status === 'modified') && ACTIONABLE(option.type)) {
         const lang = input.language ?? c.preferredLanguage;
         const sendAt = input.sendAt === undefined ? base.recommendedTiming.sendAt : input.sendAt;
-        const immediate = sendAt === null || sendAt <= now;
+        const hold = input.dispatch === false;
+        const immediate = !hold && (sendAt === null || sendAt <= now);
         const n: Notification = {
           id: `NTF-S${base.id.slice(4)}${(uid++).toString(36).toUpperCase()}`, customerId: c.id, recommendationId: base.id, channel: input.channel ?? (c.consent.sms ? 'sms' : 'app_push'),
-          trigger: immediate ? 'employee_reviewed' : base.recommendedTiming.action, language: lang, message: draft[lang], status: immediate ? 'sent' : 'scheduled',
-          scheduledFor: immediate ? now : sendAt, sentAt: immediate ? now : null, deliveredAt: null, respondedAt: null, createdAt: now, isSimulated: true,
+          trigger: immediate || hold ? 'employee_reviewed' : base.recommendedTiming.action, language: lang, message: draft[lang], status: hold ? 'approved' : immediate ? 'sent' : 'scheduled',
+          scheduledFor: hold ? null : immediate ? now : sendAt, sentAt: immediate ? now : null, deliveredAt: null, respondedAt: null, createdAt: now, isSimulated: true,
+          approvedBy: input.by, attempts: immediate ? 1 : 0,
         };
-        next.notifications = [n, ...next.notifications.filter((x) => !(x.recommendationId === base.id && x.id.startsWith('NTF-S') && (x.status === 'scheduled' || x.status === 'pending')))];
-        next.activity = act(next, immediate ? 'notif_sent' : 'notif_scheduled', { id: n.id, customer: c.id }, now);
+        next.notifications = [n, ...next.notifications.filter((x) => !(x.recommendationId === base.id && x.id.startsWith('NTF-S') && (x.status === 'scheduled' || x.status === 'pending' || x.status === 'approved')))];
+        next.activity = act(next, hold ? 'notif_prepared' : immediate ? 'notif_sent' : 'notif_scheduled', { id: n.id, customer: c.id }, now);
       }
       return next;
     }
     case 'SEND_NOW': {
-      return { ...s, notifications: s.notifications.map((n) => (n.id === a.notifId && (n.status === 'scheduled' || n.status === 'pending') ? { ...n, status: 'sent', sentAt: a.now, scheduledFor: a.now } : n)), activity: act(s, 'notif_sent', { id: a.notifId }, a.now) };
+      return { ...s, notifications: s.notifications.map((n) => (n.id === a.notifId && (n.status === 'scheduled' || n.status === 'pending' || n.status === 'approved') ? { ...n, status: 'sent', sentAt: a.now, scheduledFor: a.now, attempts: (n.attempts ?? 0) + 1 } : n)), activity: act(s, 'notif_sent', { id: a.notifId }, a.now) };
+    }
+    case 'DELIVER': {
+      const n = s.notifications.find((x) => x.id === a.notifId);
+      if (!n || (n.status !== 'approved' && n.status !== 'scheduled' && n.status !== 'pending')) return s;
+      const immediate = a.sendAt === null || a.sendAt <= a.now;
+      const upd: Notification = { ...n, channel: a.channel, language: a.language, message: a.message, status: immediate ? 'sent' : 'scheduled', scheduledFor: immediate ? a.now : a.sendAt,
+        sentAt: immediate ? a.now : null, trigger: immediate ? 'employee_reviewed' : n.trigger === 'employee_reviewed' ? 'scheduled' : n.trigger, attempts: (n.attempts ?? 0) + (immediate ? 1 : 0) };
+      return { ...s, notifications: s.notifications.map((x) => (x.id === n.id ? upd : x)), activity: act(s, immediate ? 'notif_sent' : 'notif_scheduled', { id: n.id, customer: n.customerId }, a.now) };
+    }
+    case 'RETRY': {
+      const n = s.notifications.find((x) => x.id === a.notifId);
+      if (!n || n.status !== 'failed') return s;
+      return { ...s, notifications: s.notifications.map((x) => (x.id === n.id ? { ...x, status: 'sent' as const, sentAt: a.now, failureReason: undefined, attempts: (x.attempts ?? 1) + 1 } : x)), activity: act(s, 'notif_retried', { id: n.id, customer: n.customerId }, a.now) };
     }
     case 'UNDO_DECISION': {
       const { prev } = a;
@@ -224,6 +245,8 @@ export interface View extends Model {
   recList: Recommendation[];
   alertList: Alert[];
   recByCustomer: Record<string, Recommendation>;
+  /** the untouched TelSense AI recommendation per customer — kept for comparison and auditability */
+  aiRecs: Record<string, Recommendation>;
 }
 
 function buildView(m: Model, s: DemoState): View {
@@ -235,7 +258,7 @@ function buildView(m: Model, s: DemoState): View {
     recByCustomer[cid] = r; recList.push(r);
   }
   const alertList = m.alerts.map((a) => (s.alerts[a.id] ? { ...a, status: s.alerts[a.id] } : a));
-  return { ...m, recs: recByCustomer, recByCustomer, recList, alertList };
+  return { ...m, aiRecs: m.recs, recs: recByCustomer, recByCustomer, recList, alertList };
 }
 
 interface Ctx {
@@ -252,7 +275,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* quota */ } }, [state]);
 
   const busy = state.runs.some((r) => r.status === 'running' || r.status === 'queued') || state.sources.some((x) => x.status === 'syncing')
-    || state.notifications.some((n) => n.id.startsWith('NTF-S') && (n.status === 'sent' || (n.status === 'scheduled' && (n.scheduledFor ?? Infinity) - Date.now() < 3600_000)));
+    || state.notifications.some((n) => (n.id.startsWith('NTF-S') || (n.attempts ?? 0) > 1) && (n.status === 'sent' || (n.status === 'scheduled' && (n.scheduledFor ?? Infinity) - Date.now() < 3600_000)));
   useEffect(() => {
     if (!busy) return;
     const id = setInterval(() => dispatch({ type: 'TICK', now: Date.now() }), 400);

@@ -1,6 +1,6 @@
 import {
   ArrowDownRight, ArrowUpRight, BadgeCheck, Ban, Check, CircleDashed, Clock, Gamepad2, Gift, Globe, Hourglass, Layers, Loader, Minus, Percent, Plane,
-  PencilLine, Plus, ShieldCheck, SkipForward, Sparkles, Swords, TriangleAlert, X, CircleAlert, Info, ArrowUpFromLine, CircleOff, MailCheck, Send, CalendarClock,
+  PencilLine, Plus, ShieldCheck, SkipForward, Ticket, Swords, TriangleAlert, X, CircleAlert, Info, ArrowUpFromLine, CircleOff, MailCheck, Send, CalendarClock,
 } from 'lucide-react';
 import tokens from '../../design/tokens.json';
 import { useI18n, type StringKey } from '../../i18n';
@@ -27,7 +27,8 @@ export function AiChip({ status, compact }: { status: RunStatus; compact?: boole
     </span>
   );
 }
-export function StageBadge({ n }: { n: 1 | 2 | 3 }) { return <span className="stage-badge" dir="ltr">{`0${n}`}</span>; }
+/** Stage number — 01–03 are AI analysis stages, 04 is the operational delivery stage (drawn outlined to tell them apart). */
+export function StageBadge({ n }: { n: 1 | 2 | 3 | 4 }) { return <span className={cx('stage-badge', n === 4 && 'stage-badge-ops')} dir="ltr">{`0${n}`}</span>; }
 export function RunStrip({ statuses }: { statuses: RunStatus[] }) {
   return (
     <span className="runstrip" dir="ltr">
@@ -56,7 +57,7 @@ export function SegmentBadge({ seg, size = 'md', short }: { seg: SegmentCode; si
 }
 
 const REC_ICON: Record<RecommendationType, typeof Check> = {
-  upgrade_plan: ArrowUpFromLine, downgrade_plan: ArrowDownRight, keep_plan: ShieldCheck, discount_current_plan: Percent, temporary_promotion: Sparkles,
+  upgrade_plan: ArrowUpFromLine, downgrade_plan: ArrowDownRight, keep_plan: ShieldCheck, discount_current_plan: Percent, temporary_promotion: Ticket,
   extra_data: Plus, personalized_addon: Layers, roaming_benefit: Plane, service_benefit: Gift, competitive_match: Swords, no_action: Minus,
 };
 export function RecTypeChip({ type }: { type: RecommendationType }) {
@@ -86,8 +87,8 @@ export function AlertStatusPill({ status }: { status: AlertStatus }) {
   const { t } = useI18n();
   return <span className={cx('pill', `tone-${AS_TONE[status]}`)}><i aria-hidden />{t(`as.${status}` as StringKey)}</span>;
 }
-const NS_TONE: Record<NotificationStatus, string> = { pending: 'neutral', approved: 'info', scheduled: 'brand', sent: 'info', delivered: 'info', accepted: 'success', rejected: 'error', expired: 'neutral' };
-const NS_ICON: Partial<Record<NotificationStatus, typeof Check>> = { scheduled: CalendarClock, sent: Send, delivered: MailCheck, accepted: BadgeCheck, rejected: Ban };
+const NS_TONE: Record<NotificationStatus, string> = { pending: 'neutral', approved: 'neutral', scheduled: 'brand', sent: 'info', delivered: 'info', failed: 'error', accepted: 'success', rejected: 'error', expired: 'neutral' };
+const NS_ICON: Partial<Record<NotificationStatus, typeof Check>> = { approved: Hourglass, scheduled: CalendarClock, sent: Send, delivered: MailCheck, failed: CircleAlert, accepted: BadgeCheck, rejected: Ban };
 export function NotifStatusPill({ status }: { status: NotificationStatus }) {
   const { t } = useI18n();
   const Ic = NS_ICON[status];

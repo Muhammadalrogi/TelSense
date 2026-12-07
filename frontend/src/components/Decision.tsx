@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Ban, CalendarClock, Check, CircleSlash, Eye, Send, TriangleAlert } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Ban, CalendarClock, Check, CircleSlash, Eye, PencilLine, Send, TriangleAlert } from 'lucide-react';
 import { useI18n, type StringKey } from '../i18n';
 import { STRINGS } from '../i18n/strings';
 import { snapshotForUndo, useDemo, type Decision } from '../store/demo';
@@ -226,16 +226,18 @@ export function useDecision() {
 
 export function DecisionButtons({ rec, open, compact, onDetails }: { rec: Recommendation; open: (r: Recommendation, m: DecisionMode) => void; compact?: boolean; onDetails?: () => void }) {
   const { t } = useI18n();
-  const { state } = useDemo();
+  const { state, nav } = useDemo();
   const decided = rec.status !== 'pending' && !(rec.status === 'escalated' && state.route.role === 'admin');
   if (decided) return null;
+  // modification lives in the review workspace, where the original AI version, evidence and impact sit side by side
+  const review = () => nav({ page: 'recommendations', id: rec.id });
   const size = compact ? 'sm' : 'md';
   // queue rows: progressive disclosure — the two most common decisions inline, everything else in the details drawer
   if (onDetails) {
     return (
       <div className={cx('row gap-2 wrap dec-btns', compact && 'dec-btns-compact')} data-tour="rec-actions">
-        <Button variant="primary" size={size} iconStart={<Check size={16} />} onClick={() => open(rec, 'approve')} data-tour="approve-btn">{t('dec.approve')}</Button>
-        <Button size={size} onClick={() => open(rec, 'modify')}>{t('dec.modify')}</Button>
+        <Button variant="primary" size={size} iconStart={<PencilLine size={16} />} onClick={review} data-tour="review-btn">{t('sr.review')}</Button>
+        <Button size={size} iconStart={<Check size={16} />} onClick={() => open(rec, 'approve')} data-tour="approve-btn">{t('dec.quickApprove')}</Button>
         <Button size={size} variant="ghost" iconEnd={<ArrowRight size={16} className="flip-rtl" />} onClick={onDetails}>{t('dec.review')}</Button>
       </div>
     );
@@ -243,9 +245,8 @@ export function DecisionButtons({ rec, open, compact, onDetails }: { rec: Recomm
   return (
     <div className={cx('col gap-2 dec-btns', compact && 'dec-btns-compact')} data-tour="rec-actions">
       <div className="row gap-2 wrap">
-        <Button variant="primary" size={size} iconStart={<Check size={16} />} onClick={() => open(rec, 'approve')} data-tour="approve-btn">{t('dec.approve')}</Button>
-        <Button size={size} onClick={() => open(rec, 'modify')}>{t('dec.modify')}</Button>
-        <Button size={size} iconStart={<CalendarClock size={16} />} onClick={() => open(rec, 'schedule')}>{t('dec.schedule')}</Button>
+        <Button variant="primary" size={size} iconStart={<PencilLine size={16} />} onClick={review} data-tour="review-btn">{t('sr.review')}</Button>
+        <Button size={size} iconStart={<Check size={16} />} onClick={() => open(rec, 'approve')} data-tour="approve-btn">{t('dec.quickApprove')}</Button>
       </div>
       <div className="row gap-2 wrap dec-btns-secondary" role="group" aria-label={t('dec.moreActions')}>
         <Button size={size} variant="ghost" iconStart={<Eye size={16} />} onClick={() => open(rec, 'preview')} data-tour="preview-btn">{t('dec.preview')}</Button>

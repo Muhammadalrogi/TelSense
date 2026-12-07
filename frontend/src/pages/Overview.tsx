@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { ArrowRight, Compass, HandCoins, Sparkles } from 'lucide-react';
+import { Compass, HandCoins } from 'lucide-react';
 import { useI18n, type StringKey } from '../i18n';
 import { useDemo } from '../store/demo';
 import { customerById } from '../store/seed';
@@ -14,6 +14,7 @@ import { dailyUsage, portfolio, regionStats, segmentCounts, SEGMENTS } from '../
 import { monthImpact } from '../services/roi';
 import { useTour } from '../tour/TourContext';
 import { CustomerCell, Prov } from './common';
+import { AiInsights, RoleIntro } from '../components/AiInsights';
 
 export function Overview() {
   const { t, L, fmt } = useI18n();
@@ -29,22 +30,14 @@ export function Overview() {
   const regions = regionStats(view, state).sort((a, b) => b.segPct.upgrade_required - a.segPct.upgrade_required).slice(0, 6);
   const impact = monthImpact(view);
   const lastRun = state.runs.find((r) => r.scope === 'batch' && r.status === 'success');
+  const allIds = useMemo(() => Object.keys(view.analyses), [view.analyses]);
   return (
     <div className="stack">
       <PageHeader title={t('ov.title')} subtitle={t('ov.sub', { date: fmt.dateFull(Date.now()), time: lastRun ? fmt.time(lastRun.finishedAt ?? lastRun.startedAt).slice(0, 5) : '—' })}
         actions={<Button iconStart={<Compass size={16} />} onClick={() => tour.start()}>{t('tour.start')}</Button>} />
 
-      <section className="hero" data-tour="hero">
-        <div className="grow">
-          <h2>{t('ov.heroTitle', { n: k.pending, d: k.depSoon })}</h2>
-          <p>{t('ov.heroBody')}</p>
-        </div>
-        <div className="row gap-2 wrap">
-          <Button className="btn-highlight" iconEnd={<ArrowRight size={16} className="flip-rtl" />} onClick={() => nav({ page: 'recommendations' })}>{t('ov.reviewQueue')}</Button>
-          <Button className="btn-onbrand" onClick={() => nav({ page: 'customers', id: 'CUS-000123' })}>{t('ov.openExample')}</Button>
-        </div>
-        <div className="hero-geo" aria-hidden><i className="sq" /><i className="sq2" /><i className="ln" style={{ right: 40, top: 0 }} /><i className="ln" style={{ right: 150, top: 30 }} /></div>
-      </section>
+      <RoleIntro role="admin" />
+      <AiInsights scope={allIds} role="admin" />
 
       <div className="kpis" data-tour="kpis">
         <Kpi label={t('ov.k.analyzed')} value={fmt.num(k.analyzed)} foot={<Prov kind="simulated" />} />
@@ -102,7 +95,7 @@ export function Overview() {
                 <dt>{t('pl.finished')}</dt><dd><Num>{fmt.dateTime(lastRun.finishedAt ?? lastRun.startedAt)}</Num></dd>
                 <dt>{t('pl.tokens')}</dt><dd><Num>{fmt.tokens(lastRun.stages.reduce((a, s) => a + (s.tokensIn ?? 0) + (s.tokensOut ?? 0), 0))}</Num> <span className="tag tag-sim">{t('sim.short')}</span></dd>
               </dl>
-              <p className="small muted"><Sparkles size={13} aria-hidden /> {t('ov.pipelineNote')}</p>
+              <p className="small muted">{t('ov.pipelineNote')}</p>
             </div>
           )}
         </Card>

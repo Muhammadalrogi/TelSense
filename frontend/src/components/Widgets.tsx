@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react';
 import {
-  ArrowDown, ArrowUp, BadgeCheck, Ban, Bell, CalendarClock, CircleCheck, Database, Info, MailCheck, Minus, PencilLine, Play, Send, Settings2, Sparkles, ArrowUpRight, SignalHigh, Wifi, BatteryFull, MessageSquare,
-  Undo2,
+  ArrowDown, ArrowUp, BadgeCheck, Ban, Bell, CalendarClock, CircleCheck, Database, Info, MailCheck, Minus, PencilLine, Play, Send, Settings2, ArrowUpRight, SignalHigh, Wifi, BatteryFull, MessageSquare,
+  Undo2, TriangleAlert, RotateCw, Workflow,
 } from 'lucide-react';
 import { useI18n, type StringKey } from '../i18n';
 import type { Activity, Lang, NotificationChannel } from '../store/types';
@@ -28,10 +28,10 @@ export function Kpi({ label, value, unit, delta, polarity = 'neutral', foot, est
 }
 
 const ACT_ICON: Record<Activity['kind'], typeof Info> = {
-  rec_approved: BadgeCheck, rec_modified: PencilLine, rec_rejected: Ban, rec_escalated: ArrowUpRight, notif_scheduled: CalendarClock, notif_sent: Send, notif_delivered: MailCheck,
-  notif_accepted: CircleCheck, notif_declined: Ban, rec_undone: Undo2, alert_status: Bell, run_started: Play, run_completed: Sparkles, source_synced: Database, policy_changed: Settings2,
+  rec_approved: BadgeCheck, rec_modified: PencilLine, rec_rejected: Ban, rec_escalated: ArrowUpRight, notif_prepared: PencilLine, notif_scheduled: CalendarClock, notif_sent: Send, notif_delivered: MailCheck, notif_failed: TriangleAlert, notif_retried: RotateCw,
+  notif_accepted: CircleCheck, notif_declined: Ban, rec_undone: Undo2, alert_status: Bell, run_started: Play, run_completed: Workflow, source_synced: Database, policy_changed: Settings2,
 };
-const ACT_TONE: Partial<Record<Activity['kind'], string>> = { rec_approved: 'success', notif_accepted: 'success', rec_rejected: 'error', notif_declined: 'error', rec_escalated: 'brand', run_completed: 'brand', rec_modified: 'info' };
+const ACT_TONE: Partial<Record<Activity['kind'], string>> = { rec_approved: 'success', notif_accepted: 'success', rec_rejected: 'error', notif_declined: 'error', rec_escalated: 'brand', run_completed: 'brand', rec_modified: 'info', notif_failed: 'error' };
 
 export function ActivityFeed({ items, limit = 7, empty }: { items: Activity[]; limit?: number; empty?: string }) {
   const { t, fmt, L } = useI18n();

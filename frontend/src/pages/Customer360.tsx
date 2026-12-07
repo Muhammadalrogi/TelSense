@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import {
-  ArrowDown, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, CircleDot, Clock, FlaskConical, Globe2, Languages, MapPin, MessageSquare, Minus, Play, ShieldCheck, Smartphone, Sparkles, TriangleAlert, Workflow,
+  ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, CircleDot, Clock, FlaskConical, Globe2, Languages, MapPin, MessageSquare, Minus, Play, ShieldCheck, Smartphone, TriangleAlert, Workflow,
 } from 'lucide-react';
 import { useI18n, type StringKey } from '../i18n';
 import { useDemo } from '../store/demo';
@@ -62,8 +62,8 @@ export function Customer360({ id, tab }: { id: string; tab?: string }) {
           <div className="sum-i"><span className="overline">{t('c360.sum.churn')}</span><RiskTag risk={a.churnRisk} /></div>
           <div className="sum-i sum-action"><span className="overline">{t('c360.sum.action')}</span>
             <span className="row gap-2 wrap"><RecTypeChip type={rec.type} /><RecStatus status={rec.status} /></span>
-            <Button size="sm" variant={rec.status === 'pending' && ACTIONABLE(rec.type) ? 'primary' : 'secondary'} iconEnd={<ArrowDown size={16} />}
-              onClick={() => { const el = document.getElementById('c360-rec'); el?.scrollIntoView({ behavior: 'smooth', block: 'center' }); el?.querySelector<HTMLElement>('button, [href]')?.focus({ preventScroll: true }); }}>
+            <Button size="sm" variant={rec.status === 'pending' && ACTIONABLE(rec.type) ? 'primary' : 'secondary'} iconEnd={<ArrowRight size={16} className="flip-rtl" />}
+              onClick={() => (ACTIONABLE(rec.type) || rec.decidedAt ? nav({ page: 'recommendations', id: rec.id }) : document.getElementById('c360-rec')?.scrollIntoView({ behavior: 'smooth', block: 'center' }))}>
               {rec.status === 'pending' ? t('c360.sum.review') : t('c360.sum.viewDecision')}
             </Button>
           </div>
@@ -75,7 +75,7 @@ export function Customer360({ id, tab }: { id: string; tab?: string }) {
 
       <div className="grid g-12">
         {/* AI summary */}
-        <Card className="span-4" title={<><Sparkles size={16} aria-hidden />{t('c360.aiSummary')}</>} actions={<Prov kind="proposed" />} tour="ai-summary">
+        <Card className="span-4" title={t('c360.aiSummary')} actions={<Prov kind="proposed" />} tour="ai-summary">
           <div className="stack" style={{ gap: 12 }}>
             <div className="row gap-2 wrap"><SegmentBadge seg={a.segment} />{a.fitRatio !== null && <Tag>{t('c360.fit')} <Num>{a.fitRatio.toFixed(2)}</Num></Tag>}</div>
             <p className="ai-expl">{L(a.explanation)}</p>
@@ -344,6 +344,7 @@ function AnalysisTab({ id }: { id: string }) {
   const a = view.analyses[id]; const rec = view.recByCustomer[id];
   const run = state.runs.find((r) => r.customerId === id) ;
   const c = customerById[id];
+  const s4n = notifFor(rec, state.notifications);
   const stages: { n: 1 | 2 | 3; key: string; out: string[]; llm: boolean }[] = [
     { n: 1, key: 's1', llm: false, out: [t('an.s1.o1', { days: c.historyDays, cycles: DATA.billing[id].length, fb: DATA.feedback[id].length }), t('an.s1.o2', { pct: c.dataQuality.completenessPct })] },
     { n: 2, key: 's2', llm: true, out: [L(a.explanation), ...a.reasons.map(L)] },
@@ -358,9 +359,14 @@ function AnalysisTab({ id }: { id: string }) {
               <div className="row gap-2"><StageBadge n={s.n} /><strong className="small">{t(`stage.${s.key}` as StringKey)}</strong><span className="end" /><AiChip status={run && run.customerId === id ? run.stages[i].status : 'success'} compact /></div>
               <span className="small muted">{s.llm ? t('an.llm') : t('an.rules')}</span>
               <ul className="small">{s.out.slice(0, 3).map((o, k) => <li key={k}>{o}</li>)}</ul>
-              {i < 2 && <ArrowRight size={18} className="flip-rtl mini-arrow" aria-hidden />}
+              <ArrowRight size={18} className="flip-rtl mini-arrow" aria-hidden />
             </div>
           ))}
+          <div className="mini-node mini-node-ops">
+            <div className="row gap-2"><StageBadge n={4} /><strong className="small">{t('stage.s4')}</strong><span className="end" />{s4n ? <NotifStatusPill status={s4n.status} /> : <span className="small muted">{t('wf.s.waiting')}</span>}</div>
+            <span className="small muted">{t('stage.s4.sub')}</span>
+            <ul className="small">{(['out1', 'out2', 'out3'] as const).map((k) => <li key={k}>{t(`stage.s4.${k}` as StringKey)}</li>)}</ul>
+          </div>
         </div>
       </Card>
       <Card className="span-6" title={t('an.evidence')}>
@@ -428,7 +434,7 @@ function TimelineTab({ id }: { id: string }) {
   DATA.billing[id].forEach((b) => b.addons.forEach((x) => ev.push({ at: x.purchasedAt, icon: CircleDot, tone: 'warning', text: t('tl.addon', { gb: x.dataGb, sar: fmt.sar(x.priceSar) }) })));
   DATA.feedback[id].forEach((f) => ev.push({ at: f.receivedAt, icon: MessageSquare, tone: f.extracted.sentiment === 'negative' ? 'error' : 'neutral', text: `${t(`fb.${f.type}` as StringKey)}: ${L(f.text)}` }));
   view.alertList.filter((x) => x.customerId === id).forEach((x) => ev.push({ at: x.createdAt, icon: TriangleAlert, tone: 'warning', text: t('tl.alert', { type: t(`at.${x.type}` as StringKey) }) }));
-  ev.push({ at: view.analyses[id].createdAt, icon: Sparkles, tone: 'brand', text: t('tl.analysis') });
+  ev.push({ at: view.analyses[id].createdAt, icon: Workflow, tone: 'brand', text: t('tl.analysis') });
   if (rec.decidedAt) ev.push({ at: rec.decidedAt, icon: ShieldCheck, tone: 'success', text: t('tl.decision', { status: t(`rs.${rec.status}` as StringKey) }) });
   state.notifications.filter((n) => n.customerId === id).forEach((n) => ev.push({ at: n.sentAt ?? n.scheduledFor ?? n.createdAt, icon: Smartphone, tone: 'info', text: `${t(`ch.${n.channel}` as StringKey)} · ${n.message.slice(0, 80)}…`, extra: <NotifStatusPill status={n.status} /> }));
   ev.sort((x, y) => y.at - x.at);
@@ -460,7 +466,7 @@ function DecisionRecord({ recId }: { recId: string }) {
   return (
     <div className="dec-record small" role="status">
       <span>{t('c360.decidedBy', { who: who ? L(who.name) : '—', when: fmt.dateTime(rec.decidedAt) })}</span>
-      {n && <span className="row gap-2 wrap">{t('c360.notifLine', { status: '' })}<NotifStatusPill status={n.status} /><button className="link" onClick={() => nav({ page: 'alerts', tab: 'notifications' })}>{t('c360.viewNotif')}</button></span>}
+      {n && <span className="row gap-2 wrap">{t('c360.notifLine', { status: '' })}<NotifStatusPill status={n.status} /><button className="link" onClick={() => nav({ page: 'recommendations', id: rec.id })}>{t('c360.viewNotif')}</button></span>}
     </div>
   );
 }

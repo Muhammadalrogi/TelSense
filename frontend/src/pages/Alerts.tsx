@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
-import { BadgeCheck, Ban, Check, Eye, Send, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, BadgeCheck, Ban, Eye, RotateCw, Send, X } from 'lucide-react';
 import { useI18n, type StringKey } from '../i18n';
 import { useDemo } from '../store/demo';
 import { customerById } from '../store/seed';
 import type { AlertSeverity, AlertStatus, AlertType, Notification, NotificationStatus } from '../store/types';
-import { Button, Card, cx, EmptyState, IconButton, Modal, Num, PageHeader, Select, Tabs, useToast } from '../components/ui';
+import { Button, Card, cx, EmptyState, IconButton, Num, PageHeader, Select, useToast } from '../components/ui';
+import { Dialog, DialogContent } from '../components/ui/shadcn/dialog';
 import { AlertStatusPill, NotifStatusPill, SeverityPill } from '../components/ui/status';
 import { NotificationPreview } from '../components/Widgets';
 import { CustomerCell, Pager, Prov, useScope } from './common';
@@ -12,13 +13,15 @@ import { CustomerCell, Pager, Prov, useScope } from './common';
 const PAGE = 14;
 
 export function Alerts() {
-  const { t, state } = { ...useI18n(), ...useDemo() };
-  const [tab, setTab] = useState<'alerts' | 'notifications'>(state.route.tab === 'notifications' ? 'notifications' : 'alerts');
+  const { t } = useI18n();
+  const { state, nav } = useDemo();
+  // customer messages moved to Smart Recommendations → Delivery log; keep old deep links working
+  useEffect(() => { if (state.route.tab === 'notifications') nav({ page: 'recommendations', tab: 'log' }); }, [state.route.tab]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="stack">
-      <PageHeader title={t('nav.alerts')} subtitle={t('al.sub')} />
-      <Tabs value={tab} onChange={setTab} items={[{ value: 'alerts', label: t('al.tab.alerts') }, { value: 'notifications', label: t('al.tab.notifications'), count: state.notifications.filter((n) => n.status === 'scheduled').length }]} />
-      {tab === 'alerts' ? <AlertsTab /> : <NotificationsTab />}
+      <PageHeader title={t('nav.alerts')} subtitle={t('al.subNew')}
+        actions={<Button variant="ghost" iconEnd={<ArrowRight size={16} className="flip-rtl" />} onClick={() => nav({ page: 'recommendations', tab: 'log' })}>{t('sr.tab.log')}</Button>} />
+      <AlertsTab />
     </div>
   );
 }
@@ -94,7 +97,8 @@ function AlertsTab() {
   );
 }
 
-function NotificationsTab() {
+/** Delivery log of customer messages (Stage 04). Rendered inside Smart Recommendations. */
+export function NotificationsTab({ embedded }: { embedded?: boolean }) {
   const { t, L, fmt } = useI18n();
   const { state, dispatch, nav } = useDemo();
   const toast = useToast();
@@ -107,12 +111,12 @@ function NotificationsTab() {
   const rows = all.filter((n) => st === 'all' || n.status === st);
   const shown = rows.slice(page * PAGE, page * PAGE + PAGE);
   const upcoming = all.filter((n) => n.status === 'scheduled').sort((a, b) => (a.scheduledFor ?? 0) - (b.scheduledFor ?? 0)).slice(0, 5);
-  const statuses: NotificationStatus[] = ['scheduled', 'sent', 'delivered', 'accepted', 'rejected', 'expired'];
+  const statuses: NotificationStatus[] = ['approved', 'scheduled', 'sent', 'delivered', 'failed', 'accepted', 'rejected', 'expired'];
   return (
     <>
-      <div className="grid g-12">
+      <div className={cx('grid g-12', embedded && 'sr-log-top')}>
         <Card className="span-8" title={t('nt.lifecycle')} actions={<Prov kind="simulated" />}>
-          <Lifecycle label={t('nt.lifecycle')} steps={(['pending', 'approved', 'scheduled', 'sent', 'delivered', 'accepted'] as NotificationStatus[]).map((k) => ({ k, label: t(`ns.${k}` as StringKey) }))} />
+          <Lifecycle label={t('nt.lifecycle')} steps={(['approved', 'scheduled', 'sent', 'delivered', 'accepted'] as NotificationStatus[]).map((k) => ({ k, label: t(`ns.${k}` as StringKey) }))} />
           <p className="small muted" style={{ marginBlockStart: 10 }}>{t('nt.simNote')}</p>
         </Card>
         <Card className="span-4" title={t('nt.upcoming')} pad={false}>
@@ -145,6 +149,8 @@ function NotificationsTab() {
                 <span className="row gap-1" style={{ justifyContent: 'flex-end' }}>
                   <IconButton size="sm" label={t('dec.preview')} onClick={() => setPreview(n)}><Eye size={15} /></IconButton>
                   {n.status === 'scheduled' && <IconButton size="sm" label={t('nt.sendNow')} onClick={() => dispatch({ type: 'SEND_NOW', notifId: n.id, now: Date.now() })}><Send size={15} /></IconButton>}
+                  {n.status === 'failed' && <IconButton size="sm" label={t('sr.retry')} onClick={() => { dispatch({ type: 'RETRY', notifId: n.id, now: Date.now() }); toast({ tone: 'info', title: t('activity.notif_retried', { name: '' }) }); }}><RotateCw size={15} /></IconButton>}
+                  {n.recommendationId && <IconButton size="sm" label={t('sr.open')} onClick={() => nav({ page: 'recommendations', id: n.recommendationId })}><ArrowRight size={15} className="flip-rtl" /></IconButton>}
                   {n.status === 'delivered' && <>
                     <IconButton size="sm" label={t('nt.simAccept')} onClick={() => dispatch({ type: 'RESPOND', notifId: n.id, response: 'accepted', now: Date.now() })}><BadgeCheck size={15} /></IconButton>
                     <IconButton size="sm" label={t('nt.simDecline')} onClick={() => dispatch({ type: 'RESPOND', notifId: n.id, response: 'rejected', now: Date.now() })}><Ban size={15} /></IconButton>
@@ -156,9 +162,11 @@ function NotificationsTab() {
         </table></div>
         <Pager page={page} pages={Math.ceil(rows.length / PAGE)} onPage={setPage} total={rows.length} />
       </Card>
-      <Modal open={!!preview} onClose={() => setPreview(null)} title={t('dec.previewTitle')} footer={<Button onClick={() => setPreview(null)} iconStart={<Check size={16} />}>{t('common.close')}</Button>}>
-        {preview && <div className="center row"><NotificationPreview channel={preview.channel === 'app_push' ? 'app_push' : 'sms'} message={preview.message} lang={preview.language} /></div>}
-      </Modal>
+      <Dialog open={!!preview} onOpenChange={(o) => { if (!o) setPreview(null); }}>
+        <DialogContent title={t('dec.previewTitle')} description={preview ? `${L(customerById[preview.customerId].name)} · ${t(`ch.${preview.channel}` as StringKey)} · ${t(`ns.${preview.status}` as StringKey)}` : undefined} size="sm">
+          {preview && <div className="center row"><NotificationPreview channel={preview.channel === 'app_push' ? 'app_push' : 'sms'} message={preview.message} lang={preview.language} /></div>}
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Bell, Database, FileJson, Play, RotateCcw, ShieldCheck, UserCheck } from 'lucide-react';
+import { Database, FileJson, Play, RotateCcw, ShieldCheck, UserCheck } from 'lucide-react';
 import { useI18n, type StringKey } from '../i18n';
 import { useDemo } from '../store/demo';
 import { customerById, DATA, HERO_ID } from '../store/seed';
 import type { PipelineRun, PipelineStage, RunStatus } from '../store/types';
 import { Alert, Button, Card, cx, Drawer, Num, PageHeader, Select } from '../components/ui';
-import { AiChip, RunStrip, StageBadge } from '../components/ui/status';
+import { AiChip, NotifStatusPill, RunStrip, StageBadge } from '../components/ui/status';
+import { notifFor } from '../components/Workflow';
 import { InfoNote } from '../components/Widgets';
 import { CustomerCell, Prov } from './common';
 
@@ -25,10 +26,12 @@ export function Pipelines({ id }: { id?: string }) {
   const st = (s: PipelineStage['stage']): RunStatus => stage(s)?.status ?? 'queued';
   const done = run?.status === 'success';
   const rec = run?.customerId ? view.recByCustomer[run.customerId] : null;
+  const s4 = { sent: state.notifications.filter((n) => n.sentAt).length, ready: state.notifications.filter((n) => n.status === 'approved').length, failed: state.notifications.filter((n) => n.status === 'failed').length };
+  const s4n = rec ? notifFor(rec, state.notifications) : undefined;
   const progress = (s?: PipelineStage) => (s?.status === 'running' && s.startedAt && s.plannedMs ? Math.min(100, ((Date.now() - s.startedAt) / s.plannedMs) * 100) : s?.status === 'success' ? 100 : 0);
   const options = useMemo(() => [HERO_ID, ...DATA.customers.slice(1, 40).map((c) => c.id)], []);
 
-  const Node = ({ nid, title, sub, icon, status, tone, children }: { nid: NodeId; title: string; sub: string; icon: React.ReactNode; status?: RunStatus; tone?: 'human' | 'io'; children?: React.ReactNode }) => (
+  const Node = ({ nid, title, sub, icon, status, tone, children }: { nid: NodeId; title: string; sub: string; icon: React.ReactNode; status?: RunStatus; tone?: 'human' | 'io' | 'ops'; children?: React.ReactNode }) => (
     <button type="button" className={cx('pnode', tone && `pnode-${tone}`, status && `is-${status}`, node === nid && 'sel')} onClick={() => setNode(nid)} aria-pressed={node === nid}>
       <span className="pnode-h"><span className="pnode-ic">{icon}</span><span className="col grow" style={{ alignItems: 'flex-start', minInlineSize: 0 }}><strong>{title}</strong><span className="small muted">{sub}</span></span>{status && <AiChip status={status} compact />}</span>
       {children}
@@ -79,7 +82,13 @@ export function Pipelines({ id }: { id?: string }) {
           <Edge active={done} dashed={!done} />
           <Node nid="human" title={t('pl.n.human')} sub={rec ? t(`rs.${rec.status}` as StringKey) : t('pl.n.humanSub')} icon={<UserCheck size={16} />} tone="human" />
           <Edge dashed />
-          <Node nid="notify" title={t('pl.n.notify')} sub={t('pl.n.notifySub')} icon={<Bell size={16} />} tone="io" />
+          <Node nid="notify" title={t('stage.s4')} sub={t('stage.s4.sub')} icon={<StageBadge n={4} />} tone="ops">
+            <span className="pnode-meta small">{t('stage.s4.kpi', { sent: s4.sent, ready: s4.ready, failed: s4.failed })}</span>
+            {s4n && <span className="pnode-out small row gap-1">{t('sr.delivery', { status: '' })}<NotifStatusPill status={s4n.status} /></span>}
+          </Node>
+        </div>
+        <div className="pstage-legend small" aria-hidden>
+          <span className="pl-ai">{t('stage.aiOnly')}</span><span className="pl-ops">{t('stage.ops')}</span>
         </div>
         <div className="row gap-4 wrap small muted" style={{ marginBlockStart: 14 }}>
           <span className="row gap-1"><ShieldCheck size={14} aria-hidden />{t('pl.humanNote')}</span>
@@ -110,6 +119,7 @@ export function Pipelines({ id }: { id?: string }) {
             <li><StageBadge n={1} />{t('pl.why1')}</li>
             <li><StageBadge n={2} />{t('pl.why2')}</li>
             <li><StageBadge n={3} />{t('pl.why3')}</li>
+            <li><StageBadge n={4} />{t('pl.why4')}</li>
           </ul>
           <p className="small muted" style={{ marginBlockStart: 10 }}>{t('pl.singleModel')}</p>
           {state.runs.some((r) => r.status === 'failed') && <Alert tone="error" title={t('pl.failedTitle')}>{t('pl.failedBody')}</Alert>}
@@ -160,6 +170,10 @@ function NodeDetail({ node, run }: { node: NodeId; run?: PipelineRun }) {
       )}
       {node === 'sources' && <ul className="evlist small">{(['crm', 'usage', 'billing', 'plans', 'feedback', 'calls', 'apps', 'market'] as const).map((k) => <li key={k}><Database size={12} aria-hidden />{t(`src.${k}` as StringKey)}</li>)}</ul>}
       {node === 'human' && <Alert tone="brand">{t('pl.humanNote')}</Alert>}
+      {node === 'notify' && <>
+        <ul className="evlist small">{(['out1', 'out2', 'out3'] as const).map((k) => <li key={k}><StageBadge n={4} />{t(`stage.s4.${k}` as StringKey)}</li>)}</ul>
+        <Alert tone="neutral">{t('pl.s4Cost')}</Alert>
+      </>}
       {run?.status === 'failed' && <Button iconStart={<RotateCcw size={16} />} disabled>{t('pl.retryNote')}</Button>}
     </div>
   );
