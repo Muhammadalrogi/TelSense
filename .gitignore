@@ -53,3 +53,8 @@ npm-debug.log*
 
 # Local SQLite databases
 *.db
+
+
+# Synthetic demo data generated locally by telsense_ai.synthetic (#12)
+ai/data/
+/data/
