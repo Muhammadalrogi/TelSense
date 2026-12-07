@@ -7,6 +7,8 @@ from datetime import date
 
 from .alerts import generate_alerts
 from .config import Policy
+from .llm.client import LLMSession
+from .llm.enrich import enrich_explanation, enrich_feedback, enrich_notification
 from .models import (
     Catalog,
     PipelineResult,
@@ -29,12 +31,37 @@ STAGE_MODELS = {
 STAGES = list(STAGE_MODELS)
 
 
-def _record(stage: StageId, status: RunStatus, started: float | None = None, **extra) -> StageRecord:
+def _record(
+    stage: StageId,
+    status: RunStatus,
+    started: float | None = None,
+    llm: LLMSession | None = None,
+    accepted: bool = False,
+    **extra,
+) -> StageRecord:
     duration = int((time.perf_counter() - started) * 1000) if started is not None else 0
-    return StageRecord(stage=stage, status=status, model=STAGE_MODELS[stage], duration_ms=duration, **extra)
+    model = STAGE_MODELS[stage]
+    if llm is not None:
+        used = llm.drain()  # real tokens spent in this stage, even if the answer was rejected
+        extra |= {
+            "tokens_in": sum(r.tokens_in for r in used),
+            "tokens_out": sum(r.tokens_out for r in used),
+            "cost_usd": round(sum(r.cost_usd for r in used), 6),
+        }
+        if accepted:
+            model = llm.client.model
+    return StageRecord(stage=stage, status=status, model=model, duration_ms=duration, **extra)
 
 
-def run_customer(bundle: RawBundle, catalog: Catalog, policy: Policy, as_of: date) -> PipelineResult:
+def run_customer(
+    bundle: RawBundle,
+    catalog: Catalog,
+    policy: Policy,
+    as_of: date,
+    llm: LLMSession | None = None,
+) -> PipelineResult:
+    """`llm` (optional, #29): rewrite S1 extraction, S2 explanation and the top S3 message; any
+    model problem keeps the rules/template output."""
     stages: list[StageRecord] = []
     profile = analysis = None
     recommendations, alerts = [], []
@@ -58,7 +85,10 @@ def run_customer(bundle: RawBundle, catalog: Catalog, policy: Policy, as_of: dat
     except Exception as exc:  # noqa: BLE001 — a stage failure must never crash the run
         stages.append(_record(StageId.s1_preparation, RunStatus.failed, started, error=str(exc)))
         return finish(RunStatus.failed)
-    stages.append(_record(StageId.s1_preparation, RunStatus.success, started))
+    accepted = False
+    if llm is not None:
+        profile, accepted = enrich_feedback(profile, llm)
+    stages.append(_record(StageId.s1_preparation, RunStatus.success, started, llm, accepted))
 
     started = time.perf_counter()
     try:
@@ -66,7 +96,10 @@ def run_customer(bundle: RawBundle, catalog: Catalog, policy: Policy, as_of: dat
     except Exception as exc:  # noqa: BLE001
         stages.append(_record(StageId.s2_needs_analysis, RunStatus.failed, started, error=str(exc)))
         return finish(RunStatus.failed)
-    stages.append(_record(StageId.s2_needs_analysis, RunStatus.success, started))
+    accepted = False
+    if llm is not None and analysis.segment != SegmentCode.insufficient_data:
+        analysis, accepted = enrich_explanation(profile, analysis, llm)
+    stages.append(_record(StageId.s2_needs_analysis, RunStatus.success, started, llm, accepted))
 
     if analysis.segment == SegmentCode.insufficient_data:
         stages.append(
@@ -83,6 +116,9 @@ def run_customer(bundle: RawBundle, catalog: Catalog, policy: Policy, as_of: dat
     except Exception as exc:  # noqa: BLE001
         stages.append(_record(StageId.s3_offer_optimization, RunStatus.failed, started, error=str(exc)))
         return finish(RunStatus.failed)
+    accepted = False
+    if llm is not None and recs:
+        recs[0], accepted = enrich_notification(profile, recs[0], llm)
     recommendations, alerts = recs, found
-    stages.append(_record(StageId.s3_offer_optimization, RunStatus.success, started))
+    stages.append(_record(StageId.s3_offer_optimization, RunStatus.success, started, llm, accepted))
     return finish(RunStatus.success)
