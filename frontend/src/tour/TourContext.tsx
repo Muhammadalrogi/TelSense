@@ -1,40 +1,34 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ArrowRight, Check, CircleCheck, Compass, Sparkles, Wand2, X, LoaderCircle, FlaskConical } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CircleCheck, Compass, FlaskConical, RotateCcw, Sparkles, Wand2, X } from 'lucide-react';
 import { useI18n, type StringKey } from '../i18n';
-import { DEMO_TICKET, useDemo } from '../store/demo';
-import { DEMO_PLAN, DEMO_RESOLUTION } from '../store/seed';
+import { HERO_ID, useDemo, type View } from '../store/demo';
 import type { DemoState, Route } from '../store/types';
 import { Button, IconButton, Num, cx } from '../components/ui';
 
-const KEY = 'telsense.tour';
+const KEY = 'telsense.v2.tour';
 
-interface Step {
-  id: string;
-  route: (s: DemoState) => Route;
-  target?: string;
-  task?: boolean;
-  done?: (s: DemoState) => boolean;
-  waiting?: (s: DemoState) => boolean;
-}
+interface Ctx2 { state: DemoState; view: View }
+interface Step { id: string; route: (c: Ctx2) => Route; target?: string; task?: boolean; done?: (c: Ctx2) => boolean }
 
-const demoRun = (s: DemoState) => s.runs.find((r) => r.ticketId === s.demo.ticketId);
-const demoPlan = (s: DemoState) => s.plans.find((p) => p.id === s.demo.planId);
-const demoTask = (s: DemoState) => s.tasks.find((t) => t.planId === s.demo.planId && t.assigneeId === 'e-faisal');
+const heroRec = (c: Ctx2) => c.view.recByCustomer[HERO_ID];
+const heroNotif = (c: Ctx2) => c.state.notifications.find((n) => n.recommendationId === heroRec(c).id && n.id.startsWith('NTF-S'));
 
 export const STEPS: Step[] = [
-  { id: 's1', route: () => ({ role: 'admin', page: 'overview' }) },
-  { id: 's2', route: () => ({ role: 'customer', page: 'submit' }), target: '[data-tour="submit-form"]', task: true, done: (s) => !!s.demo.ticketId },
-  { id: 's3', route: () => ({ role: 'admin', page: 'tickets' }), target: '[data-tour="demo-row"]' },
-  { id: 's4', route: (s) => ({ role: 'admin', page: 'pipelines', id: demoRun(s)?.id }), target: '[data-tour="flow"]', task: true, done: (s) => demoRun(s)?.status === 'success', waiting: (s) => demoRun(s)?.status === 'running' },
-  { id: 's5', route: () => ({ role: 'admin', page: 'pipelines' }), target: '[data-tour="cost-panel"]' },
-  { id: 's6', route: (s) => ({ role: 'admin', page: 'plans', id: s.demo.planId }), target: '[data-tour="plan-body"]' },
-  { id: 's7', route: (s) => ({ role: 'admin', page: 'plans', id: s.demo.planId }), target: '[data-tour="plan-actions"]', task: true, done: (s) => { const p = demoPlan(s); return !!p && p.status !== 'pending'; } },
-  { id: 's8', route: (s) => ({ role: 'admin', page: 'plans', id: s.demo.planId }), target: '[data-tour="assign-dialog"], [data-tour="plan-assign"]', task: true, done: (s) => !!demoPlan(s)?.tasksAssigned },
-  { id: 's9', route: (s) => ({ role: 'employee', page: 'tasks', id: demoTask(s)?.id }), target: '[data-tour="task-detail"]', task: true, done: (s) => demoTask(s)?.status === 'done' },
-  { id: 's10', route: (s) => ({ role: 'customer', page: 'ticket', id: s.demo.ticketId }), target: '[data-tour="customer-timeline"]' },
-  { id: 's11', route: () => ({ role: 'admin', page: 'regions', id: 'riyadh' }), target: '[data-tour="map"]' },
-  { id: 's12', route: () => ({ role: 'admin', page: 'overview' }), target: '[data-tour="kpis"]' },
+  { id: 'welcome', route: () => ({ role: 'admin', page: 'overview' }) },
+  { id: 'dashboard', route: () => ({ role: 'admin', page: 'overview' }), target: '[data-tour="kpis"]' },
+  { id: 'segments', route: () => ({ role: 'admin', page: 'segments' }), target: '[data-tour="seg-cards"]' },
+  { id: 'select', route: () => ({ role: 'admin', page: 'customers' }), target: '[data-tour="hero-row"]', task: true, done: (c) => c.state.route.id === HERO_ID },
+  { id: 'c360', route: () => ({ role: 'admin', page: 'customers', id: HERO_ID }), target: '[data-tour="c360-header"]' },
+  { id: 'apps', route: () => ({ role: 'admin', page: 'customers', id: HERO_ID, tab: 'apps' }), target: '[data-tour="app-usage"]' },
+  { id: 'forecast', route: () => ({ role: 'admin', page: 'customers', id: HERO_ID, tab: 'usage' }), target: '[data-tour="forecast-chart"]' },
+  { id: 'stages', route: () => ({ role: 'admin', page: 'customers', id: HERO_ID, tab: 'analysis' }), target: '[data-tour="ai-stages"]' },
+  { id: 'market', route: () => ({ role: 'admin', page: 'market' }), target: '[data-tour="market-compare"]' },
+  { id: 'rec', route: () => ({ role: 'admin', page: 'customers', id: HERO_ID }), target: '[data-tour="rec-card"]' },
+  { id: 'approve', route: () => ({ role: 'employee', page: 'customers', id: HERO_ID }), target: '[data-tour="decision-dialog"], [data-tour="rec-card"]', task: true, done: (c) => heroRec(c).status !== 'pending' },
+  { id: 'notify', route: () => ({ role: 'employee', page: 'alerts', tab: 'notifications' }), target: '[data-tour="notif-history"]', task: true, done: (c) => { const n = heroNotif(c); return !!n && n.status !== 'scheduled'; } },
+  { id: 'geo', route: () => ({ role: 'admin', page: 'regions', id: 'riyadh' }), target: '[data-tour="map"]' },
+  { id: 'reports', route: () => ({ role: 'admin', page: 'reports' }), target: '[data-tour="report-kpis"]' },
 ];
 
 interface TourCtx { active: boolean; step: number; start: () => void; stop: () => void }
@@ -52,71 +46,28 @@ export function TourProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={value}>
       {children}
-      {st.active && <TourOverlay step={st.step} setStep={(n) => setSt({ active: true, step: n })} onClose={stop} />}
+      {st.active && <TourOverlay step={Math.min(st.step, STEPS.length - 1)} setStep={(n) => setSt({ active: true, step: n })} onClose={stop} />}
     </Ctx.Provider>
   );
 }
 
-/** Performs whatever earlier steps still need, so jumping ahead never lands on an empty screen. */
-function useJourney() {
-  const { state, dispatch, submit } = useDemo();
-  const ref = useRef(state);
-  ref.current = state;
-  const now = () => Date.now();
-  const ensureTicket = () => { if (!ref.current.demo.ticketId) submit({ ...DEMO_TICKET, sample: true }); };
-  const ensurePlan = () => {
-    ensureTicket();
-    setTimeout(() => { const r = demoRun(ref.current); if (r && r.status === 'running') dispatch({ type: 'FAST_FORWARD', runId: r.id, now: now() }); }, 0);
-  };
-  const ensureApproved = () => { setTimeout(() => { const p = demoPlan(ref.current); if (p && p.status === 'pending') dispatch({ type: 'APPROVE_PLAN', planId: p.id, now: now() }); }, 10); };
-  const ensureAssigned = () => {
-    setTimeout(() => {
-      const p = demoPlan(ref.current);
-      if (p && !p.tasksAssigned && p.status !== 'rejected') {
-        dispatch({ type: 'ASSIGN_TASKS', planId: p.id, now: now(), assignments: DEMO_PLAN.actions.filter((a) => p.actions.find((x) => x.id === a.id)?.enabled).map((a) => ({ actionId: a.id, dept: a.dept, assigneeId: a.assignee, dueInD: a.priority === 'high' ? 2 : 5 })) });
-      }
-    }, 20);
-  };
-  const ensureTaskDone = () => {
-    setTimeout(() => {
-      const t = demoTask(ref.current);
-      if (t && t.status !== 'done') dispatch({ type: 'COMPLETE_TASK', taskId: t.id, resolution: DEMO_RESOLUTION, by: 'e-faisal', now: now() });
-    }, 30);
-  };
-  const prepare = (k: number) => {
-    if (k >= 2) ensureTicket();
-    if (k >= 5) ensurePlan();
-    if (k >= 7) ensureApproved();
-    if (k >= 8) ensureAssigned();
-    if (k >= 9) ensureTaskDone();
-  };
-  const doStep = (k: number) => {
-    if (k === 1) ensureTicket();
-    if (k === 3) ensurePlan();
-    if (k === 6) { ensurePlan(); ensureApproved(); }
-    if (k === 7) { ensurePlan(); ensureApproved(); ensureAssigned(); }
-    if (k === 8) { prepare(8); ensureTaskDone(); }
-  };
-  return { prepare, doStep };
-}
-
 function TourOverlay({ step, setStep, onClose }: { step: number; setStep: (n: number) => void; onClose: () => void }) {
-  const { state, nav } = useDemo();
+  const { state, view, nav, dispatch, reset } = useDemo();
   const { t, lang } = useI18n();
-  const { prepare, doStep } = useJourney();
   const s = STEPS[step];
+  const c: Ctx2 = { state, view };
   const [rect, setRect] = useState<DOMRect | null>(null);
   const popRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
-  const done = s.done?.(state) ?? false;
-  const waiting = s.waiting?.(state) ?? false;
-  const routeKey = JSON.stringify(s.route(state));
+  const done = s.done?.(c) ?? false;
+  const route = s.route(c);
+  const routeKey = JSON.stringify(route);
 
-  // navigate to the step's page (and role)
+  // navigate to the step's page (and role) — except while the user completes the "select a customer" task themselves
   useEffect(() => {
-    const r = s.route(state);
     const cur = state.route;
-    if (cur.role !== r.role || cur.page !== r.page || (r.id ?? '') !== (cur.id ?? '')) nav({ ...r, id: r.id });
+    if (s.id === 'select' && cur.page === 'customers' && cur.id === HERO_ID) return;
+    if (cur.role !== route.role || cur.page !== route.page || (route.id ?? '') !== (cur.id ?? '') || (route.tab ?? '') !== (cur.tab ?? '')) nav(route);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, routeKey]);
 
@@ -124,57 +75,69 @@ function TourOverlay({ step, setStep, onClose }: { step: number; setStep: (n: nu
   useEffect(() => {
     setRect(null);
     if (!s.target) return;
-    let scrolled = false;
+    let scrolled = '';
     const tick = () => {
-      const els = s.target!.split(',').map((q) => document.querySelector<HTMLElement>(q.trim())).filter(Boolean) as HTMLElement[];
-      const el = els[0];
+      const el = s.target!.split(',').map((q) => document.querySelector<HTMLElement>(q.trim())).find(Boolean) ?? null;
       if (!el) { setRect(null); return; }
-      if (!scrolled) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); scrolled = true; }
+      const key = el.dataset.tour ?? '';
+      if (scrolled !== key) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); scrolled = key; }
       const r = el.getBoundingClientRect();
-      setRect((old) => (old && Math.abs(old.top - r.top) < 1 && Math.abs(old.left - r.left) < 1 && Math.abs(old.width - r.width) < 1 && Math.abs(old.height - r.height) < 1 ? old : r));
+      setRect((o) => (o && Math.abs(o.top - r.top) < 1 && Math.abs(o.left - r.left) < 1 && Math.abs(o.width - r.width) < 1 && Math.abs(o.height - r.height) < 1 ? o : r));
     };
-    const id = setInterval(tick, 120);
+    const id = setInterval(tick, 150);
     tick();
     return () => clearInterval(id);
   }, [step, s.target, lang]);
 
-  // position the popover next to the target, clamped to the viewport
+  // position the popover next to the target, clamped to the viewport (bottom sheet on phones)
   useLayoutEffect(() => {
     const pop = popRef.current;
     if (!pop) return;
     const pw = pop.offsetWidth; const ph = pop.offsetHeight;
-    const vw = window.innerWidth; const vh = window.innerHeight; const m = 16;
+    const vw = window.innerWidth; const vh = window.innerHeight; const m = 12;
+    if (vw < 640) { setPos({ top: vh - ph - 8, left: 8 }); return; }
     if (!rect) { setPos({ top: Math.max(m, (vh - ph) / 2), left: (vw - pw) / 2 }); return; }
-    let top: number; let left: number;
     const rtl = document.documentElement.dir === 'rtl';
+    let top: number;
     if (rect.bottom + ph + 24 < vh) top = rect.bottom + 14;
     else if (rect.top - ph - 24 > 0) top = rect.top - ph - 14;
     else {
       top = Math.min(vh - ph - m, Math.max(m, rect.top));
-      const sideLeft = rtl ? rect.left - pw - 16 : rect.right + 16;
-      const sideRight = rtl ? rect.right + 16 : rect.left - pw - 16;
-      if (sideLeft + pw < vw - m && sideLeft > m) left = sideLeft;
-      else if (sideRight + pw < vw - m && sideRight > m) left = sideRight;
-      else {
-        // Target fills the screen: park the card in the bottom inline-start corner (over the sidebar), where
-        // primary actions never sit — dialogs and action bars keep theirs at the inline-end.
-        setPos({ top: vh - ph - m, left: rtl ? vw - pw - m : m });
-        return;
-      }
-      setPos({ top, left: Math.min(vw - pw - m, Math.max(m, left)) });
+      const a = rtl ? rect.left - pw - 16 : rect.right + 16;
+      const b = rtl ? rect.right + 16 : rect.left - pw - 16;
+      if (a > m && a + pw < vw - m) { setPos({ top, left: a }); return; }
+      if (b > m && b + pw < vw - m) { setPos({ top, left: b }); return; }
+      setPos({ top: vh - ph - m, left: rtl ? vw - pw - m : m });
       return;
     }
-    left = rtl ? rect.right - pw : rect.left;
+    const left = rtl ? rect.right - pw : rect.left;
     setPos({ top: Math.min(vh - ph - m, Math.max(m, top)), left: Math.min(vw - pw - m, Math.max(m, left)) });
-  }, [rect, step, done, waiting, lang]);
+  }, [rect, step, done, lang]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('.modal')) return; // let dialogs handle their own keys
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        const fwd = (e.key === 'ArrowRight') !== (document.documentElement.dir === 'rtl');
+        if (fwd && step < STEPS.length - 1) setStep(step + 1); else if (!fwd && step > 0) setStep(step - 1);
+      }
+    };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [onClose, step, setStep]);
 
-  const go = (n: number) => { if (n > step) prepare(n); setStep(n); };
+  const doIt = () => {
+    const now = Date.now();
+    if (s.id === 'select') nav({ role: 'admin', page: 'customers', id: HERO_ID });
+    if (s.id === 'approve') dispatch({ type: 'DECIDE', now, input: { recId: heroRec(c).id, decision: 'approved', by: 'u-faisal' } });
+    if (s.id === 'notify') { const n = heroNotif(c); if (n) dispatch({ type: 'SEND_NOW', notifId: n.id, now }); else dispatch({ type: 'DECIDE', now, input: { recId: heroRec(c).id, decision: 'approved', by: 'u-faisal', sendAt: null } }); }
+  };
+  const go = (n: number) => {
+    // jumping past the approval step prepares the state it needs, so no screen is ever empty
+    if (n > 10 && heroRec(c).status === 'pending') dispatch({ type: 'DECIDE', now: Date.now(), input: { recId: heroRec(c).id, decision: 'approved', by: 'u-faisal' } });
+    setStep(n);
+  };
   const last = step === STEPS.length - 1;
   const k = (suffix: string) => `tour.${s.id}.${suffix}` as StringKey;
   const pad = 6;
@@ -183,40 +146,41 @@ function TourOverlay({ step, setStep, onClose }: { step: number; setStep: (n: nu
     <>
       {rect ? <div className="tour-spot" style={{ top: rect.top - pad, left: rect.left - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }} aria-hidden />
         : <div className="tour-spot" style={{ top: '50%', left: '50%', width: 0, height: 0 }} aria-hidden />}
-      <div ref={popRef} className={cx('tour-pop', !s.target && 'centered')} role="dialog" aria-modal="false" aria-labelledby="tour-title"
+      <div ref={popRef} className={cx('tour-pop', !s.target && 'centered')} role="dialog" aria-modal="false" aria-labelledby="tour-title" aria-describedby="tour-body"
         style={pos ? { top: pos.top, left: pos.left } : { visibility: 'hidden', top: 0, left: 0 }}>
         <div className="tour-head">
           <span className="insight-ic" aria-hidden>{step === 0 ? <Compass size={16} /> : <Sparkles size={16} />}</span>
           <span className="tour-step">{t('tour.progress', { n: step + 1, total: STEPS.length })}</span>
           <span className="end" />
+          <IconButton size="sm" label={t('tour.restart')} onClick={() => setStep(0)}><RotateCcw size={15} /></IconButton>
           <IconButton size="sm" label={t('tour.exit')} onClick={onClose}><X size={16} /></IconButton>
         </div>
         <div className="tour-body">
           <h3 id="tour-title">{t(k('title'))}</h3>
-          <p>{t(k('body'))}</p>
+          <p id="tour-body">{t(k('body'))}</p>
           {step === 0 && (
             <div className="tour-welcome-art">
-              <span className="tour-chip"><Num>S1</Num> {t('stage.s1')}</span>
-              <span className="tour-chip"><Num>S2</Num> {t('stage.s2')}</span>
-              <span className="tour-chip"><Num>S3</Num> {t('stage.s3')}</span>
-              <span className="tour-chip"><Check size={12} /> {t('pipeline.human')}</span>
+              <span className="tour-chip"><Num>01</Num> {t('stage.s1')}</span>
+              <span className="tour-chip"><Num>02</Num> {t('stage.s2')}</span>
+              <span className="tour-chip"><Num>03</Num> {t('stage.s3')}</span>
+              <span className="tour-chip"><Check size={12} /> {t('pl.n.human')}</span>
             </div>
           )}
           {s.task && (
             <div className={cx('tour-task', done && 'done')}>
-              {done ? <CircleCheck size={16} /> : waiting ? <LoaderCircle size={16} className="spin" /> : <Wand2 size={16} />}
+              {done ? <CircleCheck size={16} /> : <Wand2 size={16} />}
               <span>{done ? t('tour.taskDone') : t(k('task'))}</span>
             </div>
           )}
           {step === 0 && <div className="row gap-2 small"><FlaskConical size={14} aria-hidden />{t('tour.simNote')}</div>}
         </div>
-        <div className="tour-prog"><i style={{ inlineSize: `${((step + 1) / STEPS.length) * 100}%` }} /></div>
+        <div className="tour-prog" role="progressbar" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={STEPS.length}><i style={{ inlineSize: `${((step + 1) / STEPS.length) * 100}%` }} /></div>
         <div className="tour-foot">
           {step === 0 ? <Button variant="ghost" size="sm" onClick={onClose}>{t('tour.skip')}</Button>
             : <Button variant="ghost" size="sm" iconStart={<ArrowLeft size={16} className="flip-rtl" />} onClick={() => go(step - 1)}>{t('tour.prev')}</Button>}
+          {last && <Button variant="ghost" size="sm" iconStart={<RotateCcw size={14} />} onClick={() => { reset(); setStep(0); }}>{t('tour.resetDemo')}</Button>}
           <span className="end" />
-          {s.task && !done && !waiting && <Button size="sm" iconStart={<Wand2 size={16} />} onClick={() => doStep(step)}>{t('tour.doIt')}</Button>}
-          {s.task && waiting && <Button size="sm" iconStart={<Wand2 size={16} />} onClick={() => doStep(step)}>{t('tour.skipAhead')}</Button>}
+          {s.task && !done && <Button size="sm" iconStart={<Wand2 size={16} />} onClick={doIt}>{t('tour.doIt')}</Button>}
           {last ? <Button variant="primary" size="sm" iconStart={<Check size={16} />} onClick={onClose}>{t('tour.finish')}</Button>
             : <Button variant="primary" size="sm" iconEnd={<ArrowRight size={16} className="flip-rtl" />} onClick={() => go(step + 1)}>{t('tour.next')}</Button>}
         </div>
