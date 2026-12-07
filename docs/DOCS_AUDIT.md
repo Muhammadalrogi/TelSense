@@ -10,7 +10,7 @@ Historical documents were **labelled, not overwritten**.
 | `docs/TELSENSE_MASTER_CONTEXT.md` | ✅ New — canonical (English, primary technical reference) | — | Update after team review; bump version |
 | `docs/TELSENSE_MASTER_CONTEXT_AR.md` | ✅ New — Arabic version, identical content | — | Must be updated in the same PR as the English version |
 | `AGENTS.md` | ✅ New | — | — |
-| `CLAUDE.md` | ✅ Rewritten (points to AGENTS + Master Context) | — | Update "Current code = V1" once V2 lands |
+| `CLAUDE.md` | ✅ Rewritten; "Current code" updated for the V2 frontend | — | — |
 | `CONTRIBUTING.md` | ✅ Minor update (contract & scope rules) | API-change rule pointed only to V1 contract | — |
 | `DESIGN_SYSTEM.md` | ⚠️ Scope note added; body unchanged | V1-specific components (ticket/plan/task statuses, sources, customer portal) | Add V2 components: segment badges, recommendation/offer cards, forecast & depletion charts, alert items, notification states, Customer 360° layout |
 | `docs/ARCHITECTURE.md` | ⚠️ Labelled **V1 historical** | Feedback/plans/tasks architecture and integration table | Replace with V2 architecture once backend/AI decisions are approved |
@@ -21,7 +21,7 @@ Historical documents were **labelled, not overwritten**.
 | `ai/README.md` | ⚠️ Labelled V1 stages | V1 stage definitions | Rewrite when the AI team defines the V2 pipeline |
 | `backend/README.md` | ✅ Pointer to V2 contracts added | Referenced V1 contract | Rewrite when backend stack is chosen |
 | `design-system/TelSense_Design_System_V0.1.pdf` & `source/` | Valid for identity/tokens; V1 component examples | Some component examples are V1 | Regenerate when V2 components are added |
-| `frontend/` (code) | Unchanged — V1 implementation | Whole V1 workflow | Separate V2 implementation phase after team review |
+| `frontend/` (code) | ✅ Replaced by the V2 frontend prototype (2026-12-07) | — | Swap `src/services/api.ts` mock for approved V2 APIs when the backend exists |
 
 ## Not changed in this phase
 

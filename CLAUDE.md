@@ -6,10 +6,11 @@ Follow [AGENTS.md](AGENTS.md); it applies to Claude Code too. Read, in order: [R
 
 TelSense V2 (proposed, under team review) is an internal B2B customer-needs intelligence platform for telecom providers: unify customer data → forecast usage and detect sudden changes → classify plan fit (A Upgrade Required · B Optimal Plan · C Downgrade Opportunity · Insufficient Data) → compare internal plans and public competitor offers → recommend an explainable, personalized action and notification for employee approval. Track 01 — Customer Needs Analysis, Challenges 1.1 and 1.2.
 
-## Current code = V1
+## Current code = V2 frontend prototype (simulated data)
 
-- `frontend/` — React 18 + TypeScript + Vite; V1 concept (customer feedback → three-stage AI → action plans → tasks), simulated data in `localStorage`, no backend. Deployed at https://telsense-prototype.vercel.app (Vercel root directory `frontend/`).
-- State `src/store/demo.tsx`, types `src/store/types.ts`, seed `src/store/seed.ts`, reference data `src/store/reference.ts`, strings `src/i18n/strings.ts`.
+- `frontend/` — React 18 + TypeScript + Vite; V2 UX per [docs/INFORMATION_ARCHITECTURE.md](docs/INFORMATION_ARCHITECTURE.md) (overview, customers + Customer 360°, segmentation, AI pipelines, market intelligence, recommendations & offers, alerts & notifications, regional insights, reports, data sources, settings; admin/employee demo roles; 14-step guided tour). **Frontend only:** deterministic synthetic data, mock engine and mock services; no backend, no LLM, no live integrations. Deployed at https://telsense-prototype.vercel.app (Vercel root directory `frontend/`).
+- Synthetic data `src/store/seed.ts` (regenerated in memory), reference data `src/store/reference.ts`, types `src/store/types.ts` (Master Context §16 shapes), state/reducer `src/store/demo.tsx` (only mutable overrides persist in `localStorage`), mock engine `src/services/engine.ts`, swappable API seam `src/services/api.ts`, strings `src/i18n/strings.ts`.
+- Segmentation thresholds, forecasting method, permissions and approval limits in the UI are **proposed defaults**, editable in the demo — not approved production rules.
 - `docs/ARCHITECTURE.md` and `docs/API_CONTRACT.md` describe V1 and are historical.
 - `backend/`, `ai/` — empty placeholders owned by the AI & Backend team.
 
