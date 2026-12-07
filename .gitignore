@@ -50,3 +50,6 @@ Thumbs.db
 *.swp
 *.log
 npm-debug.log*
+
+# Local SQLite databases
+*.db
