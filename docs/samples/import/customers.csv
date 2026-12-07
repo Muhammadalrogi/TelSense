@@ -1,0 +1,4 @@
+customer_id,region,city,tenure_months,current_provider,previous_provider,ported_in,preferred_language,consent_sms,consent_email,consent_app_push,is_synthetic
+CUS-000123,Riyadh,Riyadh,26,self,,false,ar,true,true,false,true
+CUS-000245,مكة,Jeddah,40,self,,false,ar,true,false,true,true
+CUS-000404,Qassim,Buraydah,1,self,zain,true,en,true,true,true,true
