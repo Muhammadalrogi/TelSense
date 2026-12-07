@@ -111,7 +111,8 @@ def test_live_config_in_dotenv_is_ignored_by_tests(tmp_path, monkeypatch):
 
 def test_health_reports_effective_llm_mode(client, monkeypatch):
     """Review #4: health says live only when a client can actually be built."""
-    monkeypatch.setenv("LLM_MODE", "live")  # but no URL/key/model
+    monkeypatch.setenv("LLM_MODE", "live")
+    monkeypatch.setenv("LLM_API_KEY", "")  # no key, whatever a local backend/.env says
     from app.settings import get_settings
 
     get_settings.cache_clear()
