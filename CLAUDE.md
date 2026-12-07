@@ -34,5 +34,6 @@ npm run typecheck
 - Do not invent or assume approval of backend framework, database, AI provider/model, endpoints, thresholds or optimization weights.
 - Do not implement backend/AI features unless the requesting member owns that area.
 - Do not redesign the UI or change the logo, brand colours, fonts or tokens without team approval.
-- Never commit secrets. Branch from `develop`, PR into `develop`; never push to `main`.
+- Never commit secrets. Autonomous team workflow (CONTRIBUTING.md): direct pushes to `main` and self-merged PRs are allowed for team members — pull/rebase and pass `npm run build` first; use a branch + PR for significant changes.
+- Never force-push, delete `main`/`develop`, move/delete tags (`v2.0.0-stable`, `v1.0.0-final`) or rewrite pushed history; undo with `git revert`.
 - Never present simulated integrations or estimated savings as verified.

@@ -20,7 +20,9 @@ Applies to every AI assistant working in this repository (Claude Code, ChatGPT, 
 - Preserve the visual identity: logo in `frontend/public/brand/` as-is; tokens only via `design-system/tokens.json`; Arabic RTL + English LTR; light + dark.
 - Data: synthetic data must be labelled (`isSynthetic`); never present estimates as measured results; churn signals are risk indicators, not facts; no automatic plan changes without customer authorization.
 - Never commit secrets. Use `.env` locally and keep `.env.example` with placeholders.
-- Workflow: branch from `develop`, open a PR into `develop`, never push to `main` (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+- Workflow (see [CONTRIBUTING.md](CONTRIBUTING.md)): team members work autonomously — they may push directly to `main`, merge their own PRs and close issues without the owner's approval. Prefer a short-lived branch + PR for significant changes. Before pushing to `main`: pull/rebase, run `npm run build`, then push; reference the issue (`Closes #N`).
+- Recovery: undo mistakes with `git revert` (never `git reset --hard` + push). **Never force-push, delete `main`/`develop`, move or delete release tags, or rewrite pushed history** — GitHub Free cannot enforce these for a private repo, so they are hard rules for assistants.
+- Autonomy does not relax scope: the Master Context, design system, shared API/data contracts and coding conventions still apply to every change.
 
 ## Frontend quick reference
 

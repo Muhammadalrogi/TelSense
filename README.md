@@ -67,7 +67,7 @@ design-system/   tokens.json (source of truth), tokens.css, design-system PDF & 
 AGENTS.md        Instructions for AI coding assistants
 CLAUDE.md        Claude Code instructions
 DESIGN_SYSTEM.md Approved design system & brand rules
-CONTRIBUTING.md  Branching & pull-request workflow
+CONTRIBUTING.md  Team workflow, rollback & deployments
 ```
 
 ## Team
@@ -100,7 +100,7 @@ npm run build      # tokens sync + type-check + production build
 | [docs/TELSENSE_MASTER_CONTEXT.md](docs/TELSENSE_MASTER_CONTEXT.md) | **Canonical V2 product & technical reference (English, primary)** — scope, AI stages, segmentation, offers, IA, user flows, data contracts, MVP, open decisions |
 | [docs/TELSENSE_MASTER_CONTEXT_AR.md](docs/TELSENSE_MASTER_CONTEXT_AR.md) | Arabic version of the master context — identical content; the English version prevails if they differ |
 | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | Design system, tokens, brand rules |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Branches, PRs, deployments |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Team access, autonomous workflow, rollback, deployments |
 | [AGENTS.md](AGENTS.md) · [CLAUDE.md](CLAUDE.md) | Rules for AI coding assistants |
 | [docs/DOCS_AUDIT.md](docs/DOCS_AUDIT.md) | Which documents are V1 / superseded and need revision |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/API_CONTRACT.md](docs/API_CONTRACT.md) | **V1 (historical)** architecture and API proposal |
