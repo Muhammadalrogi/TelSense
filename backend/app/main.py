@@ -4,14 +4,17 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import __version__, db
-from .api import health
+from .api import admin, health
 from .errors import register_error_handlers
+from .services import seed
 from .settings import get_settings
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    db.init_db()  # later issues add seeding here when SEED_ON_BOOT is true
+    db.init_db()
+    if get_settings().seed_on_boot:
+        seed.seed_if_empty()
     yield
 
 
@@ -26,7 +29,7 @@ def create_app() -> FastAPI:
         allow_credentials=False,
     )
     register_error_handlers(app)
-    for router in (health.router,):
+    for router in (health.router, admin.router):
         app.include_router(router, prefix="/api")
     return app
 

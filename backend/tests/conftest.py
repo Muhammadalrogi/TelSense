@@ -144,3 +144,106 @@ def sample_analysis(now):
         confidence=0.7,
         created_at=now,
     )
+
+
+# ------------------------------------------------------------ B4: a small parsed import (stands in for A1/C1)
+from dataclasses import dataclass, field
+from datetime import timedelta
+
+
+@dataclass
+class FakeParsed:
+    """Same attributes as telsense_ai.s1.reader.ImportParseResult (#A1)."""
+
+    bundles: list
+    catalog: object
+    errors: list = field(default_factory=list)
+    warnings: list = field(default_factory=list)
+    files_received: list = field(
+        default_factory=lambda: ["customers.csv", "usage_daily.csv", "plans.csv"]
+    )
+    rows_total: int = 0
+    rows_rejected: int = 0
+
+
+def _plan(pid: str, gb: float, sar: float):
+    from telsense_ai.models import L10n, Provider, TelecomPlan
+
+    return TelecomPlan(
+        id=pid,
+        provider=Provider.self_,
+        name=L10n(ar=f"بيانات {int(gb)}", en=f"Data {int(gb)}"),
+        monthly_price_sar=sar,
+        data_allowance_gb=gb,
+        voice_minutes=None,
+        benefits=[],
+        is_internal=True,
+        valid_from=date(2026, 1, 1),
+        valid_to=None,
+    )
+
+
+def make_bundle(
+    cid: str, plan_id: str, gb_per_day: float, days: int, region: str = "Riyadh"
+):
+    from telsense_ai.models import Consent, RawBundle, RawUsageRow
+
+    end = date(2026, 12, 7)
+    return RawBundle(
+        customer_id=cid,
+        region=region,
+        city="Riyadh",
+        tenure_months=18,
+        consent=Consent(sms=True, email=False, app_push=True),
+        plan_id=plan_id,
+        subscription_start=date(2025, 1, 21),
+        cycle_start_day=21,
+        usage=[
+            RawUsageRow(date=end - timedelta(days=i), data_gb=gb_per_day)
+            for i in range(days)
+        ],
+        billing=[],
+        addons=[],
+        feedback=[],
+    )
+
+
+def make_parsed(*bundles) -> FakeParsed:
+    from telsense_ai.models import Catalog, CompetitorOffer, Provider
+
+    catalog = Catalog(
+        plans=[
+            _plan("PLN-050", 50, 100),
+            _plan("PLN-100", 100, 200),
+            _plan("PLN-150", 150, 300),
+            _plan("PLN-200", 200, 350),
+        ],
+        competitor_offers=[
+            CompetitorOffer(
+                id="OFR-C-0042",
+                provider=Provider.mvno_other,
+                plan_name="Sample — 120GB",
+                monthly_price_sar=75,
+                data_allowance_gb=120,
+                benefits=[],
+                eligibility="new lines",
+                valid_until=None,
+                source_url="https://example.com/synthetic/OFR-C-0042",
+                last_verified_at=datetime(2026, 12, 1, tzinfo=UTC),
+            )
+        ],
+    )
+    return FakeParsed(
+        bundles=list(bundles),
+        catalog=catalog,
+        rows_total=sum(len(b.usage) for b in bundles),
+    )
+
+
+@pytest.fixture
+def sample_parsed() -> FakeParsed:
+    return make_parsed(
+        make_bundle("CUS-000123", "PLN-150", 6.0, 60),
+        make_bundle("CUS-000245", "PLN-100", 0.67, 90, region="مكة"),
+        make_bundle("CUS-000404", "PLN-050", 1.2, 12, region="Eastern Province"),
+    )
