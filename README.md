@@ -113,7 +113,7 @@ npm run build      # tokens sync + type-check + production build
 | | Status |
 |---|---|
 | **V1** — customer-feedback → AI analysis → action plans → tasks | ⏹ Superseded. Last V1 build: `main@e22c172` (rollback reference) |
-| **V2 frontend** — all 11 sections, Customer 360°, TelSense AI Insights, Smart Recommendations review workspace (modify → approve → Stage 04 simulated delivery), map, reports, full tour + quick demo, AR/EN, light/dark, responsive | ✅ Prototype with deterministic **synthetic** data and a mock engine. Live: **https://telsense-prototype.vercel.app** |
+| **V2 frontend** — all 11 sections, Customer 360°, TelSense AI Insights, Smart Recommendations review workspace (modify → approve → Stage 04 simulated delivery), map, reports, public welcome page + a single interactive Guided Tour, AR/EN, light/dark, responsive | ✅ Prototype with deterministic **synthetic** data and a mock engine. Live: **https://telsense-prototype.vercel.app** |
 | **V2 backend & AI** | 🟡 Not started — owned by the AI & Backend team; framework, database, model and endpoints are pending decisions |
 
 ## Brand

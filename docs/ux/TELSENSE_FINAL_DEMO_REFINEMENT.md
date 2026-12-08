@@ -1,4 +1,4 @@
-# TelSense V2 — Final UX polish and quick demo
+# TelSense V2 — Final UX polish and Guided Tour
 
 Frontend prototype only (simulated data). Branch `feat/final-demo-refinement`, based on `main` at `951f55e` (the last stable production state and the rollback reference).
 
@@ -66,3 +66,19 @@ Safeguard kept: nothing reaches a customer before an employee approves. Sending 
 - The whole quick demo was run in the browser on a fresh reset; every task step registered as done. Scripted run: 64 s; with narration it is about 5 minutes.
 - Checked in Arabic (RTL) and English (LTR), light and dark, and with the keyboard (chart arrow keys, stage tabs).
 - No console errors on a clean load.
+
+
+## 7. Judge experience pass (single Guided Tour, welcome page, mobile)
+
+**Supersedes the "quick demo" and the "full tour" above.** There is now one guided experience, named «الجولة التعريفية» / *Guided Tour*.
+
+| Area | Change |
+|---|---|
+| Entry | The root URL (and `#/welcome`, also linked from the sidebar logo) opens a public welcome page: logo, the statement «نفهم احتياج العميل اليوم، لنحافظ عليه غدًا», a one-line description, the primary action «ابدأ الجولة التعريفية», the four stages, and quiet entries to the Admin and Employee workspaces, plus language and theme. A remembered role no longer redirects returning visitors. Deep links (`#/admin/…`, `#/employee/…`) still open directly. No role choice is needed to start the tour. |
+| Tours | The full tour, the quick/full mode picker, the welcome dialog, the compass icon and the menu entry were removed. One 9-step tour remains: forecast → four-stage workflow → competitor comparison → explained recommendation → modify → approve → impact → message → delivery status. Each step text is one short idea. |
+| Tour button | An accent (mint) pill with a play icon and the label «الجولة التعريفية» («الجولة» on narrow phones), first in the header of both workspaces. It glows a few times on the first visit of a session; no flashing, and reduced motion turns it off. |
+| «نفّذها عني» | **Root causes** of the unreliable behaviour: (1) events were fired before the lazy-loaded page had mounted, so nothing listened; (2) a hidden "ready" gate in the review page dropped actions silently; (3) nothing happened if the user was on another page; (4) "send" bypassed the form and wrote to the store directly; (5) nothing checked that the action had taken effect, so the tour could look successful when it was not; (6) the "send now" step actually scheduled the message, because the form defaults to the recommended time. **Now** the button opens the step's page if needed, waits for the real control to be mounted and enabled, performs the same click a person would (choosing "send now" first on the message step), then waits for the expected state. Only then is the step marked done. Otherwise it says "the step did not complete" and offers a retry. Steps that are not tasks have no such button. The control the task asks for is outlined with a gentle pulse until it is done. |
+| Mobile | Smaller page titles (17 px), KPI values (19 px), hero, card padding and demo banner on phones. The tour is a compact bottom sheet (at most 46% of the screen height, safe-area aware) that moves to the top when the target sits low; the target is scrolled to the top. Fixed a 21 px horizontal overflow at 320 px (header too wide). |
+| Motion | Spotlight ring on each new target, staggered reveal of the step text, a small confirmation bounce when a task completes, a pulsing outline on the control to use, and a CTA glow on the welcome page. All are disabled under reduced motion. |
+
+Verification: the full tour was run with «نفّذها عني» on every task step, repeated after a restart, run from a different page, and run with skipped steps. Every task step reached its verified state. On mobile the tour ran end to end with screenshots at 320, 360, 375, 390, 393, 414, 430 and 768 px. Nothing is sent to a real customer; delivery stays simulated.

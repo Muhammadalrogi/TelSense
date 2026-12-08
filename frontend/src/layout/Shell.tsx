@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
-  BarChart3, Bell, BellRing, Compass, Database, FlaskConical, Headset, Languages, LayoutDashboard, Map, Menu, Moon, MoreHorizontal, PanelLeftClose, PanelLeftOpen,
-  PieChart, Radar, RotateCcw, Settings, ShieldCheck, ClipboardCheck, Sun, Users, Workflow, X, Hourglass, CircleCheck, ArrowUpRight, TriangleAlert, HandCoins,
+  BarChart3, Bell, BellRing, Database, FlaskConical, Headset, Languages, LayoutDashboard, Map, Menu, Moon, MoreHorizontal, PanelLeftClose, PanelLeftOpen,
+  PieChart, Play, Radar, RotateCcw, Settings, ShieldCheck, ClipboardCheck, Sun, Users, Workflow, X, Hourglass, CircleCheck, ArrowUpRight, TriangleAlert, HandCoins,
 } from 'lucide-react';
 import { useI18n, type StringKey } from '../i18n';
 import { useDemo } from '../store/demo';
@@ -132,6 +132,20 @@ function useResetDialog() {
   return { open: () => setOpen(true), modal };
 }
 
+/** The guided tour's entry point in both workspaces: labelled, accent-coloured, with a short pulse on first arrival. */
+function TourButton({ onClick }: { onClick: () => void }) {
+  const { t } = useI18n();
+  const [fresh] = useState(() => { try { return !sessionStorage.getItem('telsense.v2.tourSeen'); } catch { return false; } });
+  const go = () => { try { sessionStorage.setItem('telsense.v2.tourSeen', '1'); } catch { /* storage unavailable */ } onClick(); };
+  return (
+    <button type="button" className={cx('tour-btn', fresh && 'is-fresh')} onClick={go} data-tour="tour-button" aria-label={t('tour.startName')}>
+      <span className="tour-btn-ic" aria-hidden><Play size={14} /></span>
+      <span className="tour-btn-t tour-btn-long">{t('tour.name')}</span>
+      <span className="tour-btn-t tour-btn-short">{t('tour.nameShort')}</span>
+    </button>
+  );
+}
+
 export function HeaderControls() {
   const { lang, setLang, theme, setTheme, t } = useI18n();
   const tour = useTour();
@@ -139,8 +153,8 @@ export function HeaderControls() {
   const [more, setMore] = useState(false);
   return (
     <>
+      <TourButton onClick={() => tour.start()} />
       <span className="hdr-full row gap-2">
-        <IconButton label={t('tour.restart')} onClick={() => tour.start()} data-tour="tour-button"><Compass size={18} /></IconButton>
         <IconButton label={t('demo.reset')} onClick={resetDlg.open}><RotateCcw size={18} /></IconButton>
         <span className="hdr-sep" />
       </span>
@@ -154,7 +168,6 @@ export function HeaderControls() {
       <span className="hdr-more">
         <Dropdown open={more} setOpen={setMore} width={240}
           trigger={<IconButton label={t('header.more')} onClick={() => setMore(!more)} aria-expanded={more}><MoreHorizontal size={18} /></IconButton>}>
-          <button className="dd-item" onClick={() => { setMore(false); tour.start(); }}><Compass size={16} />{t('tour.restart')}</button>
           <button className="dd-item" onClick={() => { setMore(false); resetDlg.open(); }}><RotateCcw size={16} />{t('demo.reset')}</button>
           {/* very narrow phones: language and theme move here so the header never scrolls sideways (WCAG 1.4.10) */}
           <button className="dd-item dd-narrow" onClick={() => { setMore(false); setLang(lang === 'ar' ? 'en' : 'ar'); }}><Languages size={16} />{t('header.language')}: <span lang={lang === 'ar' ? 'en' : 'ar'}>{lang === 'ar' ? 'English' : 'العربية'}</span></button>
@@ -214,7 +227,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="sb-scrim" onClick={() => setDrawer(false)} aria-hidden />
       <aside className="sidebar" aria-label={t('nav.label')} id="app-sidebar">
         <div className="sb-brand">
-          <span className="logo-full"><Logo /></span><span className="logo-compact"><Logo compact /></span>
+          <a href="#/welcome" className="sb-home" aria-label={t('pub.home')}><span className="logo-full"><Logo /></span><span className="logo-compact"><Logo compact /></span></a>
           <IconButton className="sb-close" label={t('common.close')} onClick={() => setDrawer(false)}><X size={18} /></IconButton>
         </div>
         <div className="sb-mobile-role"><RoleSwitcher /></div>

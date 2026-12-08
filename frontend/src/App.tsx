@@ -1,7 +1,9 @@
-import { lazy, Suspense, useEffect, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
 import { parseHash, useDemo } from './store/demo';
 import { AppShell } from './layout/Shell';
 import { Overview } from './pages/Overview';
+import { Welcome } from './pages/Welcome';
+import { useTour } from './tour/TourContext';
 
 // Route-level code splitting: the landing page ships in the main bundle, every other page loads on demand.
 const named = <K extends string>(load: () => Promise<Record<K, ComponentType<any>>>, key: K) => lazy(() => load().then((m) => ({ default: m[key] })));
@@ -25,17 +27,24 @@ const EMPLOYEE = ['home', 'customers', 'recommendations', 'alerts', 'market', 's
 
 export default function App() {
   const { state, nav } = useDemo();
+  const tour = useTour();
   const { role, page, id, tab } = state.route;
+  // the root URL (and #/welcome) is the public welcome screen — a remembered role never skips it; deep links still open directly
+  const [pub, setPub] = useState(() => !parseHash() && !tour.active);
 
   // honour deep links and back/forward (#/admin/customers/CUS-000123/usage)
   useEffect(() => {
     const r = parseHash();
-    if (r) nav(r); else nav(state.route);
-    const onHash = () => { const h = parseHash(); if (h) nav(h); };
+    if (r) nav(r);
+    const onHash = () => { const h = parseHash(); if (h) { setPub(false); nav(h); } else setPub(true); };
     window.addEventListener('popstate', onHash);
-    return () => window.removeEventListener('popstate', onHash);
+    window.addEventListener('hashchange', onHash);
+    return () => { window.removeEventListener('popstate', onHash); window.removeEventListener('hashchange', onHash); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEffect(() => { if (tour.active) setPub(false); }, [tour.active]);
+
+  if (pub) return <Welcome onTour={() => { setPub(false); tour.start(); }} onEnter={(r) => { setPub(false); nav({ role: r, page: r === 'admin' ? 'overview' : 'home' }); }} />;
 
   const allowed = role === 'admin' ? ADMIN : EMPLOYEE;
   const p = allowed.includes(page) ? page : role === 'admin' ? 'overview' : 'home';

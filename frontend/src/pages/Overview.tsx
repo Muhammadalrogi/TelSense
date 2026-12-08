@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { ArrowRight, Compass, HandCoins } from 'lucide-react';
+import { ArrowRight, HandCoins } from 'lucide-react';
 import { useI18n, type StringKey } from '../i18n';
 import { useDemo } from '../store/demo';
 import { customerById } from '../store/seed';
@@ -12,14 +12,12 @@ import { ActivityFeed, Kpi } from '../components/Widgets';
 import { ACTIONABLE } from '../services/engine';
 import { dailyUsage, portfolio, regionStats, segmentCounts, SEGMENTS } from '../services/analytics';
 import { monthImpact } from '../services/roi';
-import { useTour } from '../tour/TourContext';
 import { CustomerCell, Prov } from './common';
 import { AiInsights, RoleIntro } from '../components/AiInsights';
 
 export function Overview() {
   const { t, L, fmt } = useI18n();
   const { view, state, nav } = useDemo();
-  const tour = useTour();
   const k = portfolio(view, state);
   const seg = segmentCounts(view);
   const usage = useMemo(() => dailyUsage(30), []);
@@ -34,7 +32,7 @@ export function Overview() {
   return (
     <div className="stack">
       <PageHeader title={t('ov.title')} subtitle={t('ov.sub', { date: fmt.dateFull(Date.now()), time: lastRun ? fmt.time(lastRun.finishedAt ?? lastRun.startedAt).slice(0, 5) : '—' })}
-        actions={<Button iconStart={<Compass size={16} />} onClick={() => tour.start()}>{t('tour.start')}</Button>} />
+      />
 
       <RoleIntro role="admin" />
       <section className="hero" data-tour="hero">

@@ -454,7 +454,7 @@ function Delivery({ rec }: { rec: Recommendation }) {
               <TextArea id="rv-msg" rows={5} maxLength={MAX_MESSAGE} value={text} onChange={(e) => setText(e.target.value)} dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang} />
             </Field>
             <Field label={t('dec.timing')}>
-              <div className="col gap-2">
+              <div className="col gap-2" data-tour="rv-when">
                 <Segmented label={t('dec.timing')} value={when} onChange={setWhen} items={[{ value: 'now', label: t('dec.now') }, ...(rec.recommendedTiming.sendAt ? [{ value: 'recommended' as const, label: t('dec.recommended') }] : []), { value: 'custom', label: t('dec.custom') }]} />
                 {when === 'recommended' && rec.recommendedTiming.sendAt && <span className="small muted">{t(`trig.${rec.recommendedTiming.action}` as StringKey)} · <Num>{fmt.dateTime(rec.recommendedTiming.sendAt)}</Num></span>}
                 {when === 'custom' && <input type="datetime-local" className="input" value={custom} min={toLocal(Date.now())} onChange={(e) => setCustom(e.target.value)} aria-label={t('dec.custom')} />}
