@@ -8,7 +8,7 @@ import { ANCHOR, customerById, D, DATA, H } from '../store/seed';
 import { employeeById, planById } from '../store/reference';
 import type { Lang, NotificationChannel, OfferOption, Recommendation } from '../store/types';
 import { ACTIONABLE } from '../services/engine';
-import { ADDON_SIZES, BENEFITS, draftOf, kindOf, optionOf, planChoices, quote, RULES, validate, type OfferDraft, type Quote } from '../services/offers';
+import { ADDON_SIZES, addonFloorSar, BENEFITS, draftOf, kindOf, optionOf, planChoices, quote, RULES, validate, type OfferDraft, type Quote } from '../services/offers';
 import { channelEligible, composeMessage, createSimulatedMessaging, defaultChannel, MAX_MESSAGE } from '../services/messaging';
 import { Alert, Button, Card, Checkbox, cx, EmptyState, Field, Input, Num, PageHeader, Segmented, Select, Switch, Tag, TextArea, useToast } from '../components/ui';
 import { NotifStatusPill, RecIcon, RecStatus, RecTypeChip, SegmentBadge, StageBadge } from '../components/ui/status';
@@ -222,7 +222,7 @@ function Decide({ rec }: { rec: Recommendation }) {
               )}
               {kind === 'addon' && <>
                 <Field label={t('rv.f.extra')} htmlFor="rv-gb" helper={t('rv.f.extraHelp', { min: RULES.minExtraGb, max: RULES.maxExtraGb })}>
-                  <Select id="rv-gb" value={String(d.extraDataGb ?? 10)} onChange={(e) => set({ extraDataGb: Number(e.target.value) })} data-tour="rv-extra">
+                  <Select id="rv-gb" value={String(d.extraDataGb ?? 10)} onChange={(e) => { const gb = Number(e.target.value); const price = d.priceSar ?? 0; set({ extraDataGb: gb, priceSar: price > 0 ? Math.max(price, addonFloorSar(gb)) : price }); }} data-tour="rv-extra">
                     {[...new Set([5, 10, 15, 20, ...ADDON_SIZES, d.extraDataGb ?? 10])].sort((x, y) => x - y).map((g) => <option key={g} value={g}>{`${g} GB`}</option>)}
                   </Select>
                 </Field>
@@ -276,7 +276,7 @@ function Decide({ rec }: { rec: Recommendation }) {
       {(editable || rec.status === 'escalated') && (
         <div className="rv-bar" data-tour="rv-decision">
           <span className="small muted grow" aria-live="polite">
-            {!editable ? t('rv.escalatedWait') : mustEscalate ? t('rv.bar.escalate') : isModified ? t('rv.bar.modified') : t('rv.bar.original')}
+            {!editable ? t('rv.escalatedWait') : blocking ? <span className="rv-bar-block"><CircleAlert size={14} aria-hidden />{t('rv.bar.blocked', { reason: t(issues.find((x) => x.level === 'error')!.key as StringKey, issues.find((x) => x.level === 'error')!.params) })}</span> : mustEscalate ? t('rv.bar.escalate') : isModified ? t('rv.bar.modified') : t('rv.bar.original')}
           </span>
           {editable && <>
             <Button variant="ghost" iconStart={<CircleSlash size={16} />} onClick={() => dec.open(rec, 'no_action')}>{t('dec.noAction')}</Button>

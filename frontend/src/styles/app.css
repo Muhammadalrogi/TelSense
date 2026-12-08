@@ -1394,3 +1394,6 @@ html { scroll-padding-block-start: calc(var(--ts-layout-header-height) + var(--t
   .header { gap: 6px; padding-inline: 12px; }
   .header .end.row { gap: 4px; }
 }
+
+.rv-bar-block { display: inline-flex; align-items: flex-start; gap: 6px; color: var(--ts-status-error-fg); font-weight: var(--ts-font-weight-medium); }
+.rv-bar-block svg { flex: none; margin-block-start: 3px; }

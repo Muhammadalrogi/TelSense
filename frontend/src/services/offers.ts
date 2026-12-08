@@ -33,6 +33,8 @@ export interface OfferDraft {
 }
 
 const regularAddonPrice = (gb: number) => Math.ceil(gb / 10) * 30;
+/** lowest special price allowed for an add-on (proposed rule) — the engine's suggestions respect it too, so a suggestion can always be approved */
+export const addonFloorSar = (gb: number) => Math.round(regularAddonPrice(gb) * RULES.minPriceRatio);
 const defaultDuration = (o: OfferOption) => o.durationMonths ?? (o.type === 'discount_current_plan' ? 6 : o.type === 'temporary_promotion' || o.type === 'competitive_match' ? 3 : 1);
 
 export function draftOf(o: OfferOption): OfferDraft {
@@ -128,7 +130,7 @@ export function validate(customerId: string, d: OfferDraft, q: Quote, role: Role
   if (kind === 'addon') {
     const gb = d.extraDataGb ?? 0;
     if (gb < RULES.minExtraGb || gb > RULES.maxExtraGb) out.push({ level: 'error', key: 'rv.v.extra', params: { min: RULES.minExtraGb, max: RULES.maxExtraGb } });
-    const floor = Math.round(regularAddonPrice(gb) * RULES.minPriceRatio);
+    const floor = addonFloorSar(gb);
     if ((d.priceSar ?? 0) > 0 && (d.priceSar ?? 0) < floor) out.push({ level: 'error', key: 'rv.v.price', params: { floor } });
   }
   if (kind === 'plan' && d.targetPlanId) {

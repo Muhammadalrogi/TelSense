@@ -5,6 +5,7 @@
  * Replace this module with real API calls; the UI only depends on the returned shapes (see services/api.ts).
  */
 import { ADDONS, assigneeFor, COMPETITOR_OFFERS, PLANS, planById, PERSONAS } from '../store/reference';
+import { addonFloorSar } from './offers';
 import { ANCHOR, D, DATA, daysBetween, H, NOW0 } from '../store/seed';
 import type {
   Alert, AlertType, Customer, CustomerAnalysis, DetectedChange, L10n, NotificationTrigger, OfferOption, Policy, Recommendation,
@@ -176,7 +177,7 @@ export function recommend(c: Customer, a: CustomerAnalysis): Recommendation {
   if (a.segment === 'upgrade_required' && allow !== null) {
     const shortfall = Math.max(5, fc.predictedCycleUsageGb - allow);
     const addon = ADDONS.find((x) => x.gb >= shortfall) ?? ADDONS[ADDONS.length - 1];
-    const special = Math.round(addon.priceSar * 0.5);
+    const special = Math.max(Math.round(addon.priceSar * 0.5), addonFloorSar(addon.gb));
     const regular = Math.ceil(shortfall / 10) * 30;
     const addonOpt: OfferOption = { type: 'personalized_addon', offerId: addon.id, extraDataGb: addon.gb, priceSar: special, monthlySavingSar: Math.max(0, regular - special),
       summary: L(`إضافة ${addon.gb} GB بسعر خاص ${special} ريال حتى التجديد`, `${addon.gb} GB add-on at a special SAR ${special} until renewal`) };

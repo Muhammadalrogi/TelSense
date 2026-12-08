@@ -258,7 +258,7 @@ function TourOverlay({ step, setStep, onClose, onRestart }: { step: number; setS
           <span className="end" />
           {s.task && !done && <Button size="sm" loading={running} iconStart={<MousePointerClick size={16} />} onClick={doIt} data-tour-do>{failed ? t('tour.retry') : t('tour.doIt')}</Button>}
           {last ? <Button variant="primary" size="sm" iconStart={<Check size={16} />} onClick={onClose}>{t('tour.finish')}</Button>
-            : <Button variant={s.task && !done ? 'secondary' : 'primary'} size="sm" iconEnd={<ArrowRight size={16} className="flip-rtl" />} onClick={() => go(step + 1)}>{s.task && !done ? t('tour.skipStep') : t('tour.next')}</Button>}
+            : <Button variant={s.task && !done ? 'secondary' : 'primary'} size="sm" iconEnd={<ArrowRight size={16} className="flip-rtl" />} onClick={() => go(step + 1)}>{t('tour.next')}</Button>}
         </div>
       </div>
     </>, document.body);
