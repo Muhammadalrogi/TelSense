@@ -600,7 +600,7 @@ button.li:hover { background: var(--ts-bg-hover); }
 
 /* Provider marks: neutral monogram tile + name (no third-party logo files) */
 .prov { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: var(--ts-font-weight-semibold); white-space: nowrap; color: var(--ts-text-primary); }
-.prov-mark { --pc: var(--ts-chart-series-6); display: inline-flex; align-items: center; justify-content: center; min-inline-size: 22px; block-size: 22px; padding-inline: 4px; border-radius: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .01em; line-height: 1; color: var(--pc); background: color-mix(in srgb, var(--pc) 12%, var(--ts-bg-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pc) 45%, transparent); direction: ltr; font-family: var(--ts-font-family-base); }
+.prov-mark { --pc: var(--ts-chart-series-6); display: inline-flex; align-items: center; justify-content: center; min-inline-size: 22px; block-size: 22px; padding-inline: 4px; border-radius: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .01em; line-height: 1; color: var(--ts-text-primary); background: var(--ts-bg-surface); box-shadow: inset 0 0 0 1.5px var(--pc), inset 0 -3px 0 var(--pc); direction: ltr; font-family: var(--ts-font-family-base); }
 .prov-mark i { inline-size: 8px; block-size: 8px; border-radius: 2px; background: var(--pc); }
 .prov-self .prov-mark { --pc: var(--ts-text-brand); }
 .prov-stc .prov-mark { --pc: var(--ts-chart-series-4); }
