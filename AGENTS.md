@@ -30,3 +30,9 @@ Applies to every AI assistant working in this repository (Claude Code, ChatGPT, 
 cd frontend && npm install && npm run dev   # :5173
 npm run build                               # must pass before a PR
 ```
+
+## Research context for V2 work
+
+Read the [Master Context](docs/TELSENSE_MASTER_CONTEXT.md) for product requirements and scope. Before working on customer analytics, usage forecasting, segmentation, plan recommendations, personalized offers, business impact dashboards, AI processing costs, economic feasibility or hackathon presentations, consult the [V2 research context](docs/research/TELSENSE_RESEARCH_CONTEXT.md). Use the [pitch statistics](docs/research/TELSENSE_PITCH_KEY_STATISTICS.md) when preparing slides and the [Arabic report](docs/research/TelSense_Market_Research_V2.pdf) when briefing reviewers.
+
+Cite the original publisher, reporting period, geography and limitations. Distinguish official published statistics and scientific findings from financial assumptions, simulated data, estimated operating costs, proposed capabilities and experimentally validated TelSense outcomes. Treat V1 complaint-management research as historical. Product and commercial decisions retain the status assigned by the Master Context.

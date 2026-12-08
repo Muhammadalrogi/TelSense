@@ -1119,3 +1119,7 @@ V1 components specific to tickets, plans and tasks (e.g. ticket statuses) remain
 | MVNO | Mobile virtual network operator using another operator's network |
 | Synthetic data | Data generated for testing and demonstration; not real customer data |
 | Human-in-the-loop | A human reviews and approves AI decisions |
+
+## Supporting market research
+
+Use the [V2 research context](research/TELSENSE_RESEARCH_CONTEXT.md) for verified market statistics, financial assumptions, processing costs and economic feasibility. For presentations, use the [Arabic pitch statistics](research/TELSENSE_PITCH_KEY_STATISTICS.md) and the [human-readable report](research/TelSense_Market_Research_V2.pdf). This Master Context governs product requirements and scope. Preserve the sources, measurement periods and limitations when reusing findings. Estimates and simulated scenarios require separate validation before claiming a TelSense outcome.
