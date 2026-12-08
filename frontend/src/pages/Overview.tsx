@@ -100,12 +100,11 @@ export function Overview() {
         <Card className="span-4" title={t('ov.pipeline')} actions={<button className="link small" onClick={() => nav({ page: 'pipelines' })}>{t('common.details')}</button>}>
           {lastRun && (
             <div className="stack" style={{ gap: 10 }}>
-              <div className="row between"><Num className="mono">{lastRun.id}</Num><AiChip status={lastRun.status} /></div>
+              <div className="row between"><span className="small muted">{t('pl.finished')}</span><AiChip status={lastRun.status} /></div>
               <RunStrip statuses={lastRun.stages.map((s) => s.status)} />
               <dl className="kv small">
                 <dt>{t('pl.customers')}</dt><dd><Num>{fmt.num(lastRun.batchSize ?? 0)}</Num></dd>
                 <dt>{t('pl.finished')}</dt><dd><Num>{fmt.dateTime(lastRun.finishedAt ?? lastRun.startedAt)}</Num></dd>
-                <dt>{t('pl.tokens')}</dt><dd><Num>{fmt.tokens(lastRun.stages.reduce((a, s) => a + (s.tokensIn ?? 0) + (s.tokensOut ?? 0), 0))}</Num> <span className="tag tag-sim">{t('sim.short')}</span></dd>
               </dl>
               <p className="small muted">{t('ov.pipelineNote')}</p>
             </div>

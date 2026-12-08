@@ -104,12 +104,18 @@ export function RiskTag({ risk }: { risk: 'high' | 'medium' | 'low' }) {
   return <span className={cx('sdot', `tone-${risk === 'high' ? 'error' : risk === 'medium' ? 'warning' : 'success'}`)}><i aria-hidden />{t(`risk.${risk}` as StringKey)}</span>;
 }
 
-/* ---------- Providers: text wordmarks (no third-party logos) ---------- */
+/* ---------- Providers: monogram marks + name (official logos are trademarks; no licence to embed them, so a neutral text mark is used) ---------- */
+const PROV_MONO: Record<Provider, string> = { self: '', stc: 'stc', mobily: 'M', zain: 'Z', mvno_other: 'MV' };
 export function ProviderBadge({ p, size = 'md' }: { p: Provider; size?: 'sm' | 'md' }) {
   const { L } = useI18n();
   const { state } = useDemo();
   const label = p === 'self' ? L(HOST_NAMES[state.hostOperator]) : L(PROVIDERS[p].name);
-  return <span className={cx('prov', `prov-${p}`, size === 'sm' && 'prov-sm')}><i aria-hidden />{label}</span>;
+  const mono = p === 'self' ? (state.hostOperator === 'generic' ? '' : PROV_MONO[state.hostOperator as Provider]) : PROV_MONO[p];
+  return (
+    <span className={cx('prov', `prov-${p}`, size === 'sm' && 'prov-sm')}>
+      <span className="prov-mark" aria-hidden title={label}>{mono || <i />}</span>{label}
+    </span>
+  );
 }
 
 /* ---------- Applications ---------- */

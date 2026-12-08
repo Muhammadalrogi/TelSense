@@ -34,14 +34,15 @@ export const STEPS: Step[] = [
   { id: 'glance', route: () => ({ role: 'admin', page: 'customers', id: HERO_ID }), target: '[data-tour="c360-summary"]' },
   { id: 'c360', route: () => ({ role: 'admin', page: 'customers', id: HERO_ID }), target: '[data-tour="c360-header"]' },
   { id: 'apps', route: () => ({ role: 'admin', page: 'customers', id: HERO_ID, tab: 'apps' }), target: '[data-tour="app-usage"]' },
-  { id: 'forecast', route: () => ({ role: 'admin', page: 'customers', id: HERO_ID, tab: 'usage' }), target: '[data-tour="forecast-chart"]' },
+  { id: 'forecast', route: () => ({ role: 'admin', page: 'customers', id: HERO_ID, tab: 'usage' }), target: '[data-tour="forecast-chart"]', task: true, done: () => !!document.querySelector('[data-view-switched="1"]') },
   { id: 'compare', route: () => ({ role: 'admin', page: 'customers', id: HERO_ID, tab: 'offers' }), target: '[data-tour="offer-compare"]', quickOnly: true },
   { id: 'stages', route: () => ({ role: 'admin', page: 'customers', id: HERO_ID, tab: 'analysis' }), target: '[data-tour="ai-stages"]' },
-  { id: 'pipeline', route: () => ({ role: 'admin', page: 'pipelines' }), target: '[data-tour="flow"]' },
+  { id: 'pipeline', route: () => ({ role: 'admin', page: 'pipelines' }), target: '[data-tour="flow"]', task: true, done: () => !!document.getElementById('flow-detail') },
   { id: 'market', route: () => ({ role: 'admin', page: 'market' }), target: '[data-tour="market-compare"]' },
   { id: 'rec', route: reviewRoute, target: '[data-tour="rv-evidence"]' },
   { id: 'modify', route: reviewRoute, target: '[data-tour="rv-adjust"]', task: true, done: (c) => edited() || (decided(c) && !!heroRec(c).option.edited) },
   { id: 'approve', route: reviewRoute, target: '[data-tour="rv-decision"], [data-tour="rv-adjust"]', task: true, done: decided },
+  { id: 'impact', route: reviewRoute, target: '[data-tour="rv-impact"]', quickOnly: true },
   { id: 'send', route: reviewRoute, target: '[data-tour="rv-delivery"]', task: true, done: (c) => { const n = heroNotif(c); return !!n && n.status !== 'approved'; } },
   { id: 'status', route: reviewRoute, target: '[data-tour="rv-track"], [data-tour="rv-delivery"]' },
   { id: 'geo', route: () => ({ role: 'admin', page: 'regions', id: 'riyadh' }), target: '[data-tour="map"]' },
@@ -50,7 +51,7 @@ export const STEPS: Step[] = [
 
 /** Quick demo (judge mode): the shortest path from AI insight to a modified, approved and delivered offer. */
 // quick demo: skips what telecom CRMs already have (360 view, segments, dashboards, campaigns) and shows only what is different
-const QUICK = ['welcome', 'pipeline', 'forecast', 'compare', 'rec', 'modify', 'approve', 'send'];
+const QUICK = ['welcome', 'forecast', 'pipeline', 'compare', 'rec', 'modify', 'approve', 'impact', 'send', 'status'];
 export const stepsFor = (mode: TourMode) => (mode === 'quick' ? QUICK.map((id) => STEPS.find((x) => x.id === id)!) : STEPS.filter((x) => !x.quickOnly));
 const STEPS_ALL_INDEX: Record<string, number> = Object.fromEntries(STEPS.map((x, i) => [x.id, i]));
 
@@ -112,7 +113,6 @@ function WelcomeScreen({ onStart, onSkip }: { onStart: (mode: TourMode) => void;
           <span className="tour-chip"><Num>01</Num> {t('stage.s1')}</span>
           <span className="tour-chip"><Num>02</Num> {t('stage.s2')}</span>
           <span className="tour-chip"><Num>03</Num> {t('stage.s3')}</span>
-          <span className="tour-chip"><Check size={12} /> {t('pl.n.human')}</span>
           <span className="tour-chip tour-chip-ops"><Num>04</Num> {t('stage.s4')}</span>
         </div>
         <div className="welcome-actions">
@@ -226,6 +226,7 @@ function TourOverlay({ steps, mode, step, setStep, onClose }: { steps: Step[]; m
   const doIt = () => {
     const now = Date.now();
     if (s.id === 'select') nav({ role: 'admin', page: 'customers', id: HERO_ID });
+    if (s.id === 'forecast' || s.id === 'pipeline') window.dispatchEvent(new CustomEvent('telsense:tour', { detail: s.id }));
     if (s.id === 'modify') window.dispatchEvent(new CustomEvent('telsense:tour', { detail: 'modify' }));
     if (s.id === 'approve') window.dispatchEvent(new CustomEvent('telsense:tour', { detail: 'approve' }));
     if (s.id === 'send') { const n = heroNotif(c); if (n) dispatch({ type: 'DELIVER', notifId: n.id, channel: n.channel, language: n.language, message: n.message, sendAt: null, now }); }
@@ -245,7 +246,7 @@ function TourOverlay({ steps, mode, step, setStep, onClose }: { steps: Step[]; m
   useEffect(() => { if (s.id === 'send' || s.id === 'status') prepare(s.id); }, [s.id]); // eslint-disable-line react-hooks/exhaustive-deps
   // tasks that read the page (not the store) are re-checked while the step is open
   const [, force] = useState(0);
-  useEffect(() => { if (s.id !== 'modify') return; const id = setInterval(() => force((x) => x + 1), 400); return () => clearInterval(id); }, [s.id]);
+  useEffect(() => { if (!['modify', 'forecast', 'pipeline'].includes(s.id)) return; const id = setInterval(() => force((x) => x + 1), 400); return () => clearInterval(id); }, [s.id]);
   // move focus to the popover on every step so keyboard and screen-reader users start from the explanation
   useEffect(() => { popRef.current?.focus({ preventScroll: true }); }, [step]);
   const last = step === STEPS.length - 1;
@@ -274,7 +275,6 @@ function TourOverlay({ steps, mode, step, setStep, onClose }: { steps: Step[]; m
               <span className="tour-chip"><Num>01</Num> {t('stage.s1')}</span>
               <span className="tour-chip"><Num>02</Num> {t('stage.s2')}</span>
               <span className="tour-chip"><Num>03</Num> {t('stage.s3')}</span>
-              <span className="tour-chip"><Check size={12} /> {t('pl.n.human')}</span>
               <span className="tour-chip tour-chip-ops"><Num>04</Num> {t('stage.s4')}</span>
             </div>
           )}

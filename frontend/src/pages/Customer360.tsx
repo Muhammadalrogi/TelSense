@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, CircleDot, Clock, FlaskConical, Globe2, Languages, MapPin, MessageSquare, Minus, Play, ShieldCheck, Smartphone, TriangleAlert, Workflow,
 } from 'lucide-react';
@@ -7,11 +7,12 @@ import { useDemo } from '../store/demo';
 import { ANCHOR, customerById, D, DATA, daysBetween } from '../store/seed';
 import { APP_LABEL, COMPETITOR_OFFERS, employeeById, planById, PROVIDERS, regionById } from '../store/reference';
 import type { OfferOption } from '../store/types';
-import { Alert, Avatar, Button, Card, cx, EmptyState, Num, PageHeader, ProgressBar, SimTag, Tabs, Tag } from '../components/ui';
+import { Alert, Avatar, Button, Card, cx, EmptyState, Num, PageHeader, ProgressBar, Segmented, SimTag, Tabs, Tag } from '../components/ui';
 import {
   AiChip, AlertStatusPill, AppIcon, NotifStatusPill, ProviderBadge, RecStatus, RecTypeChip, RiskTag, SegmentBadge, SentimentTag, SeverityPill, StageBadge,
 } from '../components/ui/status';
-import { Donut, ForecastChart, StackedColumns, UsageRing } from '../components/charts';
+import { Donut, ForecastChart, UsageRing } from '../components/charts';
+import { toWeekly, UsageTrendChart } from '../components/charts/UsageTrend';
 import { DecisionButtons, useDecision } from '../components/Decision';
 import { InfoNote } from '../components/Widgets';
 import { notifFor, WorkflowTracker } from '../components/Workflow';
@@ -253,25 +254,46 @@ function UsageTab({ id }: { id: string }) {
   const a = view.analyses[id]; const fc = a.forecast;
   const plan = planById[DATA.subscriptions[id].planId];
   const labels = useForecastLabels();
-  const last30 = DATA.usage[id].slice(-30);
   const bills = DATA.billing[id];
+  const [mode, setMode] = useState<'daily' | 'weekly' | 'cum'>('daily');
+  const [switched, setSwitched] = useState(false);
+  const pick = (m: typeof mode) => { setMode(m); if (m !== 'daily') setSwitched(true); };
+  useEffect(() => {
+    const on = (e: Event) => { if ((e as CustomEvent).detail === 'forecast') pick('weekly'); };
+    window.addEventListener('telsense:tour', on); return () => window.removeEventListener('telsense:tour', on);
+  }, []);
+  const today = fc.projection[0]?.date ?? Date.now();
+  const fBars = fc.projection.slice(1).map((p, i) => ({ date: fc.projection[i].date, actual: 0, forecast: Math.max(0, p.value - fc.projection[i].value) }));
+  const hist = DATA.usage[id].filter((u) => u.date < today).map((u) => ({ date: u.date, actual: u.dataGb, forecast: 0 }));
+  const daily = [...hist.slice(-28), ...fBars.slice(0, 30)];
+  const weekly = toWeekly([...hist, ...fBars]).slice(-12);
+  const ch = a.detectedChanges[0];
+  const change = ch ? { since: ch.since, label: `${t(`chg.${ch.type}` as StringKey)} ${ch.magnitudePct > 0 ? '+' : ''}${Math.round(ch.magnitudePct)}%` } : null;
+  const cap = plan.dataAllowanceGb;
+  const remaining = cap !== null ? Math.max(0, cap - fc.usedToDateGb) : null;
+  const gap = cap !== null ? fc.predictedCycleUsageGb - cap : null;
+  const tl = { actual: t('fc.actual'), forecast: t('fc.forecast'), today: t('fc.today'), peak: t('c360.peak'), depletion: t('fc.depletion'), date: fmt.date, gb: (n: number) => fmt.gb(Math.round(n * 10) / 10), aria: t('c360.trendAria') };
   return (
     <div className="grid g-12">
       <Card className="span-12" title={t('c360.cycleForecast')} subtitle={t('c360.forecastSub')} actions={<Prov kind="proposed" />} tour="forecast-chart">
-        <div className="kpis kpis-inline" style={{ marginBlockEnd: 16 }}>
-          <div className="kpi"><span className="kpi-l">{t('c360.dailyRate')}</span><span className="kpi-v"><Num>{fmt.gb(fc.dailyRateGb)}</Num><small>/{t('common.day')}</small></span></div>
-          <div className="kpi"><span className="kpi-l">{t('c360.predictedCycle')}</span><span className="kpi-v"><Num>{fmt.gb(fc.predictedCycleUsageGb)}</Num></span></div>
-          <div className="kpi"><span className="kpi-l">{t('c360.predictedNext')}</span><span className="kpi-v"><Num>{fmt.gb(fc.predictedNextCycleUsageGb)}</Num></span></div>
-          <div className="kpi"><span className="kpi-l">{t('c360.confidence')}</span><span className="kpi-v"><Num>{fmt.pct(fc.confidence)}</Num></span></div>
+        <div className="usage-sum">
+          <div><span className="us-l">{t('c360.us.used')}</span><span className="us-v"><Num>{`${fmt.gb(Math.round(fc.usedToDateGb))}`}</Num></span><span className="us-s muted">{cap !== null ? t('c360.us.of', { cap: fmt.gb(cap) }) : t('c360.us.unlimited')}</span></div>
+          <div><span className="us-l">{t('c360.us.remaining')}</span><span className="us-v"><Num>{remaining !== null ? fmt.gb(Math.round(remaining)) : '∞'}</Num></span><span className="us-s muted">{t('c360.us.days', { n: fc.daysRemaining })}</span></div>
+          <div><span className="us-l">{t('c360.predictedCycle')}</span><span className="us-v"><Num>{fmt.gb(Math.round(fc.predictedCycleUsageGb))}</Num></span>
+            {gap !== null && <span className={cx('us-s', gap > 0 ? 'tone-error-text' : 'tone-success-text')}>{gap > 0 ? t('c360.us.short', { gb: fmt.gb(Math.round(gap)) }) : t('c360.us.surplus', { gb: fmt.gb(Math.round(-gap)) })}</span>}</div>
+          <div><span className="us-l">{t('c360.us.depletion')}</span><span className="us-v"><Num>{fc.depletionDate ? fmt.date(fc.depletionDate) : '—'}</Num></span><span className="us-s muted">{fc.depletionDate ? t('c360.us.before', { n: Math.max(0, Math.round((fc.cycleEnd - fc.depletionDate) / 86400000)) }) : t('c360.us.noDep')}</span></div>
         </div>
-        <ForecastChart actual={cumulative(id)} projection={fc.projection} allowance={plan.dataAllowanceGb} start={fc.cycleStart} end={fc.cycleEnd} depletion={fc.depletionDate} labels={labels} />
-        <p className="small muted" style={{ marginBlockStart: 8 }}>{t('c360.method')}: <Num className="mono">{fc.method}</Num> · {t('c360.methodNote')}</p>
+        <div className="usage-head" data-view-switched={switched ? '1' : '0'}>
+          <Segmented label={t('c360.view')} value={mode} onChange={pick} items={[{ value: 'daily', label: t('c360.view.daily') }, { value: 'weekly', label: t('c360.view.weekly') }, { value: 'cum', label: t('c360.view.cum') }]} />
+          <span className="small muted">{t('c360.confidence')}: <Num>{fmt.pct(fc.confidence)}</Num></span>
+        </div>
+        {mode === 'cum'
+          ? <ForecastChart actual={cumulative(id)} projection={fc.projection} allowance={cap} start={fc.cycleStart} end={fc.cycleEnd} depletion={fc.depletionDate} labels={labels} />
+          : <UsageTrendChart key={mode} bars={mode === 'daily' ? daily : weekly} today={today} change={change} depletion={mode === 'daily' ? fc.depletionDate : null}
+            labels={{ ...tl, weekOf: mode === 'weekly' ? (d: number) => t('c360.weekOf', { d: fmt.date(d) }) : undefined }} />}
+        <p className="small muted" style={{ marginBlockStart: 8 }}>{mode === 'cum' ? t('c360.cumNote') : t('c360.trendNote')}{mode !== 'cum' && change ? ` ${t('c360.changeNote')}` : ''} {t('c360.methodNote')}</p>
       </Card>
-      <Card className="span-7" title={t('c360.daily30')} actions={<span className="legend"><span className="legend-i"><i style={{ background: 'var(--ts-chart-series-1)' }} />{t('c360.domestic')}</span><span className="legend-i"><i style={{ background: 'var(--ts-chart-series-4)' }} />{t('c360.roaming')}</span></span>}>
-        <StackedColumns data={last30.map((d) => ({ dom: d.dataGb, roam: d.roamingDataGb }))} keys={[{ key: 'dom', label: t('c360.domestic'), color: 'var(--ts-chart-series-1)' }, { key: 'roam', label: t('c360.roaming'), color: 'var(--ts-chart-series-4)' }]}
-          labels={last30.map((d) => fmt.weekday(d.date))} format={(n) => fmt.gb(n)} height={160} />
-      </Card>
-      <Card className="span-5" title={t('c360.billing')} subtitle={t('c360.billingSub')} pad={false}>
+      <Card className="span-12" title={t('c360.billing')} subtitle={t('c360.billingSub')} pad={false}>
         <div className="table-wrap"><table className="table compact rt">
           <thead><tr><th>{t('c360.cycle')}</th><th>{t('c360.usedOf')}</th><th>{t('c360.addons')}</th><th className="t-end">{t('c360.total')}</th></tr></thead>
           <tbody>{bills.map((b) => (
@@ -379,8 +401,6 @@ function AnalysisTab({ id }: { id: string }) {
       </Card>
       <Card className="span-12" title={t('an.meta')}>
         <dl className="kv small kv-wide">
-          <dt>{t('an.analysisId')}</dt><dd><Num className="mono">{a.id}</Num></dd>
-          <dt>{t('an.model')}</dt><dd>{t('an.modelTbd')}</dd>
           <dt>{t('an.analyzedAt')}</dt><dd><Num>{fmt.dateTime(a.createdAt)}</Num></dd>
           <dt>{t('c360.confidence')}</dt><dd><Num>{fmt.pct(a.confidence)}</Num></dd>
           <dt>{t('an.quality')}</dt><dd><Num>{`${c.dataQuality.completenessPct}%`}</Num> · {c.dataQuality.issues.map((x) => t(`dq.${x}` as StringKey)).join(' · ')}</dd>

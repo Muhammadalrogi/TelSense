@@ -18,6 +18,7 @@ import { NotificationPreview } from '../components/Widgets';
 import { notifFor } from '../components/Workflow';
 import { useDecision } from '../components/Decision';
 import { Prov, UsageBar } from './common';
+import { ROI_DEFAULTS } from '../services/roi';
 
 const toLocal = (t: number) => { const d = new Date(t); const p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
 
@@ -42,7 +43,7 @@ export function RecReview({ rec }: { rec: Recommendation }) {
     <div className="stack rv">
       <PageHeader
         crumbs={[{ label: t('nav.recommendations'), onClick: () => nav({ page: 'recommendations' }) }, { label: L(c.name) }]}
-        title={<span className="row gap-2 wrap">{t('rv.title')}<Num className="mono muted rv-id">{rec.id}</Num></span>}
+        title={t('rv.title')}
         subtitle={t('rv.sub')}
         actions={<>
           <Button variant="ghost" iconStart={<ArrowLeft size={16} className="flip-rtl" />} onClick={() => nav({ page: 'recommendations' })}>{t('rv.back')}</Button>
@@ -91,7 +92,7 @@ function Evidence({ rec }: { rec: Recommendation }) {
           <div className="field-label">{t('rv.ev.evidence')}</div>
           <ul className="evlist small">{a.evidence.map((e, i) => <li key={i}><Info size={12} aria-hidden />{L(e)}</li>)}</ul>
           {a.churnIndicators.length > 0 && <><div className="field-label">{t('an.churn')}</div><ul className="evlist small">{a.churnIndicators.map((x, i) => <li key={i}><TriangleAlert size={12} aria-hidden />{L(x.signal)} — <span className="muted">{L(x.evidence)}</span></li>)}</ul></>}
-          <p className="small muted">{t('rv.ev.method', { m: fc.method })}</p>
+          <p className="small muted">{t('c360.methodNote')}</p>
         </PopoverContent>
       </Popover>}>
       <div className="rv-ev">
@@ -270,6 +271,8 @@ function Decide({ rec }: { rec: Recommendation }) {
         <Compare aiOpt={ai.option} finalOpt={decided ? rec.option : final} qAi={qAi} q={q} showFinal={decided ? !!rec.option.edited : isModified} />
       </div>
 
+      <Impact customerId={c.id} q={q} qAi={qAi} after={L((decided ? rec.option : final).summary)} modified={decided ? !!rec.option.edited : isModified} />
+
       {(editable || rec.status === 'escalated') && (
         <div className="rv-bar" data-tour="rv-decision">
           <span className="small muted grow" aria-live="polite">
@@ -324,6 +327,67 @@ function Compare({ aiOpt, finalOpt, qAi, q, showFinal }: { aiOpt: OfferOption; f
       </div>
       <p className="small muted">{t('rv.c.note')}</p>
     </div>
+  );
+}
+
+
+/**
+ * Before / after and the two impacts (customer and business). Every money figure is an estimate on sample plan data;
+ * contribution uses the proposed margin from the ROI page; revenue at stake is what leaves IF the customer leaves — not a proven retention gain.
+ */
+function Impact({ customerId, q, qAi, after, modified }: { customerId: string; q: Quote; qAi: Quote; after: string; modified: boolean }) {
+  const { t, L, fmt } = useI18n();
+  const plan = planById[DATA.subscriptions[customerId].planId];
+  const capNow = plan.dataAllowanceGb;
+  const cap = (v: number | null) => (v === null ? t('common.unlimited') : fmt.gb(v));
+  const m = ROI_DEFAULTS.margin;
+  const contrib = (x: Quote) => x.revenueDeltaSar * m - x.offerCostSar / Math.max(1, x.durationMonths);
+  const atStake = q.spendBefore * 12;
+  const shortNow = capNow !== null && q.predictedGb > capNow;
+  const Delta = ({ now, ai, fmtv, invert }: { now: number; ai: number; fmtv: (n: number) => string; invert?: boolean }) => (modified && Math.round(now) !== Math.round(ai)
+    ? <span className={cx('imp-delta', (now > ai) !== !!invert ? 'up' : 'down')}>{t('rv.i.vsAi', { v: fmtv(now - ai) })}</span> : null);
+  return (
+    <section className="imp" data-tour="rv-impact" aria-label={t('rv.i.title')}>
+      <div className="row between gap-2 wrap"><h3 className="imp-h">{t('rv.i.title')}</h3><Prov kind="estimated" /></div>
+      <div className="imp-ba">
+        <div className="imp-card">
+          <span className="overline">{t('rv.i.before')}</span>
+          <strong>{L(plan.name)}</strong>
+          <dl className="imp-kv">
+            <dt>{t('rv.i.capacity')}</dt><dd><Num>{cap(capNow)}</Num></dd>
+            <dt>{t('rv.i.need')}</dt><dd><Num>{fmt.gb(Math.round(q.predictedGb))}</Num></dd>
+            <dt>{t('rv.i.pays')}</dt><dd><Num>{fmt.sar(q.spendBefore)}</Num></dd>
+          </dl>
+          <span className={cx('imp-flag', shortNow ? 'bad' : 'ok')}>{shortNow ? t('rv.i.shortNow') : t('rv.i.fitsNow')}</span>
+        </div>
+        <span className="imp-arrow" aria-hidden>→</span>
+        <div className="imp-card after">
+          <span className="overline">{t('rv.i.after')}</span>
+          <strong className="imp-after">{after}</strong>
+          <dl className="imp-kv">
+            <dt>{t('rv.i.capacity')}</dt><dd><Num>{cap(q.capacityGb)}</Num></dd>
+            <dt>{t('rv.i.need')}</dt><dd><Num>{fmt.gb(Math.round(q.predictedGb))}</Num></dd>
+            <dt>{t('rv.i.pays')}</dt><dd><Num>{fmt.sar(q.spendAfter)}</Num></dd>
+          </dl>
+          <span className={cx('imp-flag', q.coversNeed ? 'ok' : 'bad')}>{q.coversNeed ? t('rv.i.covers') : t('rv.i.notCovers')}</span>
+        </div>
+      </div>
+      <div className="imp-grid">
+        <div className="imp-col">
+          <div className="field-label">{t('rv.i.customer')}</div>
+          <div className="imp-tile"><span className="imp-l">{q.customerSavingSar >= 0 ? t('rv.i.saving') : t('rv.i.extraCost')}</span><Num className="imp-v">{fmt.sar(Math.abs(q.customerSavingSar))}</Num><span className="imp-s muted">{t('rv.i.perMonth')}</span><Delta now={q.customerSavingSar} ai={qAi.customerSavingSar} fmtv={fmt.sarSigned} /></div>
+          <div className="imp-tile"><span className="imp-l">{t('rv.i.dataFit')}</span><span className="imp-v">{q.coversNeed ? t('rv.i.yes') : t('rv.i.no')}</span><span className="imp-s muted">{q.capacityGb === null ? t('common.unlimited') : t('rv.i.headroom', { gb: fmt.gb(Math.round(q.capacityGb - q.predictedGb)) })}</span></div>
+        </div>
+        <div className="imp-col">
+          <div className="field-label">{t('rv.i.business')}</div>
+          <div className="imp-tile"><span className="imp-l">{t('rv.i.revenue')}</span><Num className={cx('imp-v', q.revenueDeltaSar < 0 && 'tone-error-text')}>{fmt.sarSigned(q.revenueDeltaSar)}</Num><span className="imp-s muted">{t('rv.i.perMonth')}</span><Delta now={q.revenueDeltaSar} ai={qAi.revenueDeltaSar} fmtv={fmt.sarSigned} /></div>
+          <div className="imp-tile"><span className="imp-l">{t('rv.i.cost')}</span><Num className="imp-v">{fmt.sar(q.offerCostSar)}</Num><span className="imp-s muted">{t('rv.i.overN', { n: q.durationMonths })}</span><Delta now={q.offerCostSar} ai={qAi.offerCostSar} fmtv={fmt.sarSigned} invert /></div>
+          <div className="imp-tile"><span className="imp-l"><Hint label={t('rv.i.contribTip', { m: Math.round(m * 100) })}>{t('rv.i.contrib')}</Hint></span><Num className={cx('imp-v', contrib(q) < 0 && 'tone-error-text')}>{fmt.sarSigned(contrib(q))}</Num><span className="imp-s muted">{t('rv.i.perMonth')} · {t('rv.i.proposedMargin', { m: Math.round(m * 100) })}</span><Delta now={contrib(q)} ai={contrib(qAi)} fmtv={fmt.sarSigned} /></div>
+          <div className="imp-tile"><span className="imp-l"><Hint label={t('rv.i.atStakeTip')}>{t('rv.i.atStake')}</Hint></span><Num className="imp-v">{fmt.sar(atStake)}</Num><span className="imp-s muted">{t('rv.i.perYear')}</span></div>
+        </div>
+      </div>
+      <p className="small muted">{t('rv.i.note')}</p>
+    </section>
   );
 }
 

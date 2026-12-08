@@ -74,7 +74,7 @@ export function Reports() {
           <p className="small muted" style={{ marginBlockStart: 8 }}>{t('rp.impactNote')}</p>
         </Card>
         <Card className="span-6" title={t('rp.tokens')} subtitle={t('rp.tokensSub')} actions={<Prov kind="simulated" />}>
-          <Bars rows={tokens7.map((r) => ({ label: fmt.date(r.startedAt), value: r.stages.reduce((a, s) => a + (s.tokensIn ?? 0) + (s.tokensOut ?? 0), 0) / 1000, pattern: r.status === 'failed' }))} format={(n) => (n ? `${Math.round(n)}K` : '0')} height={130} />
+          <Bars rows={tokens7.map((r) => ({ label: fmt.date(r.startedAt), value: r.finishedAt ? (r.finishedAt - r.startedAt) / 1000 : 0, pattern: r.status === 'failed' }))} format={(n) => (n ? fmt.dur(n * 1000) : '0')} height={130} />
           <p className="small muted" style={{ marginBlockStart: 8 }}>{t('rp.tokensNote')}</p>
         </Card>
       </div>

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 
 /** Measures the chart container so the SVG viewBox matches real pixels: axis labels stay readable (≥11px) on phones. */
-function useChartWidth(ref: RefObject<HTMLElement>, fallback = 720) {
+export function useChartWidth(ref: RefObject<HTMLElement>, fallback = 720) {
   const [w, setW] = useState(fallback);
   useLayoutEffect(() => {
     const el = ref.current;
