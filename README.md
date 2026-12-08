@@ -13,7 +13,21 @@
   Team <b>Knights</b> · Telecom Hackathon · <b>Track 01 — Customer Needs Analysis</b>
 </p>
 
-> **Status:** TelSense **V2** is a *proposed* product direction under team review. The deployed app is a **V2 frontend prototype with simulated data only** — there is no backend, AI model or live integration yet. See [Implementation status](#implementation-status).
+> **Status:** TelSense **V2** is a *proposed* product direction under team review. The deployed app is a **V2 frontend prototype with simulated data only**. It is not connected to a backend, AI model or live operator integration. See [Implementation status](#implementation-status).
+
+## For judges — try it in 3 minutes
+
+1. Open **https://telsense-prototype.vercel.app** on a phone or a laptop. No sign-up is needed.
+2. On the welcome page, choose **Start the Guided Tour**. It is a single 9-step interactive tour that follows one customer from the unified profile to an approved, previewed recommendation.
+3. Or open the **Admin workspace** or **Employee workspace** from the welcome page and explore freely.
+
+What you see is real UI running on **deterministic synthetic data** and a mock engine in the browser:
+
+- No real customer data, no live integrations and no real messages are sent.
+- Impact figures in the app are estimates.
+- Segmentation thresholds, forecasting method, permissions and approval limits are *proposed defaults*, editable in the demo.
+
+To run it locally, see [Local development](#local-development).
 
 ## Track alignment
 
@@ -61,8 +75,8 @@ Internal telecom staff only — **Admin** (organization-wide monitoring, policie
 
 ```
 frontend/        React + TypeScript + Vite app (V2 frontend prototype, simulated data; deployed to Vercel)
-backend/         Backend API — to be built by the AI & Backend team
-ai/              AI pipeline — to be built by the AI & Backend team
+backend/         Placeholder on main; backend work in progress on the `develop` branch (AI & Backend team)
+ai/              Placeholder on main; AI pipeline work in progress on the `develop` branch (AI & Backend team)
 docs/            Master context (V2), architecture, API contracts, IA & user flows, pitch
 design-system/   tokens.json (source of truth), tokens.css, design-system PDF & sources
 AGENTS.md        Instructions for AI coding assistants
@@ -107,6 +121,7 @@ npm run build      # tokens sync + type-check + production build
 | [docs/API_CONTRACT_V2_MESSAGING.md](docs/API_CONTRACT_V2_MESSAGING.md) | Proposed Stage 04 messaging contract (not implemented; simulated in the prototype) |
 | [docs/ux/TELSENSE_MENTOR_FEEDBACK_IMPLEMENTATION.md](docs/ux/TELSENSE_MENTOR_FEEDBACK_IMPLEMENTATION.md) | UX-mentor feedback: AI insights, Smart Recommendations workspace, Stage 04, tours |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/API_CONTRACT.md](docs/API_CONTRACT.md) | **V1 (historical)** architecture and API proposal |
+| [docs/pitch/](docs/pitch/) | **V1 (historical)** pitch deck. The final V2 hackathon deck is submitted separately |
 
 ## Implementation status
 
@@ -114,7 +129,11 @@ npm run build      # tokens sync + type-check + production build
 |---|---|
 | **V1** — customer-feedback → AI analysis → action plans → tasks | ⏹ Superseded. Last V1 build: `main@e22c172` (rollback reference) |
 | **V2 frontend** — all 11 sections, Customer 360°, TelSense AI Insights, Smart Recommendations review workspace (modify → approve → Stage 04 simulated delivery), map, reports, public welcome page + a single interactive Guided Tour, AR/EN, light/dark, responsive | ✅ Prototype with deterministic **synthetic** data and a mock engine. Live: **https://telsense-prototype.vercel.app** |
-| **V2 backend & AI** | 🟡 Not started — owned by the AI & Backend team; framework, database, model and endpoints are pending decisions |
+| **V2 backend & AI** | 🟡 In progress on the `develop` branch (an experimental FastAPI service and a Python `telsense_ai` package with tests), owned by the AI & Backend team. **Not merged into `main`, not deployed, and not used by the live prototype.** Framework, database, model and endpoints remain team decisions; post-hackathon items are tracked in the *Post-hackathon backlog* milestone |
+
+## Use of AI assistance
+
+Parts of this repository were written with an AI coding assistant, **Claude Code (Anthropic)**, under the team's direction and review. This includes frontend code, documentation and repository housekeeping. Commits it helped author carry a `Co-Authored-By: Claude` trailer, and PRs it opened say so in their description. Project instructions for AI assistants are in [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md). The deployed prototype itself does **not** call any AI model or LLM.
 
 ## Brand
 
