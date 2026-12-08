@@ -1093,6 +1093,31 @@ V1 components specific to tickets, plans and tasks (e.g. ticket statuses) remain
 7. Work distribution among the AI & Backend team members.
 8. Whether V1 stays deployed at the same URL during V2 development or moves to another URL.
 
+
+### 23.3 Proposed business model (proposed — not signed agreements)
+
+Kept consistent across the pitch deck, the Q&A and this document. Nothing below is an agreement with any operator.
+
+- **Model:** B2B SaaS.
+- **Buyer:** telecom operators (stc, Mobily, Zain).
+- **Decision-maker:** Customer Value Management (CVM).
+- **Daily users:** customer-retention teams.
+- **Positioning:** TelSense is an intelligence layer that complements existing CVM systems. It does not replace them.
+- **Commercial steps:**
+  1. A paid 3-month pilot, with impact measured against a comparison group.
+  2. An annual licence priced by the number of analysed subscribers.
+  3. One-time integration fees. Deployment hosted in Saudi Arabia is a proposed approach and is not implemented.
+- **Expansion path:**
+  - stc first, then Mobily and Zain.
+  - Then GCC markets through regional operator groups; for example, the stc Group owns 51.84% of stc Kuwait and 100% of stc Bahrain (stc 2025 annual report, subsidiaries page).
+- **Out of scope here:** no prices, revenue projections, costs or profit figures are part of this model.
+- **Verified market context:** in Q4 2025 stc had 30.0M mobile subscribers in KSA:
+  - 22.2M prepaid (74%).
+  - 6.5M postpaid.
+  - 1.3M M2M.
+
+  Source: [stc Year-End 2025 press release](https://www.stc.com/content/dam/groupsites/ar/pdf/Press-Release-YearEnd-2025-EN.pdf), p.6 (unaudited). No claim is made that prepaid customers churn more.
+
 ---
 
 ## 24. Version history
@@ -1102,6 +1127,7 @@ V1 components specific to tickets, plans and tasks (e.g. ticket statuses) remain
 | 1.0 (V1) | 2026-12-06 | First application: customer feedback analysis → action plans → tasks; deployed on Vercel |
 | 2.0.0-draft | 2026-12-07 | Product scope update after mentor discussions: focus on Challenges 1.1 and 1.2, customer needs intelligence, A/B/C segmentation, offer optimization, proactive alerts and notifications |
 | 2.0.0-draft (rev. 1) | 2026-12-07 | English version becomes canonical; Arabic version kept as `TELSENSE_MASTER_CONTEXT_AR.md` with identical content |
+| 2.0.0-draft (rev. 2) | 2026-12-08 | Added §23.3 proposed business model (proposed — not signed agreements) |
 
 ---
 
