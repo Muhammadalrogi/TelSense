@@ -30,7 +30,7 @@ export default function App() {
   const tour = useTour();
   const { role, page, id, tab } = state.route;
   // the root URL (and #/welcome) is the public welcome screen — a remembered role never skips it; deep links still open directly
-  const [pub, setPub] = useState(() => !parseHash() && !tour.active);
+  const [pub, setPub] = useState(() => !parseHash());
 
   // honour deep links and back/forward (#/admin/customers/CUS-000123/usage)
   useEffect(() => {
@@ -42,7 +42,8 @@ export default function App() {
     return () => { window.removeEventListener('popstate', onHash); window.removeEventListener('hashchange', onHash); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useEffect(() => { if (tour.active) setPub(false); }, [tour.active]);
+  // an unfinished tour saved from an earlier visit does not replace the welcome screen at the root (a reload mid-tour keeps its route and resumes)
+  useEffect(() => { if (!parseHash() && tour.active) tour.stop(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (pub) return <Welcome onTour={() => { setPub(false); tour.start(); }} onEnter={(r) => { setPub(false); nav({ role: r, page: r === 'admin' ? 'overview' : 'home' }); }} />;
 
