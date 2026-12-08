@@ -21,7 +21,7 @@ Out of the active V2 experience: ticket management, complaint-resolution tasks, 
 | Organization dashboard, regional insights, reports | ✅ | — (own workspace summary) |
 | Customers directory & Customer 360° | ✅ | ✅ |
 | Segmentation analytics | ✅ | View |
-| AI pipeline monitor | ✅ | View (customer runs) |
+| Analysis workflow (4 stages) | ✅ | View (customer runs) |
 | Market intelligence | ✅ edit | ✅ view |
 | Approve recommendations | ✅ any | ✅ within approval limit (🟡 SAR limit) |
 | Escalated recommendations | ✅ decide | ➜ escalate |
@@ -49,7 +49,7 @@ flowchart TB
   M2 --> AL[Alerts & Actions]
   M3 --> RC[Smart Recommendations] --> RV[Review workspace]
   M3 --> MI[Market Intelligence]
-  M3 --> PL[AI Pipelines]
+  M3 --> PL[Analysis workflow]
   M4 --> DS[Data Sources]
   M4 --> ST[Settings]
 ```
@@ -66,7 +66,7 @@ Routes (hash): `#/<role>/<page>/<id?>` — e.g. `#/admin/customers/CUS-000123`, 
 | **Customers** | Search, filters (segment, region, plan, risk, recommendation status), sortable table → cards on mobile | Row → Customer 360° |
 | **Customer 360°** | Header (ID, region, tenure, provider journey, segment, fit) + tabs: Overview · Usage & forecast · App usage 🧪 · Feedback · AI analysis · Offers · Timeline | Approve / modify / reject, schedule & preview notification, alternatives |
 | **Segmentation** | Four segments with definitions, distribution, 6-month trend, regional comparison, estimated opportunity, filtered lists, proposed rules (configurable, not final) | Segment → customers |
-| **AI Pipelines** | Three connected stages + human review; stage inputs/outputs, status, history, model (to be decided), tokens/cost where available, duration, data issues, batch progress | Run → stage inspector |
+| **Analysis workflow** | Four stages: 01 Data collection & preparation · 02 Customer needs analysis · 03 Market analysis & smart recommendations (AI, 01–03) · 04 Review, approval & customer communication (operational, employee-decided). Primary "Explore the analysis workflow" button runs the stages and opens a step-by-step panel (data used in the analysis · what the analysis found · why it matters). Run history and cost notes sit in a collapsed "Technical details" section; no tokens, raw JSON or model internals are shown | Stage → inline detail panel |
 | **Market Intelligence** | Competitor offers (STC, Mobily, Zain, MVNOs — 🧪 illustrative), freshness & source, side-by-side compare, matching alternatives for a selected customer | Offer → compare |
 | **Recommendations & Offers** | Queue by status (pending, escalated, approved, scheduled, rejected), action-type mix, benefit vs business impact, scenarios A/B | Recommendation → decision drawer |
 | **Alerts & Actions** | Alert center (severity, evidence, suggested action, timing, status) + Notifications (history, preview, simulated delivery) | Alert → customer / recommendation |
@@ -151,7 +151,7 @@ Detailed flows (ingestion, analysis, segmentation, Customer 360° review, upgrad
 
 ## 12. MVP & limitations
 
-**In the frontend MVP:** all 12 sections, role-based navigation, synthetic interconnected data (`isSynthetic`), consistent state updates after decisions, simulated pipeline runs, simulated Stage 04 delivery (no real messages), Arabic/English, light/dark, full tour (19 steps, including the per-customer stages and the AI pipeline canvas: open customer → forecast → AI recommendation → evidence → modify → updated comparison → approve modified → message preview → simulated delivery → status, plus every section) and an 8-step quick demo that skips what telecom systems already have and shows only TelSense's differences (the AI stages → forecast before depletion → per-customer competitor comparison → customer-first explained recommendation → employee edit with instant impact → approve → message written from the customer's own need), responsive layouts.
+**In the frontend MVP:** all 12 sections, role-based navigation, synthetic interconnected data (`isSynthetic`), consistent state updates after decisions, simulated pipeline runs, simulated Stage 04 delivery (no real messages), Arabic/English, light/dark, full tour (19 steps, including the per-customer stages and the four-stage analysis workflow: open customer → forecast → AI recommendation → evidence → modify → updated comparison → approve modified → message preview → simulated delivery → status, plus every section) and a 10-step interactive quick demo that skips what telecom systems already have and shows only TelSense's differences (forecast before depletion with a daily/weekly/cumulative switch → explore the four-stage workflow → per-customer competitor comparison → customer-first explained recommendation → employee edit → approve → before/after customer and business impact → message written from the customer's own need → delivery status), responsive layouts.
 
 **Requires validation / backend:** real data ingestion, app-level usage, previous-provider history, live competitor offers, churn prediction, actual delivery, telecom integrations, final thresholds and weights, model/provider choice, API contract.
 
